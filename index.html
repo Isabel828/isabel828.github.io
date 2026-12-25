@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Isabel Sousa | Dados, IA e Automação</title>
+  <meta name="description" content="Portfólio de Isabel Conceição Sousa: projetos de dados, inteligência artificial, automação e desenvolvimento de software.">
+  <meta property="og:title" content="Isabel Sousa | Dados, IA e Automação">
+  <meta property="og:description" content="Projetos de dados, inteligência artificial, automação e desenvolvimento de software.">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-alt: #f6f7f9;
+      --text: #1c2430;
+      --muted: #5b6573;
+      --line: #e3e6ea;
+      --accent: #1f4e79;
+      --accent-soft: #e8eff6;
+      --radius: 10px;
+      --max: 1080px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+      font-size: 16px;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+    header.nav {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(255,255,255,0.95);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(6px);
+    }
+    header.nav .container { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+    .brand { font-weight: 600; color: var(--text); }
+    nav a { color: var(--muted); margin-left: 22px; font-size: 15px; }
+    nav a:hover { color: var(--accent); text-decoration: none; }
+
+    .hero { padding: 88px 0 72px; border-bottom: 1px solid var(--line); }
+    .hero .eyebrow { color: var(--accent); font-weight: 600; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; }
+    .hero h1 { font-size: 40px; line-height: 1.2; margin: 12px 0 16px; font-weight: 700; }
+    .hero p.lead { font-size: 18px; color: var(--muted); max-width: 720px; }
+    .actions { margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; padding: 10px 18px; border-radius: 8px; font-size: 15px; font-weight: 500;
+      border: 1px solid var(--accent);
+    }
+    .btn.primary { background: var(--accent); color: #fff; }
+    .btn.secondary { color: var(--accent); background: #fff; }
+    .btn:hover { text-decoration: none; opacity: .9; }
+    .facts { display: flex; gap: 32px; flex-wrap: wrap; margin-top: 40px; }
+    .facts div { font-size: 14px; color: var(--muted); }
+    .facts strong { display: block; font-size: 22px; color: var(--text); }
+
+    section { padding: 72px 0; }
+    section.alt { background: var(--bg-alt); }
+    h2 { font-size: 24px; margin-bottom: 8px; }
+    .section-intro { color: var(--muted); margin-bottom: 32px; max-width: 720px; }
+
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    .card {
+      background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .card img { width: 100%; height: 210px; object-fit: cover; object-position: top; border-bottom: 1px solid var(--line); background: var(--bg-alt); }
+    .card .body { padding: 20px; display: flex; flex-direction: column; flex: 1; }
+    .card h3 { font-size: 18px; margin-bottom: 6px; }
+    .card p { color: var(--muted); font-size: 15px; flex: 1; }
+    .card .result { color: var(--text); font-size: 14px; margin-top: 10px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+    .tag { background: var(--accent-soft); color: var(--accent); font-size: 12.5px; padding: 3px 9px; border-radius: 999px; }
+    .card .link { font-size: 14px; font-weight: 500; }
+
+    .list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 24px; }
+    .list a { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); }
+    .list a:hover { border-color: var(--accent); text-decoration: none; }
+    .list span { display: block; color: var(--muted); font-size: 14px; }
+
+    .timeline { border-left: 2px solid var(--line); padding-left: 24px; }
+    .item { position: relative; margin-bottom: 28px; }
+    .item::before { content: ""; position: absolute; left: -31px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+    .item h3 { font-size: 17px; }
+    .item .meta { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
+    .item p { font-size: 15px; }
+
+    table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+    th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 15px; vertical-align: top; }
+    th { background: var(--bg-alt); font-weight: 600; width: 28%; }
+    tr:last-child td, tr:last-child th { border-bottom: none; }
+
+    .contact { text-align: center; }
+    .contact .actions { justify-content: center; }
+    footer { border-top: 1px solid var(--line); padding: 24px 0; color: var(--muted); font-size: 14px; text-align: center; }
+
+    @media (max-width: 760px) {
+      nav { display: none; }
+      .hero { padding: 56px 0 48px; }
+      .hero h1 { font-size: 30px; }
+      .grid, .list { grid-template-columns: 1fr; }
+      th { width: 38%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container">
+      <a class="brand" href="#inicio">Isabel Sousa</a>
+      <nav>
+        <a href="#projetos">Projetos</a>
+        <a href="#experiencia">Experiência</a>
+        <a href="#competencias">Competências</a>
+        <a href="#formacao">Formação</a>
+        <a href="#contato">Contato</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="inicio">
+    <div class="hero">
+      <div class="container">
+        <div class="eyebrow">Dados · Inteligência Artificial · Automação</div>
+        <h1>Isabel Conceição Sousa</h1>
+        <p class="lead">Graduanda em Engenharia da Computação (UFMA) e bolsista DTI-C/CNPq na KATU Soluções. Desenvolvo soluções de dados, IA e automação que substituem processos manuais por fluxos documentados, testados e com resultado mensurável.</p>
+        <div class="actions">
+          <a class="btn primary" href="#projetos">Ver projetos</a>
+          <a class="btn secondary" href="https://github.com/Isabel828" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn secondary" href="https://www.linkedin.com/in/isabel-sousa-49b588197/" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+        <div class="facts">
+          <div><strong>+1 ano</strong>com dados e automação</div>
+          <div><strong>4</strong>instituições e empresas atendidas</div>
+          <div><strong>São Luís – MA</strong>remoto ou presencial</div>
+        </div>
+      </div>
+    </div>
+
+    <section id="projetos">
+      <div class="container">
+        <h2>Projetos em destaque</h2>
+        <p class="section-intro">Projetos com código aberto, documentação e instruções de execução. Cada repositório descreve o problema, a solução e os resultados.</p>
+        <div class="grid">
+          <article class="card">
+            <img src="https://raw.githubusercontent.com/Isabel828/chatbot-atendimento-ia/main/docs/painel.png" alt="Painel de validação do chatbot de atendimento" loading="lazy">
+            <div class="body">
+              <h3>Chatbot de Atendimento com IA</h3>
+              <p>O cliente descreve o problema no chat, a IA classifica categoria, prioridade e resumo, e o pedido vira um card para a equipe. Após a validação humana, o atendimento é registrado automaticamente em planilha.</p>
+              <div class="tags"><span class="tag">TypeScript</span><span class="tag">Node.js</span><span class="tag">Express</span><span class="tag">LLM</span></div>
+              <a class="link" href="https://github.com/Isabel828/chatbot-atendimento-ia" target="_blank" rel="noopener">Ver repositório</a>
+            </div>
+          </article>
+          <article class="card">
+            <img src="https://raw.githubusercontent.com/Isabel828/modelo-risco-credito/main/imagens/curva_roc.png" alt="Curva ROC dos modelos de risco de crédito" loading="lazy">
+            <div class="body">
+              <h3>Modelo de Risco de Crédito</h3>
+              <p>Previsão de inadimplência com comparação entre regressão logística, árvore de decisão e random forest, validação cruzada e simulador de score em Streamlit.</p>
+              <p class="result">Melhor modelo: AUC 0,738 · KS 0,362 · Gini 0,477 (dados simulados)</p>
+              <div class="tags"><span class="tag">Python</span><span class="tag">scikit-learn</span><span class="tag">pandas</span><span class="tag">Streamlit</span></div>
+              <a class="link" href="https://github.com/Isabel828/modelo-risco-credito" target="_blank" rel="noopener">Ver repositório</a>
+            </div>
+          </article>
+          <article class="card">
+            <img src="https://raw.githubusercontent.com/Isabel828/leitor-documentos-ocr/main/exemplos/recibo_1.png" alt="Recibo de exemplo lido pelo OCR" loading="lazy">
+            <div class="body">
+              <h3>Leitor de Documentos com OCR</h3>
+              <p>Lê recibos e notas em imagem, extrai CNPJ, data e valor total e exporta os dados para Excel, eliminando a digitação manual.</p>
+              <p class="result">Extração correta dos campos nos 3 documentos de teste · 4 testes automatizados</p>
+              <div class="tags"><span class="tag">Python</span><span class="tag">Tesseract</span><span class="tag">pandas</span><span class="tag">Streamlit</span></div>
+              <a class="link" href="https://github.com/Isabel828/leitor-documentos-ocr" target="_blank" rel="noopener">Ver repositório</a>
+            </div>
+          </article>
+          <article class="card">
+            <img src="https://raw.githubusercontent.com/Isabel828/UemaBrisas/main/docs/images/painel.png" alt="Painel do REURB-Doc Flow" loading="lazy">
+            <div class="body">
+              <h3>REURB-Doc Flow</h3>
+              <p>Sistema de gestão de processos e documentos de regularização fundiária com assistência de IA, desenvolvido em equipe na residência BRISA/UEMA. Minha parte: integração das APIs no painel do administrador.</p>
+              <div class="tags"><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">Django</span><span class="tag">Gemini</span></div>
+              <a class="link" href="https://github.com/Isabel828/UemaBrisas" target="_blank" rel="noopener">Ver repositório</a>
+            </div>
+          </article>
+        </div>
+
+        <h2 style="margin-top:56px">Outros projetos</h2>
+        <p class="section-intro">Projetos de lógica de negócio, back-end e sistemas embarcados.</p>
+        <div class="list">
+          <a href="https://github.com/Isabel828/Desafio-PDV-Python" target="_blank" rel="noopener">Desafio PDV<span>Python · regras de desconto e validação de entradas</span></a>
+          <a href="https://github.com/Isabel828/GamerTeam-Manager-Projeto-Final" target="_blank" rel="noopener">GamerTeam Manager<span>JavaScript · cadastro e pontuação em linha de comando</span></a>
+          <a href="https://github.com/Isabel828/Unidade-2--tarefa3" target="_blank" rel="noopener">Pico W com MQTT<span>C · Wi-Fi, MQTT e OLED com os dois núcleos do RP2040</span></a>
+          <a href="https://github.com/Isabel828/tarefa7" target="_blank" rel="noopener">NeoControlLab<span>C · matriz NeoPixel com interrupção por botão</span></a>
+          <a href="https://github.com/Isabel828/chave-eletronica-rfid" target="_blank" rel="noopener">Chave eletrônica RFID<span>C · controle de acesso com cartão, OLED e servo</span></a>
+          <a href="https://github.com/Isabel828/EmbarcaTech" target="_blank" rel="noopener">EmbarcaTech<span>C · exercícios e projetos da residência em embarcados</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="experiencia" class="alt">
+      <div class="container">
+        <h2>Experiência</h2>
+        <p class="section-intro">Atuação em dados, automação e desenvolvimento em projetos de pesquisa, governo e indústria.</p>
+        <div class="timeline">
+          <div class="item">
+            <h3>KATU Soluções · Bolsista DTI-C/CNPq</h3>
+            <div class="meta">jul/2026 – atual</div>
+            <p>Telemetria e visualização de dados para monitoramento de defensas marítimas (SmartFender).</p>
+          </div>
+          <div class="item">
+            <h3>SECTI-MA · Dados e capacitação</h3>
+            <div class="meta">jan/2026 – jul/2026</div>
+            <p>Análise de dados com SQL, Python e Power BI. Ministrei oficina de dados para 40 mulheres e atuei como mentora em hackathon.</p>
+          </div>
+          <div class="item">
+            <h3>BRISA / UEMA · Residência em Tecnologias Avançadas</h3>
+            <div class="meta">jan/2026 – jul/2026</div>
+            <p>Integração de APIs no painel do administrador do REURB-Doc Flow.</p>
+          </div>
+          <div class="item">
+            <h3>EmbarcaTech · Projeto com a Equatorial Energia</h3>
+            <div class="meta">nov/2025 – abr/2026</div>
+            <p>Desenvolvi a automação do fluxo chat → planilha com n8n e Python, que passou a registrar os atendimentos em planilha de forma automática e foi adotada no projeto.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="competencias">
+      <div class="container">
+        <h2>Competências</h2>
+        <p class="section-intro">Ferramentas utilizadas nos projetos e experiências acima.</p>
+        <table>
+          <tr><th>Dados e IA</th><td>Python, pandas, scikit-learn, SQL, Power BI, Excel, OCR (Tesseract), LLMs (Gemini, OpenAI)</td></tr>
+          <tr><th>Automação</th><td>n8n, integração de APIs, Python</td></tr>
+          <tr><th>Desenvolvimento</th><td>TypeScript, JavaScript, Node.js, Express, React, Django, FastAPI, Streamlit</td></tr>
+          <tr><th>Embarcados</th><td>C, Raspberry Pi Pico, MQTT, RFID, FPGA</td></tr>
+          <tr><th>Ferramentas</th><td>Git, GitHub, pytest, VS Code</td></tr>
+          <tr><th>Comportamentais</th><td>Comunicação, didática, trabalho em equipe, organização de prioridades, aprendizado rápido</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="formacao" class="alt">
+      <div class="container">
+        <h2>Formação</h2>
+        <p class="section-intro">Formação em computação com especializações em dados e em hardware.</p>
+        <table>
+          <tr><th>Engenharia da Computação</th><td>UFMA · em andamento, previsão dez/2028</td></tr>
+          <tr><th>Especialização em Ciência de Dados e IA</th><td>UFMA · em andamento</td></tr>
+          <tr><th>Especialização em Circuitos Digitais e Microeletrônica</th><td>UEMA · em andamento, previsão fev/2027</td></tr>
+          <tr><th>Bacharelado Interdisciplinar em Ciência e Tecnologia</th><td>UFMA · concluído</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="contato" class="contact">
+      <div class="container">
+        <h2>Contato</h2>
+        <p class="section-intro" style="margin:0 auto 8px">Aberta a oportunidades em dados, IA, automação e desenvolvimento, remotas ou em São Luís – MA.</p>
+        <div class="actions">
+          <a class="btn primary" href="mailto:isabelcsousa345@gmail.com">isabelcsousa345@gmail.com</a>
+          <a class="btn secondary" href="https://www.linkedin.com/in/isabel-sousa-49b588197/" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="btn secondary" href="https://github.com/Isabel828" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">Isabel Conceição Sousa · São Luís – MA</div>
+  </footer>
+</body>
+</html>
