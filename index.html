@@ -69,7 +69,8 @@
       background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
       overflow: hidden; display: flex; flex-direction: column;
     }
-    .card img { width: 100%; height: 210px; object-fit: cover; object-position: top; border-bottom: 1px solid var(--line); background: var(--bg-alt); }
+    .card img { width: 100%; height: 240px; object-fit: cover; object-position: top; border-bottom: 1px solid var(--line); background: var(--bg-alt); }
+    .card img.midia { object-fit: contain; background: #14181f; }
     .card .body { padding: 20px; display: flex; flex-direction: column; flex: 1; }
     .card h3 { font-size: 18px; margin-bottom: 6px; }
     .card p { color: var(--muted); font-size: 15px; flex: 1; }
@@ -125,9 +126,9 @@
   <main id="inicio">
     <div class="hero">
       <div class="container">
-        <div class="eyebrow">Dados · Inteligência Artificial · Automação</div>
+        <div class="eyebrow">Dados · Inteligência Artificial · Automação · Sistemas Embarcados</div>
         <h1>Isabel Conceição Sousa</h1>
-        <p class="lead">Graduanda em Engenharia da Computação (UFMA) e bolsista DTI-C/CNPq na KATU Soluções. Desenvolvo soluções de dados, IA e automação que substituem processos manuais por fluxos documentados, testados e com resultado mensurável.</p>
+        <p class="lead">Graduanda em Engenharia da Computação (UFMA) e bolsista DTI-C/CNPq na KATU Soluções. Desenvolvo soluções de dados, IA, automação e sistemas embarcados que resolvem problemas reais, do hardware ao painel de dados, com código documentado e testado.</p>
         <div class="actions">
           <a class="btn primary" href="#projetos">Ver projetos</a>
           <a class="btn secondary" href="https://github.com/Isabel828" target="_blank" rel="noopener">GitHub</a>
@@ -136,6 +137,7 @@
         <div class="facts">
           <div><strong>+1 ano</strong>com dados e automação</div>
           <div><strong>4</strong>instituições e empresas atendidas</div>
+          <div><strong>6</strong>projetos completos em destaque</div>
           <div><strong>São Luís – MA</strong>remoto ou presencial</div>
         </div>
       </div>
@@ -144,8 +146,28 @@
     <section id="projetos">
       <div class="container">
         <h2>Projetos em destaque</h2>
-        <p class="section-intro">Projetos com código aberto, documentação e instruções de execução. Cada repositório descreve o problema, a solução e os resultados.</p>
+        <p class="section-intro">Projetos com código aberto, documentação, testes e instruções de execução. Cada repositório descreve o problema real, a solução e os resultados.</p>
         <div class="grid">
+          <article class="card">
+            <img class="midia" src="https://raw.githubusercontent.com/Isabel828/comunicador-assistivo-bitdoglab/main/docs/navegacao.gif" alt="Comunicador assistivo na BitDogLab" loading="lazy">
+            <div class="body">
+              <h3>Comunicador Assistivo</h3>
+              <p>Pessoas que não conseguem falar escolhem um pedido (água, dor, banheiro, ajuda urgente) com o joystick da BitDogLab. A placa mostra o ícone na matriz de LEDs e envia uma notificação pelo Wi-Fi ao celular do cuidador, com prioridade conforme a urgência.</p>
+              <p class="result">Testado na placa · 49 testes automatizados · senha do Wi-Fi fora do código</p>
+              <div class="tags"><span class="tag">C</span><span class="tag">Raspberry Pi Pico W</span><span class="tag">Wi-Fi / lwIP</span><span class="tag">Python</span></div>
+              <a class="link" href="https://github.com/Isabel828/comunicador-assistivo-bitdoglab" target="_blank" rel="noopener">Ver repositório</a>
+            </div>
+          </article>
+          <article class="card">
+            <img class="midia" src="https://raw.githubusercontent.com/Isabel828/monitor-ruido-bitdoglab/main/docs/alerta.gif" alt="Monitor de ruído na BitDogLab disparando alerta" loading="lazy">
+            <div class="body">
+              <h3>Monitor de Ruído para Ambientes de Estudo</h3>
+              <p>Mede o nível sonoro de salas de aula com o microfone da BitDogLab, mostra a situação em verde, amarelo ou vermelho e alerta quando o ruído alto é contínuo. As medições vão para um painel com gráficos e diagnóstico.</p>
+              <p class="result">Testado na placa · limites ajustados com medições reais · 23 testes automatizados</p>
+              <div class="tags"><span class="tag">C</span><span class="tag">Processamento de sinais</span><span class="tag">Python</span><span class="tag">Streamlit</span></div>
+              <a class="link" href="https://github.com/Isabel828/monitor-ruido-bitdoglab" target="_blank" rel="noopener">Ver repositório</a>
+            </div>
+          </article>
           <article class="card">
             <img src="https://raw.githubusercontent.com/Isabel828/chatbot-atendimento-ia/main/docs/painel.png" alt="Painel de validação do chatbot de atendimento" loading="lazy">
             <div class="body">
@@ -237,8 +259,8 @@
           <tr><th>Dados e IA</th><td>Python, pandas, scikit-learn, SQL, Power BI, Excel, OCR (Tesseract), LLMs (Gemini, OpenAI)</td></tr>
           <tr><th>Automação</th><td>n8n, integração de APIs, Python</td></tr>
           <tr><th>Desenvolvimento</th><td>TypeScript, JavaScript, Node.js, Express, React, Django, FastAPI, Streamlit</td></tr>
-          <tr><th>Embarcados</th><td>C, Raspberry Pi Pico, MQTT, RFID, FPGA</td></tr>
-          <tr><th>Ferramentas</th><td>Git, GitHub, pytest, VS Code</td></tr>
+          <tr><th>Embarcados e IoT</th><td>C, Raspberry Pi Pico W (BitDogLab), Wi-Fi (lwIP), MQTT, ADC, PWM, PIO, I2C, RFID, FPGA</td></tr>
+          <tr><th>Ferramentas</th><td>Git, GitHub, GitHub Actions, pytest, VS Code, CMake</td></tr>
           <tr><th>Comportamentais</th><td>Comunicação, didática, trabalho em equipe, organização de prioridades, aprendizado rápido</td></tr>
         </table>
       </div>
