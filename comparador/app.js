@@ -1,5 +1,6 @@
 import { Comparador, tituloDaVaga, extrairDados, compararSalario, montarResumo } from "./motor.js";
 import { analisarComIA, escreverComIA, perguntasComIA, MODELOS_PADRAO } from "./ia.js";
+import { montarPdf, MODELOS } from "./pdf.js";
 import { detectarATS, verificarCurriculoATS, vagasSemelhantes, resumoReaproveitado, separarVagas } from "./ats.js";
 import { nomeDoCurriculo, montarMensagem, montarCarta, perguntasEntrevista, agregarMercado, linksBusca, montarCurriculoAjustado, UFS, TIPOS_CONTRATO } from "./textos.js";
 
@@ -19,12 +20,7 @@ let comparador;
 let atual = null; // registro da vaga aberta no Resultado
 let filtro = "todas";
 let ordem = "recentes";
-const MODELOS = [
-  { id: "classico", nome: "Clássico", descricao: "Nome e títulos em azul-petróleo, uma coluna" },
-  { id: "ats", nome: "ATS simples", descricao: "Preto e branco, o mais fácil para os sistemas lerem" },
-  { id: "moderno", nome: "Moderno", descricao: "Faixa colorida no topo com o nome em destaque" },
-  { id: "compacto", nome: "Compacto", descricao: "Letra menor, para caber em uma página" },
-];
+const MODELO_ANTIGO = { classico: "moderno", compacto: "minimalista" };
 
 // ---------- armazenamento local ----------
 const guardar = {
@@ -389,7 +385,10 @@ function desenharSemelhantes(registro) {
   }
 }
 
-function modeloAtual() { return ajustes().modelo_cv || "classico"; }
+function modeloAtual() {
+  const m = ajustes().modelo_cv || "moderno";
+  return MODELO_ANTIGO[m] || m;
+}
 function resumoPadrao(reg) {
   if (reg.textos?.resumoPdf != null) return { texto: reg.textos.resumoPdf, origem: null };
   const reaproveitado = resumoReaproveitado(reg, historico());
@@ -819,10 +818,11 @@ function abrirFerramenta(tipo) {
 
   if (tipo === "pdf") {
     const padrao = resumoPadrao(reg);
-    const escolha = el("div", "seletor");
+    const escolha = el("div", "galeria");
     for (const m of MODELOS) {
-      const c = el("button", `chip pequeno ${modeloAtual() === m.id ? "ativo" : ""}`, m.nome);
-      c.title = m.descricao;
+      const c = el("button", `cartao-modelo ${modeloAtual() === m.id ? "ativo" : ""}`);
+      const img = el("img"); img.src = `modelos/${m.id}.png`; img.alt = `Modelo ${m.nome}`; img.loading = "lazy";
+      c.append(img, el("span", null, m.nome));
       c.addEventListener("click", () => { salvarAjustes({ modelo_cv: m.id }); abrirFerramenta("pdf"); });
       escolha.append(c);
     }
@@ -911,66 +911,21 @@ async function carregarJsPDF() {
   return window.jspdf.jsPDF;
 }
 
-/** Currículo em PDF no modelo escolhido. Todos em uma coluna, com texto selecionável. */
-async function gerarPdf(cv, tituloVaga, modelo = "classico") {
+const fontesCarregadas = {};
+async function lerFonte(arquivo) {
+  if (!fontesCarregadas[arquivo]) {
+    const bytes = new Uint8Array(await (await fetch(`fontes/${arquivo}`)).arrayBuffer());
+    let binario = "";
+    for (let k = 0; k < bytes.length; k += 0x8000) binario += String.fromCharCode(...bytes.subarray(k, k + 0x8000));
+    fontesCarregadas[arquivo] = btoa(binario);
+  }
+  return fontesCarregadas[arquivo];
+}
+
+/** Currículo em PDF no modelo escolhido (ver pdf.js). */
+async function gerarPdf(cv, tituloVaga, modelo = "moderno") {
   const JsPDF = await carregarJsPDF();
-  const doc = new JsPDF({ unit: "mm", format: "a4" });
-  const compacto = modelo === "compacto";
-  const M = compacto ? 14 : 18, L = 210 - 2 * M, FIM = compacto ? 286 : 282;
-  const PRETO = [25, 25, 25];
-  const COR = modelo === "ats" ? PRETO : [31, 78, 99];
-  const TEXTO = modelo === "ats" ? PRETO : [29, 42, 51];
-  const CINZA = modelo === "ats" ? [60, 60, 60] : [91, 107, 118];
-  const T = compacto ? { nome: 16, sub: 10, cont: 8.5, sec: 9.5, corpo: 9, linha: 4.0 } : { nome: 20, sub: 11.5, cont: 9, sec: 10.5, corpo: 10, linha: 4.7 };
-  let y = compacto ? 17 : 22;
-  const espaco = (alt) => { if (y + alt > FIM) { doc.addPage(); y = 20; } };
-
-  if (modelo === "moderno") {
-    const altura = 18 + (cv.subtitulo ? 6 : 0) + Math.min(cv.contatos.length, 2) * 4.5;
-    doc.setFillColor(31, 78, 99); doc.rect(0, 0, 210, altura, "F");
-    doc.setFillColor(217, 130, 43); doc.rect(0, altura, 210, 1.2, "F");
-    doc.setFont("helvetica", "bold"); doc.setFontSize(T.nome); doc.setTextColor(255, 255, 255);
-    y = 14; doc.text(cv.nome, M, y); y += 7;
-    if (cv.subtitulo) { doc.setFontSize(T.sub); doc.setTextColor(232, 240, 244); doc.text(cv.subtitulo, M, y); y += 6; }
-    doc.setFont("helvetica", "normal"); doc.setFontSize(T.cont); doc.setTextColor(214, 228, 235);
-    for (const l of doc.splitTextToSize(cv.contatos.join("  ·  "), L)) { doc.text(l, M, y); y += 4.2; }
-    y = altura + 9;
-  } else {
-    doc.setFont("helvetica", "bold"); doc.setFontSize(T.nome); doc.setTextColor(...COR);
-    doc.text(cv.nome, M, y); y += compacto ? 6 : 7;
-    if (cv.subtitulo) { doc.setFontSize(T.sub); doc.text(cv.subtitulo, M, y); y += compacto ? 5 : 6; }
-    if (cv.contatos.length) {
-      doc.setFont("helvetica", "normal"); doc.setFontSize(T.cont); doc.setTextColor(...CINZA);
-      for (const l of doc.splitTextToSize(cv.contatos.join("  ·  "), L)) { doc.text(l, M, y); y += 4.2; }
-    }
-    y += 1.5;
-    doc.setDrawColor(...COR); doc.setLineWidth(modelo === "ats" ? 0.4 : 0.7); doc.line(M, y, M + L, y); y += compacto ? 5.5 : 7;
-  }
-
-  for (const s of cv.secoes) {
-    espaco(16);
-    doc.setFont("helvetica", "bold"); doc.setFontSize(T.sec); doc.setTextColor(...COR);
-    if (modelo === "moderno") { doc.setFillColor(217, 130, 43); doc.rect(M, y - 3.2, 1.2, 4.2, "F"); doc.text(s.titulo.toUpperCase(), M + 3.5, y); y += 5; }
-    else {
-      doc.text(modelo === "ats" ? s.titulo : s.titulo.toUpperCase(), M, y); y += 1.8;
-      doc.setDrawColor(...(modelo === "ats" ? [150, 150, 150] : [200, 214, 222])); doc.setLineWidth(0.3); doc.line(M, y, M + L, y); y += compacto ? 4 : 5;
-    }
-    doc.setFont("helvetica", "normal"); doc.setFontSize(T.corpo); doc.setTextColor(...TEXTO);
-    for (const linha of s.linhas) {
-      const item = /^[-•*–]\s*/.test(linha);
-      const texto = linha.replace(/^[-•*–]\s*/, "");
-      const recuo = item ? 4 : 0;
-      const partes = doc.splitTextToSize(texto, L - recuo);
-      for (let k = 0; k < partes.length; k++) {
-        espaco(5);
-        if (item && k === 0) doc.text(modelo === "ats" ? "-" : "•", M + 0.5, y);
-        doc.text(partes[k], M + recuo, y);
-        y += T.linha;
-      }
-      y += compacto ? 0.5 : 0.8;
-    }
-    y += compacto ? 2.5 : 3.5;
-  }
+  const doc = await montarPdf(JsPDF, cv, modelo, lerFonte);
   const limpar = (t) => t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40);
   doc.save(`Curriculo_${limpar(cv.nome)}_${limpar(tituloVaga)}.pdf`);
 }
@@ -988,11 +943,10 @@ function desenharAjustes() {
   const modelos = $("modelos");
   modelos.replaceChildren();
   for (const m of MODELOS) {
-    const b = el("button", `modelo modelo-${m.id} ${modeloAtual() === m.id ? "ativo" : ""}`);
-    const mini = el("span", "miniatura");
-    mini.append(el("i", "m-topo"), el("i", "m-linha curta"), el("i", "m-titulo"), el("i", "m-linha"), el("i", "m-linha"), el("i", "m-titulo"), el("i", "m-linha"));
+    const b = el("button", `modelo ${modeloAtual() === m.id ? "ativo" : ""}`);
+    const mini = el("img", "miniatura-img"); mini.src = `modelos/${m.id}.png`; mini.alt = `Modelo ${m.nome}`; mini.loading = "lazy";
     const txt = el("span", "modelo-texto");
-    txt.append(el("strong", null, m.nome), el("span", null, m.descricao));
+    txt.append(el("strong", null, m.nome), el("span", null, m.descricao), el("span", `leitura leitura-${m.ats === "bom" ? "bom" : "otimo"}`, `Leitura por ATS: ${m.ats}`));
     b.append(mini, txt);
     b.addEventListener("click", () => { salvarAjustes({ modelo_cv: m.id }); desenharAjustes(); avisar(`Modelo ${m.nome} salvo`); });
     modelos.append(b);
