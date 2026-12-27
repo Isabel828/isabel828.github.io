@@ -8,7 +8,7 @@
 // você recomendaria a clínica?". A nota é registrada e entra no NPS:
 // % de promotores (9 e 10) menos % de detratores (0 a 6).
 
-import { diferencaDias, somarDias } from "./logica.js?v=202612270825";
+import { diferencaDias, somarDias } from "./logica.js?v=202612270833";
 
 export const CONFIRMACAO = {
   CONFIRMADO: "Confirmado",

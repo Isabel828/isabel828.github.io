@@ -100,29 +100,28 @@ button.acesso:hover { border-color: var(--principal); background: var(--principa
 .numero.positivo { color: var(--verde); }
 .entrada-rodape { margin: 18px 0 0; }
 
-/* Estrutura com menu lateral */
-.aplicacao { display: grid; grid-template-columns: 228px 1fr; min-height: 100vh; background: linear-gradient(to right, var(--lateral) 228px, var(--fundo) 228px); }
-.lateral { background: var(--lateral); color: #d5dce5; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; padding: 18px 12px; }
-.lateral .marca { padding: 0 8px 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-.lateral .marca strong { color: #fff; }
-.lateral .marca span:not(.marca-sinal) { color: #8d9aab; }
-.lateral .marca-sinal { background: #3d6390; }
+/* Estrutura com menu lateral (claro, separado do conteúdo por uma linha) */
+.aplicacao { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; background: linear-gradient(to right, #fff 231px, var(--linha) 231px, var(--linha) 232px, var(--fundo) 232px); }
+.lateral { background: #fff; border-right: 1px solid var(--linha); color: var(--texto); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; padding: 18px 12px; }
+.lateral .marca { padding: 0 8px 18px; border-bottom: 1px solid var(--linha); }
+.lateral .marca strong { color: var(--texto); }
+.lateral .marca span:not(.marca-sinal) { color: var(--fraco); }
 .menu { flex: 1; padding-top: 6px; overflow-y: auto; }
-.grupo-menu { font-size: 11.5px; color: #7f8ca0; margin: 16px 8px 6px; letter-spacing: 0.4px; }
+.grupo-menu { font-size: 11.5px; color: var(--fraco); margin: 16px 10px 6px; letter-spacing: 0.4px; text-transform: uppercase; }
 .menu a {
   display: flex; justify-content: space-between; align-items: center;
-  color: #c9d2dd; text-decoration: none; padding: 7px 10px; border-radius: 5px; margin-bottom: 1px;
+  color: var(--suave); text-decoration: none; padding: 7px 10px; border-radius: 5px; margin-bottom: 1px; font-weight: 500;
 }
-.menu a:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
-.menu a.ativo { background: rgba(255, 255, 255, 0.1); color: #fff; box-shadow: inset 3px 0 0 #7fa3cc; }
+.menu a:hover { background: #f3f5f8; color: var(--texto); }
+.menu a.ativo { background: var(--principal-fundo); color: var(--principal-escuro); box-shadow: inset 3px 0 0 var(--principal); }
 .contador.neutro { background: #4a6587; }
 .contador { background: #b5493f; color: #fff; border-radius: 4px; font-size: 11.5px; padding: 0 6px; font-weight: 600; }
-.usuario { border-top: 1px solid rgba(255, 255, 255, 0.08); padding: 14px 8px 0; display: flex; flex-direction: column; gap: 10px; }
-.usuario-nome { display: block; color: #fff; font-weight: 600; }
-.usuario-papel { display: block; font-size: 12px; color: #8d9aab; }
+.usuario { border-top: 1px solid var(--linha); padding: 14px 8px 0; display: flex; flex-direction: column; gap: 10px; }
+.usuario-nome { display: block; color: var(--texto); font-weight: 600; }
+.usuario-papel { display: block; font-size: 12px; color: var(--fraco); }
 .usuario-acoes { display: flex; gap: 6px; }
-button.discreto { background: transparent; border-color: rgba(255, 255, 255, 0.18); color: #d5dce5; padding: 4px 10px; font-size: 13px; }
-button.discreto:hover { background: rgba(255, 255, 255, 0.08); }
+button.discreto { background: #fff; border-color: var(--linha-forte); color: var(--suave); padding: 4px 10px; font-size: 13px; }
+button.discreto:hover { background: #f3f5f8; color: var(--texto); }
 
 .area-principal { min-width: 0; }
 .barra { height: 48px; display: flex; align-items: center; justify-content: flex-end; padding: 0 28px; border-bottom: 1px solid var(--linha); background: #fff; color: var(--suave); font-size: 13px; }
@@ -221,7 +220,7 @@ dialog::backdrop { background: rgba(20, 30, 45, 0.4); }
 @media (max-width: 900px) {
   .aplicacao { grid-template-columns: 1fr; }
   .aplicacao { background: var(--fundo); }
-  .lateral { position: static; height: auto; }
+  .lateral { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--linha); }
   .menu { display: flex; flex-wrap: wrap; gap: 4px; }
   .grupo-menu { display: none; }
   .usuario { flex-direction: row; justify-content: space-between; align-items: center; }
@@ -294,3 +293,4 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
 .formas { border-top: 1px solid var(--linha); margin-top: 12px; padding-top: 12px; }
 .formas .rotulo { display: block; font-size: 12px; color: var(--suave); margin-bottom: 8px; }
 @media (max-height: 640px) { .entrada-ilustracao { display: none; } }
+.sem-quebra { white-space: nowrap; }

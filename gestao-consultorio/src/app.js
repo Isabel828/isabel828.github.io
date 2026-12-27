@@ -8,21 +8,21 @@ import {
   mensagemCobranca, mensagemLembrete, mensagemOrcamento, mensagemRetorno, normalizarTelefone, orcamentoVencido, paraCSV,
   pode, proximoId, rankingProcedimentos, retornosPendentes, saldoOrcamento, situacaoPagamento, somarDias,
   telefoneDuplicado, totalOrcamento, validarPaciente, valorPago,
-} from "./logica.js?v=202612270825";
+} from "./logica.js?v=202612270833";
 import {
   TIPOS_MOVIMENTO, ajustarLote, aplicarBaixa, consumoNoPeriodo, custoMateriais, formatarQuantidade, lotesDoPaciente, lotesEmAlerta,
   pacientesDoLote, planejarBaixa, registrarEntrada, situacaoEstoque, validarEntrada, valorEmEstoque,
-} from "./estoque.js?v=202612270825";
+} from "./estoque.js?v=202612270833";
 import {
   ACESSOS_DEMONSTRACAO, autenticar, criarUsuario, normalizarEmail, podeDesativar, problemaNaSenha, registrarAcao, segundosBloqueado,
   trocarSenha, validarUsuario,
-} from "./usuarios.js?v=202612270825";
-import { CONVITE_DEMONSTRACAO, criarDemonstracao } from "./demonstracao.js?v=202612270825";
+} from "./usuarios.js?v=202612270833";
+import { CONVITE_DEMONSTRACAO, criarDemonstracao } from "./demonstracao.js?v=202612270833";
 import {
   CONFIRMACAO, GRUPOS_NPS, calcularNPS, classificarNota, faltasPorConfirmacao, mensagemPesquisa, notaPorProcedimento, npsPorMes,
   pesquisasNoPeriodo, pesquisasPendentes, registrarPesquisa, remarcar, resumoDoDia, situacaoConfirmacao, zonaNPS,
-} from "./satisfacao.js?v=202612270825";
-import { SITUACAO_CONVITE, aceitarConvite, criarClinicaVazia, criarConvite, iniciais, normalizarCodigo, situacaoConvite, validarClinica } from "./clinica.js?v=202612270825";
+} from "./satisfacao.js?v=202612270833";
+import { SITUACAO_CONVITE, aceitarConvite, criarClinicaVazia, criarConvite, iniciais, normalizarCodigo, situacaoConvite, validarClinica } from "./clinica.js?v=202612270833";
 
 const hoje = () => new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);   // Horário de Brasília/Fortaleza
 
@@ -983,7 +983,7 @@ function renderEstoque(el) {
         const pr = produto(m.produtoId);
         const lote = dados.lotes.find((l) => l.id === m.loteId);
         const detalhe = m.tipo === "SAIDA" ? paciente(m.pacienteId)?.nome : m.motivo || (lote?.fornecedor ? `Fornecedor: ${lote.fornecedor}` : "");
-        return `<tr><td>${formatarData(m.data)}</td><td>${esc(TIPOS_MOVIMENTO[m.tipo])}</td><td>${esc(pr?.nome)}</td><td>${esc(lote?.lote)}</td><td>${esc(detalhe)}</td>
+        return `<tr><td class="sem-quebra">${formatarData(m.data)}</td><td class="sem-quebra">${esc(TIPOS_MOVIMENTO[m.tipo])}</td><td>${esc(pr?.nome)}</td><td>${esc(lote?.lote)}</td><td>${esc(detalhe)}</td>
           <td>${esc(nomeUsuario(m.usuarioId).split(" ")[0])}</td><td class="numero ${m.quantidade < 0 ? "negativo" : "positivo"}">${m.quantidade > 0 ? "+" : ""}${formatarQuantidade(m.quantidade, pr?.unidade)}</td></tr>`;
       }).join("") || '<tr><td colspan="7" class="vazio">Nenhuma movimentação registrada.</td></tr>'}</tbody></table></section>`;
   $("nova-entrada").onclick = () => janelaEntrada();
