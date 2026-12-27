@@ -1,14 +1,14 @@
 // Interface do sistema de orçamentos. Os dados ficam no armazenamento do navegador;
 // as regras e os cálculos estão em aco.js e orcamento.js.
 
-import { FAMILIAS, calcularPesoLivre, formulas, pesoChapaM2, validarMedidas } from "./aco.js?v=202612271029";
+import { FAMILIAS, calcularPesoLivre, formulas, pesoChapaM2, validarMedidas } from "./aco.js?v=202612271030";
 import {
   CIDADES, MOTIVOS_PERDA, PERFIS, REGRAS, STATUS, acompanhamento, calcularItem, cortesSugeridos, formatarData,
   formatarDocumento, formatarMoeda, formatarPeso, formatarTelefone, indicadores, kgPorFamilia, linkWhatsApp, mensagemProposta,
   montarItem, motivosDePerda, normalizarTelefone, paraCSV, pode, prazoEntrega, rankingVendedores, reajustar, resumoCliente,
   situacaoDesconto, somarDias, somenteDigitos, totalizar, validadeOrcamento, validarCliente, validarItem, vencido, vendasPorMes,
-} from "./orcamento.js?v=202612271029";
-import { EMPRESA, criarDemonstracao } from "./demonstracao.js?v=202612271029";
+} from "./orcamento.js?v=202612271030";
+import { EMPRESA, criarDemonstracao } from "./demonstracao.js?v=202612271030";
 
 const CHAVE = "aco:dados:v1";
 const hoje = () => new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);   // Brasília/Fortaleza

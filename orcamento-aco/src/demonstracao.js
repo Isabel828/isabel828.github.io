@@ -1,8 +1,8 @@
 // Dados fictícios de uma distribuidora: clientes, vendedores, orçamentos de seis meses
 // e um reajuste da tabela no meio do período. Mesma semente, mesmos números.
 
-import { montarCatalogo } from "./aco.js?v=202612271029";
-import { CIDADES, MOTIVOS_PERDA, PRECOS_PADRAO, REGRAS, cortesSugeridos, montarItem, somarDias } from "./orcamento.js?v=202612271029";
+import { montarCatalogo } from "./aco.js?v=202612271030";
+import { CIDADES, MOTIVOS_PERDA, PRECOS_PADRAO, REGRAS, cortesSugeridos, montarItem, somarDias } from "./orcamento.js?v=202612271030";
 
 const CLIENTES = [
   ["Construtora Horizonte Norte", "CONSTRUTORA", "São Luís", "Rogério"], ["Serralharia Ponta d'Areia", "SERRALHERIA", "São Luís", "Marcos"],

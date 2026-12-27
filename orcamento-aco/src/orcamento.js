@@ -1,7 +1,7 @@
 // Regras do orçamento: preço por quilo, cortes, frete, alçada de desconto, situação,
 // acompanhamento e indicadores.
 
-import { FAMILIAS, pesoItem } from "./aco.js?v=202612271029";
+import { FAMILIAS, pesoItem } from "./aco.js?v=202612271030";
 
 export const PERFIS = {
   VENDEDOR: { nome: "Vendedor", areas: ["orcamentos", "novo", "acompanhamento", "clientes", "calculadora"] },
