@@ -132,6 +132,15 @@ const NIVEIS = [
   ["Sênior", /\bsenior\b|\bsr\.?(?=\s|$|\W)/],
   ["Especialista", /\bespecialista\b|\bstaff\b/],
 ];
+const CONTRATOS = [
+  ["CLT", /\bclt\b|carteira assinada|\befetiv[oa]\b/],
+  ["PJ", /\bpj\b|pessoa juridica/],
+  ["Freelance", /freelanc|\bfreela\b|\bautonom[oa]\b|por projeto/],
+  ["Jovem aprendiz", /\baprendiz\b/],
+  ["Estágio", /\bestagi(?:o|ari[oa]s?)\b/],
+  ["Trainee", /\btrainee\b/],
+  ["Temporário", /\btemporari[oa]\b/],
+];
 const BENEFICIO = /\bvale\b|auxilio|alimentacao|refeicao|transporte|gympass|wellhub|plano de saude|seguro|\bplr\b|\bbonus\b|premiacao|ajuda de custo/;
 const SALARIO = /salario|remuneracao|\bbolsa\b|faixa salarial|\bsalary\b|\bcompensation\b|\bpagamento\b/;
 
@@ -171,7 +180,9 @@ export function extrairDados(texto) {
   const horas = alvo.match(/\b(\d{2})\s?(?:h|horas)(?:\s|\/)*(?:semanais|por semana|semana|weekly)/);
   const cargaHoraria = horas ? `${horas[1]}h semanais` : null;
 
-  return { modalidade, alerta, niveis, salario, cargaHoraria };
+  const contratos = CONTRATOS.filter(([, r]) => r.test(alvo)).map(([n]) => n);
+
+  return { modalidade, alerta, niveis, salario, cargaHoraria, contratos };
 }
 
 /** Diferença do salário da vaga para um valor de referência (ex.: renda atual). */

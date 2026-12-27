@@ -1,6 +1,6 @@
 import { Comparador, tituloDaVaga, extrairDados, compararSalario, montarResumo } from "./motor.js";
-import { analisarComIA, escreverComIA, perguntasComIA, MODELO_PADRAO } from "./ia.js";
-import { nomeDoCurriculo, montarMensagem, montarCarta, perguntasEntrevista, agregarMercado, linksBusca, montarCurriculoAjustado } from "./textos.js";
+import { analisarComIA, escreverComIA, perguntasComIA, MODELOS_PADRAO } from "./ia.js";
+import { nomeDoCurriculo, montarMensagem, montarCarta, perguntasEntrevista, agregarMercado, linksBusca, montarCurriculoAjustado, UFS, TIPOS_CONTRATO } from "./textos.js";
 
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168";
 const JSPDF = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
@@ -28,8 +28,17 @@ const guardar = {
   },
   apagar(chave) { try { localStorage.removeItem(chave); } catch { /* ignore */ } },
 };
-const ajustes = () => ({ referencia: null, iaAtiva: false, chave: "", modelo: MODELO_PADRAO, ...guardar.ler(K.ajustes, {}) });
-const salvarAjustes = (mudancas) => guardar.gravar(K.ajustes, { ...ajustes(), ...mudancas });
+// Guarda uma chave e um modelo por provedor; "chave" e "modelo" são os do provedor escolhido.
+function ajustes() {
+  const b = { referencia: null, iaAtiva: false, provedor: "gemini", chaves: {}, modelos: {}, ...guardar.ler(K.ajustes, {}) };
+  if (b.chave && !b.chaves.gemini) b.chaves = { ...b.chaves, gemini: b.chave };
+  return { ...b, chave: b.chaves[b.provedor] || "", modelo: b.modelos[b.provedor] || MODELOS_PADRAO[b.provedor] };
+}
+function salvarAjustes(mudancas) {
+  const { chave, modelo, ...guardado } = { ...guardar.ler(K.ajustes, {}), ...mudancas };
+  if (chave && !(guardado.chaves || {}).gemini) guardado.chaves = { ...(guardado.chaves || {}), gemini: chave };
+  return guardar.gravar(K.ajustes, guardado);
+}
 const curriculos = () => guardar.ler(K.curriculos, []);
 const historico = () => guardar.ler(K.historico, []);
 
@@ -294,6 +303,7 @@ function desenharDados(registro) {
       bloco("Comparação", texto, comp.maior ? "bom" : comp.igual ? "" : "alerta");
     }
   } else bloco("Salário", "Não informado", "fraco");
+  bloco("Contrato", d.contratos?.length ? d.contratos.join(" / ") : "Não informado", d.contratos?.length ? "" : "fraco");
   if (d.cargaHoraria) bloco("Carga horária", d.cargaHoraria);
   const alerta = $("dados-alerta");
   const dicas = [];
@@ -479,7 +489,7 @@ async function rodarIA(registro, textoCv) {
   try {
     const r = registro.resultado;
     const reconhecidas = [...r.obrigatoriosAtendidos, ...r.obrigatoriosFaltando, ...r.desejaveisAtendidos, ...r.desejaveisFaltando];
-    registro.ia = await analisarComIA({ chave: a.chave, modelo: a.modelo, vaga: registro.vaga, curriculo: textoCv, reconhecidas });
+    registro.ia = await analisarComIA({ provedor: a.provedor, chave: a.chave, modelo: a.modelo, vaga: registro.vaga, curriculo: textoCv, reconhecidas });
     salvarRegistro(registro);
     if (atual?.id === registro.id) desenharIA(registro);
   } catch (erro) {
@@ -559,19 +569,32 @@ function desenharHistorico() {
 }
 
 // ---------- buscar vagas ----------
+function buscaSalva() { return { termo: "", onde: "remoto", uf: "MA", cidade: "", contrato: "", ...(ajustes().busca || {}) }; }
 function desenharBusca() {
-  const b = { termo: "", remoto: true, local: "", ...(ajustes().busca || {}) };
+  const b = buscaSalva();
   $("busca-termo").value = b.termo;
-  $("busca-remoto").checked = b.remoto;
-  $("busca-local").value = b.local;
-  $("busca-local").disabled = b.remoto;
+  $("busca-onde").value = b.onde;
+  const uf = $("busca-uf");
+  if (!uf.options.length) for (const [sigla, nome] of Object.entries(UFS)) uf.append(new Option(nome, sigla));
+  uf.value = b.uf;
+  $("busca-cidade").value = b.cidade;
+  $("busca-lugar").hidden = b.onde !== "local";
+  const contratos = $("busca-contrato");
+  contratos.replaceChildren();
+  for (const c of ["", ...TIPOS_CONTRATO]) {
+    const chip = el("button", `chip pequeno ${b.contrato === c ? "ativo" : ""}`, c || "Qualquer");
+    chip.setAttribute("role", "radio");
+    chip.setAttribute("aria-checked", String(b.contrato === c));
+    chip.addEventListener("click", () => { salvarAjustes({ busca: { ...buscaSalva(), contrato: c } }); desenharBusca(); });
+    contratos.append(chip);
+  }
   const sugestoes = new Set();
   for (const cv of curriculos()) {
     const sub = (cv.texto.split(/\r?\n/).find((l) => l.trim()) || "").split(/\s[|·•–-]\s/)[1];
     if (sub && sub.length <= 40) sugestoes.add(sub.trim());
   }
   for (const h of historico().slice(0, 6)) if (h.titulo.length <= 40) sugestoes.add(h.titulo);
-  if (!sugestoes.size) ["analista de dados", "estágio em dados", "desenvolvedor python"].forEach((t) => sugestoes.add(t));
+  if (!sugestoes.size) ["analista de dados", "dados", "desenvolvedor python", "suporte técnico"].forEach((t) => sugestoes.add(t));
   const caixa = $("busca-sugestoes");
   caixa.replaceChildren();
   for (const t of [...sugestoes].slice(0, 6)) {
@@ -582,23 +605,23 @@ function desenharBusca() {
   desenharSites();
 }
 function salvarBusca() {
-  salvarAjustes({ busca: { termo: $("busca-termo").value, remoto: $("busca-remoto").checked, local: $("busca-local").value } });
-  $("busca-local").disabled = $("busca-remoto").checked;
+  salvarAjustes({ busca: { ...buscaSalva(), termo: $("busca-termo").value, onde: $("busca-onde").value, uf: $("busca-uf").value, cidade: $("busca-cidade").value } });
+  $("busca-lugar").hidden = $("busca-onde").value !== "local";
   desenharSites();
 }
 function desenharSites() {
-  const termo = $("busca-termo").value.trim();
+  const b = buscaSalva();
   const caixa = $("busca-sites");
   caixa.replaceChildren();
-  if (!termo) { caixa.append(el("p", "vazio", "Digite o que procurar ou toque numa sugestão.")); return; }
-  for (const l of linksBusca(termo, { remoto: $("busca-remoto").checked, local: $("busca-local").value })) {
+  if (!b.termo.trim()) { caixa.append(el("p", "vazio", "Digite o que procurar ou toque numa sugestão.")); return; }
+  for (const l of linksBusca(b.termo, b)) {
     const a = el("a", "site", `Abrir no ${l.site}`);
     a.href = l.url; a.target = "_blank"; a.rel = "noopener";
     caixa.append(a);
   }
 }
-["busca-termo", "busca-local"].forEach((id) => $(id).addEventListener("input", salvarBusca));
-$("busca-remoto").addEventListener("change", salvarBusca);
+["busca-termo", "busca-cidade"].forEach((id) => $(id).addEventListener("input", salvarBusca));
+["busca-onde", "busca-uf"].forEach((id) => $(id).addEventListener("change", salvarBusca));
 
 // ---------- o que o mercado pede ----------
 function desenharMercado() {
@@ -701,7 +724,7 @@ function abrirFerramenta(tipo) {
       botao("Escrever com IA", "botao-secundario pequeno", async (e) => {
         const a = ajustes();
         e.target.disabled = true; e.target.textContent = "Escrevendo...";
-        try { area.value = await escreverComIA({ tipo, chave: a.chave, modelo: a.modelo, vaga: reg.vaga, curriculo: cv }); guardarTexto(reg, tipo, area.value); avisar("Confira o texto antes de enviar"); }
+        try { area.value = await escreverComIA({ tipo, provedor: a.provedor, chave: a.chave, modelo: a.modelo, vaga: reg.vaga, curriculo: cv }); guardarTexto(reg, tipo, area.value); avisar("Confira o texto antes de enviar"); }
         catch (erro) { avisar(erro instanceof TypeError ? "Sem conexão com a IA" : erro.message); }
         finally { e.target.disabled = false; e.target.textContent = "Escrever com IA"; }
       });
@@ -734,7 +757,7 @@ function abrirFerramenta(tipo) {
     botao(reg.perguntasIA ? "Gerar outras com IA" : "Perguntas específicas com IA", "botao-secundario pequeno", async (e) => {
       const a = ajustes();
       e.target.disabled = true; e.target.textContent = "Criando perguntas...";
-      try { reg.perguntasIA = await perguntasComIA({ chave: a.chave, modelo: a.modelo, vaga: reg.vaga, curriculo: cv }); salvarRegistro(reg); abrirFerramenta("entrevista"); }
+      try { reg.perguntasIA = await perguntasComIA({ provedor: a.provedor, chave: a.chave, modelo: a.modelo, vaga: reg.vaga, curriculo: cv }); salvarRegistro(reg); abrirFerramenta("entrevista"); }
       catch (erro) { avisar(erro instanceof TypeError ? "Sem conexão com a IA" : erro.message); e.target.disabled = false; e.target.textContent = "Perguntas específicas com IA"; }
     });
   }
@@ -800,8 +823,10 @@ function desenharAjustes() {
   const a = ajustes();
   $("referencia").value = a.referencia ?? "";
   $("ia-ativa").checked = a.iaAtiva;
+  $("ia-provedor").value = a.provedor;
   $("ia-chave").value = a.chave ? "••••••••••••" : "";
-  $("ia-modelo").value = a.modelo || MODELO_PADRAO;
+  $("ia-modelo").value = a.modelo;
+  desenharProvedor(a.provedor);
 
   const ul = $("lista-curriculos");
   ul.replaceChildren();
@@ -842,19 +867,43 @@ $("ia-ativa").addEventListener("change", () => {
   atualizarPrivacidade();
 });
 $("ia-chave").addEventListener("focus", () => { if ($("ia-chave").value.startsWith("•")) $("ia-chave").value = ""; });
+function desenharProvedor(p) {
+  const onde = $("ia-onde-criar");
+  const link = el("a", null, p === "claude" ? "console.anthropic.com" : "aistudio.google.com/apikey");
+  link.href = p === "claude" ? "https://console.anthropic.com/settings/keys" : "https://aistudio.google.com/apikey";
+  link.target = "_blank"; link.rel = "noopener";
+  onde.replaceChildren("Crie a chave em ", link, p === "claude"
+    ? ". A API do Claude é paga por uso: é preciso colocar créditos na conta. A chave fica guardada só neste aparelho."
+    : ". Ela fica guardada só neste aparelho.");
+  $("ia-aviso").textContent = p === "claude"
+    ? "Com a IA ligada, o texto da vaga e do currículo vai para a Anthropic. Antes do envio, o app tira e-mail, telefone, CPF e links. Cada análise gasta um pouco dos créditos da sua conta."
+    : "Com a IA ligada, o texto da vaga e do currículo vai para o Google. Antes do envio, o app tira e-mail, telefone, CPF e links. No plano gratuito, o Google pode usar o conteúdo para melhorar os produtos dele.";
+}
+$("ia-provedor").addEventListener("change", () => {
+  salvarAjustes({ provedor: $("ia-provedor").value });
+  const a = ajustes();
+  if (!a.chave) salvarAjustes({ iaAtiva: false });
+  desenharAjustes();
+});
 $("ia-chave").addEventListener("change", () => {
   const chave = $("ia-chave").value.trim();
   if (!chave || chave.startsWith("•")) return;
-  salvarAjustes({ chave, iaAtiva: true });
+  const a = ajustes();
+  salvarAjustes({ chaves: { ...a.chaves, [a.provedor]: chave }, iaAtiva: true });
   $("ia-chave").value = "••••••••••••";
   $("ia-ativa").checked = true;
   atualizarPrivacidade();
   avisar("Chave salva neste aparelho");
 });
 $("ia-chave").addEventListener("blur", () => { if (!$("ia-chave").value && ajustes().chave) $("ia-chave").value = "••••••••••••"; });
-$("ia-modelo").addEventListener("change", () => salvarAjustes({ modelo: $("ia-modelo").value.trim() || MODELO_PADRAO }));
+$("ia-modelo").addEventListener("change", () => {
+  const a = ajustes();
+  salvarAjustes({ modelos: { ...a.modelos, [a.provedor]: $("ia-modelo").value.trim() || MODELOS_PADRAO[a.provedor] } });
+});
 $("apagar-chave").addEventListener("click", () => {
-  salvarAjustes({ chave: "", iaAtiva: false });
+  const a = ajustes();
+  const { [a.provedor]: _, ...outras } = a.chaves;
+  salvarAjustes({ chaves: outras, chave: "", iaAtiva: false });
   desenharAjustes();
   avisar("Chave apagada");
 });
@@ -862,12 +911,12 @@ $("apagar-chave").addEventListener("click", () => {
 function atualizarPrivacidade() {
   const a = ajustes();
   $("privacidade").textContent = a.iaAtiva && a.chave
-    ? "IA ligada: a vaga e o currículo, sem contatos, vão para o Google Gemini. Desligue em Ajustes."
+    ? `IA ligada: a vaga e o currículo, sem contatos, vão para ${a.provedor === "claude" ? "a Anthropic (Claude)" : "o Google Gemini"}. Desligue em Ajustes.`
     : "A comparação é feita no seu aparelho. Nenhum texto é enviado para a internet.";
 }
 
 $("exportar").addEventListener("click", () => {
-  const { chave, ...semChave } = ajustes();
+  const { chave, chaves, modelo, ...semChave } = ajustes();
   const dados = { app: "vaga-x-curriculo", versao: 2, exportado: new Date().toISOString(), curriculos: curriculos(), historico: historico(), ajustes: semChave };
   const blob = new Blob([JSON.stringify(dados, null, 1)], { type: "application/json" });
   const a = el("a");
@@ -888,7 +937,8 @@ $("importar").addEventListener("change", async (e) => {
     guardar.gravar(K.curriculos, [...cvs, ...dados.curriculos]);
     const hs = historico().filter((h) => !dados.historico.some((d) => d.id === h.id));
     guardar.gravar(K.historico, [...dados.historico, ...hs].sort((a, b) => b.id - a.id));
-    salvarAjustes({ ...dados.ajustes, chave: ajustes().chave });
+    const { chave: _c, chaves: _cs, ...restaurar } = dados.ajustes || {};
+    salvarAjustes(restaurar);
     selecionarCv(curriculos()[0]?.id ?? null);
     desenharAjustes();
     avisar("Cópia restaurada");

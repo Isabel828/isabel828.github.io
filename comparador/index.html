@@ -178,9 +178,18 @@
           <input type="search" id="busca-termo" placeholder="Ex.: analista de dados júnior">
         </label>
         <div class="etiquetas sugestoes" id="busca-sugestoes"></div>
-        <div class="linha-busca">
-          <label class="lembrar"><input type="checkbox" id="busca-remoto" checked> Só remoto</label>
-          <input type="text" id="busca-local" class="campo-curto" placeholder="Cidade (ex.: São Luís)" disabled>
+        <p class="rotulo-campo">Tipo de contrato</p>
+        <div class="seletor" id="busca-contrato" role="radiogroup" aria-label="Tipo de contrato"></div>
+        <label class="campo">Onde
+          <select id="busca-onde">
+            <option value="remoto">Só remoto</option>
+            <option value="brasil">Todo o Brasil</option>
+            <option value="local">Escolher estado e cidade</option>
+          </select>
+        </label>
+        <div class="linha-busca" id="busca-lugar" hidden>
+          <select id="busca-uf" class="campo-curto" aria-label="Estado"></select>
+          <input type="text" id="busca-cidade" class="campo-curto" placeholder="Cidade (opcional)">
         </div>
         <div class="sites" id="busca-sites"></div>
       </div>
@@ -220,16 +229,22 @@
 
       <div class="cartao cartao-ia">
         <h2>Análise com IA (opcional)</h2>
-        <p class="dica">Com uma chave gratuita do Google Gemini, a IA encontra requisitos fora da lista do app, sugere ajustes e escreve um resumo para a vaga. Cada trecho que a IA diz estar no seu currículo é conferido no texto.</p>
+        <p class="dica">A IA encontra requisitos fora da lista do app, escreve resumo, mensagem e carta, e cria perguntas de entrevista. Cada trecho que a IA diz estar no seu currículo é conferido no texto.</p>
+        <label class="campo">Provedor
+          <select id="ia-provedor">
+            <option value="gemini">Google Gemini (tem plano gratuito)</option>
+            <option value="claude">Claude, da Anthropic (pago por uso)</option>
+          </select>
+        </label>
         <label class="lembrar"><input type="checkbox" id="ia-ativa"> Usar IA nas comparações</label>
-        <label class="campo">Chave da API Gemini
+        <label class="campo" id="ia-chave-rotulo">Chave da API
           <input type="password" id="ia-chave" autocomplete="off" spellcheck="false" placeholder="Cole a chave criada no Google AI Studio">
         </label>
         <label class="campo">Modelo
           <input type="text" id="ia-modelo" spellcheck="false">
         </label>
-        <p class="dica">Crie a chave em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Ela fica guardada só neste aparelho.</p>
-        <div class="aviso">Com a IA ligada, o texto da vaga e do currículo vai para o Google. Antes do envio, o app tira e-mail, telefone, CPF e links. No plano gratuito, o Google pode usar o conteúdo para melhorar os produtos dele.</div>
+        <p class="dica" id="ia-onde-criar"></p>
+        <div class="aviso" id="ia-aviso"></div>
         <button class="link perigo" id="apagar-chave">Apagar a chave deste aparelho</button>
       </div>
 
