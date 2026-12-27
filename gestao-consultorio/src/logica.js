@@ -75,33 +75,34 @@ function primeiroNome(nome) {
   return (nome || "").trim().split(/\s+/)[0] || "";
 }
 
+// Formato pensado para o WhatsApp: *texto* fica em negrito, linhas em branco separam os blocos
+// e os itens não começam com "-", que o WhatsApp transforma em lista recuada.
 export function mensagemOrcamento(clinica, paciente, orcamento, procedimentos) {
   const linhas = orcamento.itens.map((i) => {
     const p = procedimentos.find((x) => x.id === i.procedimentoId);
-    return `- ${p?.nome || "Procedimento"}${i.quantidade > 1 ? ` (x${i.quantidade})` : ""}: ${formatarMoeda(i.preco * i.quantidade)}`;
+    return `${p?.nome || "Procedimento"}${i.quantidade > 1 ? ` (${i.quantidade}x)` : ""}: ${formatarMoeda(i.preco * i.quantidade)}`;
   });
-  const partes = [
-    `Olá, ${primeiroNome(paciente.nome)}! Segue o orçamento da ${clinica}:`,
-    ...linhas,
-  ];
+  const partes = [`Olá, ${primeiroNome(paciente.nome)}!`, "", `Segue o seu orçamento da *${clinica}*:`, "", ...linhas, ""];
   if (orcamento.desconto > 0) partes.push(`Desconto: ${formatarMoeda(orcamento.desconto)}`);
-  partes.push(`Total: ${formatarMoeda(totalOrcamento(orcamento))}`);
-  partes.push(`Válido até ${formatarData(somarDias(orcamento.data, orcamento.validadeDias || 15))}. Qualquer dúvida, estamos à disposição.`);
-  return partes.join("\n");
+  partes.push(`*Total: ${formatarMoeda(totalOrcamento(orcamento))}*`, "");
+  partes.push(`Válido até ${formatarData(somarDias(orcamento.data, orcamento.validadeDias || 15))}.`);
+  partes.push("Qualquer dúvida, é só responder esta mensagem.");
+  return partes.join("\n").replace(/\u00a0/g, " ");
 }
 
 export function mensagemRetorno(clinica, paciente, procedimento) {
-  return `Olá, ${primeiroNome(paciente.nome)}! Aqui é da ${clinica}. Está na hora do seu retorno (${procedimento.nome.toLowerCase()}). ` +
+  return `Olá, ${primeiroNome(paciente.nome)}! Aqui é da *${clinica}*.\n\nEstá na hora do seu retorno (${procedimento.nome.toLowerCase()}). ` +
     "Quer que a gente agende um horário para você?";
 }
 
 export function mensagemLembrete(clinica, paciente, atendimento, procedimento) {
-  return `Olá, ${primeiroNome(paciente.nome)}! Lembrete da ${clinica}: seu horário de ${procedimento.nome.toLowerCase()} é em ` +
-    `${formatarData(atendimento.data)} às ${atendimento.hora}. Por favor, confirme sua presença respondendo esta mensagem.`;
+  return `Olá, ${primeiroNome(paciente.nome)}! Lembrete da *${clinica}*:\n\n` +
+    `Seu horário de ${procedimento.nome.toLowerCase()} é em *${formatarData(atendimento.data)} às ${atendimento.hora}*.\n\n` +
+    "Por favor, confirme sua presença respondendo esta mensagem.";
 }
 
 export function mensagemCobranca(clinica, paciente, saldo) {
-  return `Olá, ${primeiroNome(paciente.nome)}! Aqui é da ${clinica}. Consta um saldo em aberto de ${formatarMoeda(saldo)} ` +
+  return `Olá, ${primeiroNome(paciente.nome)}! Aqui é da *${clinica}*.\n\nConsta um saldo em aberto de *${formatarMoeda(saldo)}* ` +
     "referente ao seu tratamento. Se preferir, podemos enviar a chave Pix para pagamento.";
 }
 
