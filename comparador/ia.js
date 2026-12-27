@@ -1,7 +1,8 @@
 // Análise opcional com IA (Gemini), usando a chave da própria pessoa, guardada só no aparelho.
 import { normalizar, anonimizar } from "./motor.js";
 
-export const MODELO_PADRAO = "gemini-3.8-flash";
+export const MODELOS_PADRAO = { gemini: "gemini-3.8-flash", claude: "claude-haiku-5-5" };
+export const MODELO_PADRAO = MODELOS_PADRAO.gemini;
 
 export function montarPedido(vaga, curriculo, reconhecidas) {
   return `Você ajuda uma pessoa a se candidatar a uma vaga. Use SOMENTE fatos que estão no currículo. Nunca invente experiência, empresa, número ou resultado.
@@ -48,9 +49,17 @@ export function validarRespostaIA(bruto, curriculo) {
   return { resumo, extras, dicas };
 }
 
-async function chamarGemini({ chave, modelo, texto, json = true }) {
+function mensagemDeErro(status, msg) {
+  if (status === 401 || status === 403 || (status === 400 && /api key|x-api-key|authentication/i.test(msg))) return "Chave inválida. Confira a chave nos Ajustes.";
+  if (status === 429) return "Limite da IA atingido. Tente de novo mais tarde.";
+  if (status === 404) return "Modelo não encontrado. Confira o nome do modelo nos Ajustes.";
+  if (status === 400 && /credit|billing|balance/i.test(msg)) return "Sem créditos na conta da API. Confira o saldo no site do provedor.";
+  return `A IA não respondeu (erro ${status}).`;
+}
+
+async function chamarGemini({ chave, modelo, texto, json }) {
   const resposta = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo || MODELO_PADRAO)}:generateContent`,
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo || MODELOS_PADRAO.gemini)}:generateContent`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
@@ -62,18 +71,43 @@ async function chamarGemini({ chave, modelo, texto, json = true }) {
   );
   if (!resposta.ok) {
     const erro = await resposta.json().catch(() => ({}));
-    const msg = erro?.error?.message || "";
-    if (resposta.status === 400 && /api key/i.test(msg)) throw new Error("Chave inválida. Confira a chave nos Ajustes.");
-    if (resposta.status === 429) throw new Error("Limite gratuito da IA atingido. Tente de novo mais tarde.");
-    if (resposta.status === 404) throw new Error("Modelo não encontrado. Confira o nome do modelo nos Ajustes.");
-    throw new Error(`A IA não respondeu (erro ${resposta.status}).`);
+    throw new Error(mensagemDeErro(resposta.status, erro?.error?.message || ""));
   }
   const dados = await resposta.json();
   return dados?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
 }
 
-export async function analisarComIA({ chave, modelo, vaga, curriculo, reconhecidas }) {
-  const texto = await chamarGemini({ chave, modelo, texto: montarPedido(anonimizar(vaga), anonimizar(curriculo), reconhecidas) });
+async function chamarClaude({ chave, modelo, texto, json }) {
+  const resposta = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": chave,
+      "anthropic-version": "2023-06-01",
+      // A chave é da própria pessoa e fica só no aparelho dela.
+      "anthropic-dangerous-direct-browser-access": "true",
+    },
+    body: JSON.stringify({
+      model: modelo || MODELOS_PADRAO.claude,
+      max_tokens: 2000,
+      temperature: json ? 0.2 : 0.4,
+      messages: [{ role: "user", content: json ? `${texto}\n\nResponda apenas com o JSON, sem texto antes ou depois.` : texto }],
+    }),
+  });
+  if (!resposta.ok) {
+    const erro = await resposta.json().catch(() => ({}));
+    throw new Error(mensagemDeErro(resposta.status, erro?.error?.message || ""));
+  }
+  const dados = await resposta.json();
+  return (dados?.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
+}
+
+function chamarIA({ provedor = "gemini", json = true, ...resto }) {
+  return provedor === "claude" ? chamarClaude({ ...resto, json }) : chamarGemini({ ...resto, json });
+}
+
+export async function analisarComIA({ provedor, chave, modelo, vaga, curriculo, reconhecidas }) {
+  const texto = await chamarIA({ provedor, chave, modelo, texto: montarPedido(anonimizar(vaga), anonimizar(curriculo), reconhecidas) });
   const validado = validarRespostaIA(texto, curriculo);
   if (!validado) throw new Error("A resposta da IA veio fora do formato. O resultado por regras continua valendo.");
   return validado;
@@ -85,9 +119,9 @@ const PEDIDOS = {
 };
 
 /** Mensagem ou carta escrita pela IA, só com fatos do currículo. */
-export async function escreverComIA({ tipo, chave, modelo, vaga, curriculo }) {
-  const texto = await chamarGemini({
-    chave, modelo, json: false,
+export async function escreverComIA({ tipo, provedor, chave, modelo, vaga, curriculo }) {
+  const texto = await chamarIA({
+    provedor, chave, modelo, json: false,
     texto: `${PEDIDOS[tipo]} Escreva em português do Brasil, em primeira pessoa. Use SOMENTE fatos do currículo; nunca invente experiência, empresa, número ou resultado. Responda só com o texto, sem comentários.\n\nVAGA:\n${anonimizar(vaga)}\n\nCURRÍCULO:\n${anonimizar(curriculo)}`,
   });
   const limpo = texto.replace(/^```\w*\s*|\s*```$/g, "").trim();
@@ -106,9 +140,9 @@ export function validarPerguntas(bruto) {
 }
 
 /** Perguntas de entrevista específicas da vaga, com dica de resposta tirada do currículo. */
-export async function perguntasComIA({ chave, modelo, vaga, curriculo }) {
-  const texto = await chamarGemini({
-    chave, modelo,
+export async function perguntasComIA({ provedor, chave, modelo, vaga, curriculo }) {
+  const texto = await chamarIA({
+    provedor, chave, modelo,
     texto: `Você prepara uma pessoa para a entrevista desta vaga. Crie 6 perguntas prováveis, específicas da vaga (técnicas e comportamentais). Para cada uma, dê uma dica de resposta citando qual experiência do currículo usar; se o currículo não tiver, diga como responder com honestidade. Nunca invente experiência. Responda só com JSON: {"perguntas": [{"pergunta": "...", "dica": "..."}]}\n\nVAGA:\n${anonimizar(vaga)}\n\nCURRÍCULO:\n${anonimizar(curriculo)}`,
   });
   const v = validarPerguntas(texto);

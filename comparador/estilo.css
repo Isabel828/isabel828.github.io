@@ -265,3 +265,9 @@ textarea:focus, button:focus-visible, .botao-arquivo:focus-within {
 .legenda { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: .76rem; color: var(--texto-2); margin: 10px 0 0; }
 .ponto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: 0; }
 .ponto.tem { background: var(--verde); } .ponto.parcial { background: var(--laranja); } .ponto.falta { background: var(--vermelho); }
+
+/* ---------- versão 4 ---------- */
+.rotulo-campo { font-size: .82rem; font-weight: 600; color: var(--texto-2); margin: 14px 0 0; }
+#busca-contrato { margin-top: 6px; }
+.campo select, select.campo-curto { font: inherit; font-size: .95rem; color: var(--texto); border: 1px solid var(--borda); border-radius: 10px; padding: 10px 12px; background: #f8fafb; }
+.linha-busca[hidden] { display: none; }

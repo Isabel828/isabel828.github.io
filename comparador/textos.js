@@ -95,17 +95,42 @@ export function agregarMercado(historico) {
   return { total, itens, prioridades, media };
 }
 
-/** Endereços de busca já preenchidos nos sites de vagas. */
-export function linksBusca(termo, { remoto = false, local = "" } = {}) {
-  const t = termo.trim();
+export const UFS = {
+  AC: "Acre", AL: "Alagoas", AP: "Amapá", AM: "Amazonas", BA: "Bahia", CE: "Ceará", DF: "Distrito Federal",
+  ES: "Espírito Santo", GO: "Goiás", MA: "Maranhão", MT: "Mato Grosso", MS: "Mato Grosso do Sul", MG: "Minas Gerais",
+  PA: "Pará", PB: "Paraíba", PR: "Paraná", PE: "Pernambuco", PI: "Piauí", RJ: "Rio de Janeiro", RN: "Rio Grande do Norte",
+  RS: "Rio Grande do Sul", RO: "Rondônia", RR: "Roraima", SC: "Santa Catarina", SP: "São Paulo", SE: "Sergipe", TO: "Tocantins",
+};
+export const TIPOS_CONTRATO = ["CLT", "PJ", "Freelance", "Jovem aprendiz", "Estágio", "Trainee"];
+// Filtro de tipo de vaga do LinkedIn (f_JT): F tempo integral, C contrato, I estágio, T temporário.
+const LINKEDIN_JT = { CLT: "F", PJ: "C", Freelance: "C", "Estágio": "I" };
+
+/**
+ * Endereços de busca já preenchidos nos sites de vagas.
+ * onde: "remoto", "brasil" ou "local" (com uf e, se quiser, cidade). contrato: um de TIPOS_CONTRATO ou vazio.
+ */
+export function linksBusca(termo, { onde = "remoto", uf = "", cidade = "", contrato = "" } = {}) {
+  const extra = contrato && !(contrato === "CLT" || contrato === "PJ") ? ` ${contrato.toLowerCase()}` : contrato ? ` ${contrato}` : "";
+  const t = `${termo.trim()}${extra}`;
   const q = encodeURIComponent(t);
-  const lugar = remoto ? "" : local.trim();
-  return [
-    { site: "Gupy", url: `https://portal.gupy.io/job-search/term=${q}` },
-    { site: "LinkedIn", url: `https://www.linkedin.com/jobs/search/?keywords=${q}&location=${encodeURIComponent(lugar || "Brasil")}${remoto ? "&f_WT=2" : ""}` },
-    { site: "Indeed", url: `https://br.indeed.com/jobs?q=${q}&l=${encodeURIComponent(remoto ? "Remoto" : lugar)}` },
-    { site: "Google Vagas", url: `https://www.google.com/search?q=${encodeURIComponent(`vagas ${t}${remoto ? " remoto" : lugar ? ` ${lugar}` : ""}`)}&ibp=htl;jobs` },
+  const estado = UFS[uf] || "";
+  const lugar = onde === "local" ? [cidade.trim(), cidade.trim() ? uf : estado].filter(Boolean).join(", ") : "";
+  const jt = LINKEDIN_JT[contrato] ? `&f_JT=${LINKEDIN_JT[contrato]}` : "";
+  const textoLugar = onde === "remoto" ? " remoto" : onde === "brasil" ? " Brasil" : lugar ? ` ${lugar}` : "";
+  const links = [
+    { site: "Gupy", url: `https://portal.gupy.io/job-search/term=${encodeURIComponent(`${t}${onde === "local" && (cidade.trim() || estado) ? ` ${cidade.trim() || estado}` : ""}`)}` },
+    { site: "LinkedIn", url: `https://www.linkedin.com/jobs/search/?keywords=${q}&location=${encodeURIComponent(lugar || "Brasil")}${onde === "remoto" ? "&f_WT=2" : ""}${jt}` },
+    { site: "Indeed", url: `https://br.indeed.com/jobs?q=${q}&l=${encodeURIComponent(onde === "remoto" ? "Remoto" : lugar)}` },
+    { site: "Google Vagas", url: `https://www.google.com/search?q=${encodeURIComponent(`vagas ${t}${textoLugar}`)}&ibp=htl;jobs` },
   ];
+  if (contrato === "Freelance") {
+    links.push({ site: "99Freelas", url: `https://www.99freelas.com.br/projects?q=${encodeURIComponent(termo.trim())}` });
+    links.push({ site: "Workana", url: `https://www.workana.com/jobs?query=${encodeURIComponent(termo.trim())}&language=pt` });
+  }
+  if (contrato === "Estágio" || contrato === "Jovem aprendiz") {
+    links.push({ site: "CIEE", url: "https://portal.ciee.org.br/quero-uma-vaga/" });
+  }
+  return links;
 }
 
 // ---------- currículo ajustado ----------
