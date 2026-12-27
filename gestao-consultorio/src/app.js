@@ -17,13 +17,50 @@ import {
   ACESSOS_DEMONSTRACAO, autenticar, criarUsuario, normalizarEmail, podeDesativar, problemaNaSenha, registrarAcao, segundosBloqueado,
   trocarSenha, validarUsuario,
 } from "./usuarios.js";
-import { criarDemonstracao } from "./demonstracao.js";
+import { CONVITE_DEMONSTRACAO, criarDemonstracao } from "./demonstracao.js";
+import {
+  CONFIRMACAO, GRUPOS_NPS, calcularNPS, classificarNota, faltasPorConfirmacao, mensagemPesquisa, notaPorProcedimento, npsPorMes,
+  pesquisasNoPeriodo, pesquisasPendentes, registrarPesquisa, remarcar, resumoDoDia, situacaoConfirmacao, zonaNPS,
+} from "./satisfacao.js";
+import { SITUACAO_CONVITE, aceitarConvite, criarClinicaVazia, criarConvite, iniciais, normalizarCodigo, situacaoConvite, validarClinica } from "./clinica.js";
 
-const CHAVE = "consultorio:dados:v2";
 const hoje = () => new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);   // Horário de Brasília/Fortaleza
 
-let dados = carregar();
-let usuario = dados.usuarios.find((u) => u.id === Number(sessionStorage.getItem("consultorio:usuario")) && u.ativo) || null;
+// Cada clínica fica em uma chave própria do armazenamento; a lista de clínicas fica em outra.
+// A clínica de demonstração ("demo") é criada na primeira visita.
+const PREFIXO = "consultorio:v3";
+const CHAVE_CLINICAS = `${PREFIXO}:clinicas`;
+const chaveClinica = (id) => `${PREFIXO}:clinica:${id}`;
+
+function listaClinicas() {
+  try { return JSON.parse(localStorage.getItem(CHAVE_CLINICAS)) || []; } catch { return []; }
+}
+
+function lerClinica(id) {
+  try { return JSON.parse(localStorage.getItem(chaveClinica(id))); } catch { return null; }
+}
+
+function gravarClinica(id, d) {
+  localStorage.setItem(chaveClinica(id), JSON.stringify(d));
+  const lista = listaClinicas().filter((c) => c.id !== id);
+  lista.push({ id, nome: d.clinica });
+  localStorage.setItem(CHAVE_CLINICAS, JSON.stringify(lista));
+}
+
+function garantirDemonstracao() {
+  const d = lerClinica("demo");
+  if (d?.usuarios && d.pesquisas) return d;
+  const nova = criarDemonstracao(hoje());
+  try { gravarClinica("demo", nova); } catch { /* navegador sem armazenamento: segue em memória */ }
+  return nova;
+}
+
+const emailsCadastrados = () => listaClinicas().flatMap((c) => (lerClinica(c.id)?.usuarios || []).map((u) => u.email));
+
+const sessao = (() => { try { return JSON.parse(sessionStorage.getItem("consultorio:sessao")) || {}; } catch { return {}; } })();
+let clinicaId = sessao.clinicaId && lerClinica(sessao.clinicaId) ? sessao.clinicaId : "demo";
+let dados = clinicaId === "demo" ? garantirDemonstracao() : lerClinica(clinicaId);
+let usuario = dados.usuarios.find((u) => u.id === sessao.usuarioId && u.ativo) || null;
 let perfil = usuario?.perfil || null;
 let periodoPainel = 30;
 
@@ -31,14 +68,6 @@ const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // ---------- Dados ----------
-
-function carregar() {
-  try {
-    const salvo = JSON.parse(localStorage.getItem(CHAVE));
-    if (salvo?.pacientes && salvo.usuarios && salvo.produtos) return salvo;
-  } catch { /* sem dados salvos */ }
-  return criarDemonstracao(hoje());
-}
 
 // Data e hora local (Brasília/Fortaleza) para o histórico.
 const agora = () => new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 16);
@@ -50,7 +79,20 @@ function registrar(acao) {
 const nomeUsuario = (id) => dados.usuarios.find((u) => u.id === id)?.nome || "-";
 
 function salvar() {
-  try { localStorage.setItem(CHAVE, JSON.stringify(dados)); } catch { avisar("Não foi possível salvar neste navegador."); }
+  try { gravarClinica(clinicaId, dados); } catch { avisar("Não foi possível salvar neste navegador."); }
+}
+
+function iniciarSessao(id, d, u) {
+  clinicaId = id;
+  dados = d;
+  usuario = u;
+  perfil = u.perfil;
+  u.ultimoAcesso = agora();
+  sessionStorage.setItem("consultorio:sessao", JSON.stringify({ clinicaId: id, usuarioId: u.id }));
+  registrar("Entrou no sistema");
+  salvar();
+  location.hash = PERFIS[perfil].areas[0];
+  renderizar();
 }
 
 const paciente = (id) => dados.pacientes.find((p) => p.id === id);
@@ -93,8 +135,10 @@ function erroJanela(texto) { $("janela-erro").textContent = texto; return false;
 function enviarWhatsApp(p, mensagem, aoEnviar) {
   const acoes = [{ texto: "Fechar" }, { texto: "Copiar mensagem", acao: () => {
     navigator.clipboard?.writeText(mensagem).then(() => avisar("Mensagem copiada."), () => avisar("Não foi possível copiar."));
+    if (aoEnviar) aoEnviar();
     return false;
   } }];
+  if (p.exemplo && aoEnviar) acoes.push({ texto: "Marcar como enviada", classe: "primario", acao: () => { aoEnviar(); return true; } });
   if (!p.exemplo) acoes.push({ texto: "Abrir no WhatsApp", classe: "whatsapp", acao: () => {
     window.open(linkWhatsApp(p.telefone, mensagem), "_blank", "noopener");
     if (aoEnviar) aoEnviar();
@@ -115,6 +159,7 @@ const AREAS = {
   orcamentos: { titulo: "Orçamentos", render: renderOrcamentos },
   financeiro: { titulo: "Financeiro", render: renderFinanceiro },
   retornos: { titulo: "Retornos", render: renderRetornos },
+  satisfacao: { titulo: "Satisfação", render: renderSatisfacao },
   fidelizacao: { titulo: "Fidelização", render: renderFidelizacao },
   estoque: { titulo: "Estoque", render: renderEstoque },
   usuarios: { titulo: "Usuários", render: renderUsuarios },
@@ -132,18 +177,20 @@ function renderizar() {
   $("tela-entrada").hidden = true;
   $("aplicacao").hidden = false;
   $("nome-clinica").textContent = dados.clinica;
+  $("sinal-clinica").textContent = iniciais(dados.clinica);
   $("perfil-atual").textContent = usuario.nome;
   $("perfil-papel").textContent = PERFIS[perfil].nome;
   $("botao-opcoes").hidden = perfil !== "GESTOR";
   const area = areaAtual();
   const pendentes = retornosPendentes(dados, hoje()).filter((r) => r.diasAtraso > 0 && !r.contatadoEm).length;
-  const grupos = [["Atendimento", ["agenda", "pacientes", "orcamentos", "retornos"]], ["Gestão", ["painel", "financeiro", "fidelizacao", "estoque", "procedimentos"]], ["Administração", ["usuarios"]]];
+  const grupos = [["Atendimento", ["agenda", "pacientes", "orcamentos", "retornos", "satisfacao"]], ["Gestão", ["painel", "financeiro", "fidelizacao", "estoque", "procedimentos"]], ["Administração", ["usuarios"]]];
+  const semConfirmar = dados.atendimentos.filter((x) => x.status === "AGENDADO" && x.data >= hoje() && x.data <= somarDias(hoje(), 1) && x.confirmacao !== "CONFIRMADO").length;
   const alertasEstoque = perfil === "GESTOR" ? situacaoEstoque(dados, hoje()).filter((x) => x.situacao !== "OK").length + lotesEmAlerta(dados, hoje()).length : 0;
   $("menu").innerHTML = grupos.map(([nome, areas]) => {
     const visiveis = areas.filter((a) => PERFIS[perfil].areas.includes(a));
     if (!visiveis.length) return "";
     return `<div class="grupo-menu">${nome}</div>` + visiveis.map((a) =>
-      `<a href="#${a}" class="${a === area ? "ativo" : ""}"><span>${AREAS[a].titulo}</span>${a === "retornos" && pendentes ? `<span class="contador" title="Retornos atrasados sem contato">${pendentes}</span>` : ""}${a === "estoque" && alertasEstoque ? `<span class="contador" title="Produtos abaixo do mínimo ou lotes vencendo">${alertasEstoque}</span>` : ""}</a>`).join("");
+      `<a href="#${a}" class="${a === area ? "ativo" : ""}"><span>${AREAS[a].titulo}</span>${a === "retornos" && pendentes ? `<span class="contador" title="Retornos atrasados sem contato">${pendentes}</span>` : ""}${a === "agenda" && semConfirmar ? `<span class="contador neutro" title="Atendimentos de hoje e amanhã sem confirmação">${semConfirmar}</span>` : ""}${a === "estoque" && alertasEstoque ? `<span class="contador" title="Produtos abaixo do mínimo ou lotes vencendo">${alertasEstoque}</span>` : ""}</a>`).join("");
   }).join("");
   $("data-hoje").textContent = new Date(`${hoje()}T12:00:00Z`).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   $("conteudo").innerHTML = "";
@@ -197,6 +244,50 @@ function frasesEstoque() {
   return frases;
 }
 
+// Bloco do dia: atendimentos de hoje com a confirmação e o que precisa de atenção.
+function blocoHoje() {
+  const dia = resumoDoDia(dados.atendimentos, hoje());
+  const amanha = resumoDoDia(dados.atendimentos, somarDias(hoje(), 1));
+  const amanhaSemConfirmar = amanha.lista.filter((a) => a.status === "AGENDADO" && a.confirmacao !== "CONFIRMADO").length;
+  const retornos = retornosPendentes(dados, hoje()).filter((r) => r.diasAtraso > 0 && !r.contatadoEm).length;
+  const pesquisas = pesquisasPendentes(dados, hoje()).filter((a) => !a.pesquisaEnviadaEm).length;
+  const estoque = situacaoEstoque(dados, hoje()).filter((x) => x.situacao !== "OK").length + lotesEmAlerta(dados, hoje()).length;
+  const pendencias = [
+    [amanhaSemConfirmar, `${plural(amanhaSemConfirmar, "atendimento", "atendimentos")} de amanhã sem confirmação`, "agenda"],
+    [retornos, `${plural(retornos, "retorno atrasado", "retornos atrasados")} para contatar`, "retornos"],
+    [pesquisas, `${plural(pesquisas, "pesquisa de satisfação", "pesquisas de satisfação")} para enviar`, "satisfacao"],
+    [estoque, `${plural(estoque, "alerta", "alertas")} no estoque`, "estoque"],
+  ].filter(([n]) => n > 0);
+  return `<section class="cartao hoje"><div class="cartao-topo"><h2>Hoje na clínica</h2><button type="button" class="pequeno" data-ir="agenda">Abrir agenda</button></div>
+    <div class="hoje-numeros">
+      <div><strong>${dia.total}</strong><span>${dia.total === 1 ? "atendimento" : "atendimentos"}</span></div>
+      <div><strong>${dia.confirmados + dia.realizados}</strong><span>confirmados ou realizados</span></div>
+      <div><strong>${dia.aguardando + dia.semLembrete}</strong><span>sem confirmação</span></div>
+    </div>
+    <table class="tabela compacta"><tbody>${dia.lista.map((a) => {
+      const conf = situacaoConfirmacao(a);
+      const selo = a.status !== "AGENDADO" ? `<span class="selo ${a.status}">${STATUS_ATENDIMENTO[a.status]}</span>`
+        : `<span class="selo ${{ CONFIRMADO: "APROVADO", AGUARDANDO: "aviso", SEM_LEMBRETE: "" }[conf]}">${CONFIRMACAO[conf]}</span>`;
+      return `<tr><td style="width:52px"><strong>${a.hora}</strong></td><td>${esc(paciente(a.pacienteId)?.nome)}<div class="nota">${esc(procedimento(a.procedimentoId)?.nome)}</div></td><td class="acoes">${selo}</td></tr>`;
+    }).join("") || '<tr><td class="vazio">Nenhum atendimento marcado para hoje.</td></tr>'}</tbody></table>
+    <div class="pendencias"><span class="rotulo">Precisa de atenção</span>${pendencias.map(([, texto, area]) => `<button type="button" class="pendencia" data-ir="${area}">${esc(texto)}<span>›</span></button>`).join("") || '<p class="nota">Nada pendente. Tudo em dia.</p>'}</div>
+  </section>`;
+}
+
+// Lista de primeiros passos para uma clínica recém-criada; some quando tudo estiver feito.
+function primeirosPassos() {
+  const passos = [
+    ["Revisar procedimentos e preços", (dados.historico || []).some((h) => h.acao.includes("procedimento")), "procedimentos"],
+    ["Convidar a secretária", dados.usuarios.length > 1 || (dados.convites || []).length > 0, "usuarios"],
+    ["Cadastrar o primeiro paciente", dados.pacientes.length > 0, "pacientes"],
+    ["Cadastrar os produtos do estoque", dados.produtos.length > 0, "estoque"],
+  ];
+  if (passos.every(([, feito]) => feito)) return "";
+  const feitos = passos.filter(([, feito]) => feito).length;
+  return `<section class="cartao primeiros-passos"><div class="cartao-topo"><h2>Primeiros passos</h2><span class="nota">${feitos} de ${passos.length} concluídos</span></div>
+    <div class="passos">${passos.map(([texto, feito, area], i) => `<button type="button" class="passo ${feito ? "feito" : ""}" data-ir="${area}"><span class="numero-passo">${feito ? "✓" : i + 1}</span>${esc(texto)}</button>`).join("")}</div></section>`;
+}
+
 function renderPainel(el) {
   const fim = hoje();
   const inicio = somarDias(fim, -(periodoPainel - 1));
@@ -207,25 +298,53 @@ function renderPainel(el) {
   const cartoes = [
     ["Faturamento", formatarMoeda(ind.faturamento), `pagamentos recebidos em ${periodoPainel} dias`],
     ["Ticket médio", formatarMoeda(ind.ticketMedio), "por paciente pagante"],
-    ["Conversão", `${String(ind.conversao).replace(".", ",")}%`, `${ind.aprovados} de ${ind.orcamentos} orçamentos`],
+    ["Conversão", ind.orcamentos ? `${String(ind.conversao).replace(".", ",")}%` : "-", ind.orcamentos ? `${ind.aprovados} de ${ind.orcamentos} orçamentos` : "nenhum orçamento decidido"],
     ["A receber", formatarMoeda(ind.aReceber), "tratamentos aprovados"],
     ["Novos pacientes", String(ind.novosPacientes), "cadastrados no período"],
-    ["Faltas", `${String(ind.taxaFaltas).replace(".", ",")}%`, `${ind.faltas} de ${ind.realizados + ind.faltas} atendimentos`],
+    ["Faltas", ind.realizados + ind.faltas ? `${String(ind.taxaFaltas).replace(".", ",")}%` : "-", ind.realizados + ind.faltas ? `${ind.faltas} de ${ind.realizados + ind.faltas} atendimentos` : "nenhum atendimento no período"],
   ];
+  const meses = faturamentoPorMes(dados.pagamentos, fim, 6);
+  const fechados = meses.slice(0, -1);
+  const media = fechados.length ? fechados.reduce((t, m) => t + m.total, 0) / fechados.length : 0;
+  const melhor = [...meses].sort((x, y) => y.total - x.total)[0];
+  const nomeMes = (m) => new Date(`${m}-15T12:00:00Z`).toLocaleDateString("pt-BR", { month: "long", timeZone: "UTC" });
+  const pagos = dados.pagamentos.filter((x) => x.data >= inicio && x.data <= fim);
+  const totalPago = pagos.reduce((t, x) => t + x.valor, 0);
+  const formas = FORMAS_PAGAMENTO.map((forma) => {
+    const total = pagos.filter((x) => x.forma === forma).reduce((t, x) => t + x.valor, 0);
+    return { forma, total, pct: totalPago ? Math.round((1000 * total) / totalPago) / 10 : 0 };
+  }).filter((x) => x.total > 0).sort((a, b) => b.total - a.total);
+  const confirmacoes = faltasPorConfirmacao(dados.atendimentos, inicio, fim);
+  const nps = calcularNPS(pesquisasNoPeriodo(dados.pesquisas || [], somarDias(fim, -89), fim));
+  const frases = [...diagnostico(ind, ranking, origens, retornos)];
+  if (confirmacoes.confirmados.total >= 5 && confirmacoes.naoConfirmados.total >= 5)
+    frases.push(`Quem confirmou a presença faltou ${numeroBR(confirmacoes.confirmados.taxa)}% das vezes; quem não confirmou, ${numeroBR(confirmacoes.naoConfirmados.taxa)}%.`);
+  if (nps.total) frases.push(`NPS dos últimos 90 dias: ${nps.nps} (${zonaNPS(nps.nps)}), com ${plural(nps.total, "resposta")}.`);
+  frases.push(...frasesEstoque());
   el.innerHTML = `
-    <div class="cabecalho-secao"><h1>Painel</h1>
+    <div class="cabecalho-secao"><div><h1>Painel</h1><p class="subtitulo">Olá, ${esc(usuario.nome.split(" ")[0])}. Aqui está o resumo do período e o que precisa de atenção hoje.</p></div>
       <div class="filtros"><label class="nota">Período</label>
         <select id="periodo"><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="180">Últimos 180 dias</option></select>
         <button type="button" id="exportar-csv">Exportar relatório (CSV)</button></div></div>
+    ${primeirosPassos()}
     ${resumo(cartoes)}
-    <div class="duas-colunas">
-      <section class="cartao"><h2>Faturamento por mês</h2><div class="grafico">${graficoMensal(faturamentoPorMes(dados.pagamentos, fim, 6))}</div></section>
-      <section class="cartao"><h2>Leitura do período</h2><ul class="diagnostico">${[...diagnostico(ind, ranking, origens, retornos), ...frasesEstoque()].map((f) => `<li>${esc(f)}</li>`).join("") || "<li>Sem dados suficientes no período.</li>"}</ul></section>
+    <div class="painel-meio">
+      <section class="cartao"><div class="cartao-topo"><h2>Faturamento por mês</h2><span class="nota">pagamentos recebidos</span></div>
+        <div class="grafico">${meses.some((m) => m.total) ? graficoMensal(meses) : '<p class="vazio grafico-vazio">Os pagamentos registrados aparecem aqui, mês a mês.</p>'}</div>
+        <div class="mini-resumo">
+          <div><span class="rotulo">Média mensal</span><strong>${formatarMoeda(media)}</strong><span class="detalhe">últimos ${fechados.length} meses fechados</span></div>
+          <div><span class="rotulo">Melhor mês</span><strong>${melhor && melhor.total ? formatarMoeda(melhor.total) : "-"}</strong><span class="detalhe">${melhor && melhor.total ? nomeMes(melhor.mes) : "sem pagamentos"}</span></div>
+          <div><span class="rotulo">Este mês</span><strong>${formatarMoeda(meses.at(-1)?.total || 0)}</strong><span class="detalhe">até hoje</span></div>
+        </div>
+        <div class="formas"><span class="rotulo">Formas de pagamento no período</span>${barrasHorizontais(formas, (x) => x.forma, (x) => x.total, (x) => `${formatarMoeda(x.total)} · ${numeroBR(x.pct)}%`)}</div></section>
+      ${blocoHoje()}
     </div>
-    <div class="duas-colunas" style="margin-top:16px">
+    <section class="cartao"><h2>Leitura do período</h2><ul class="diagnostico duas">${frases.map((f) => `<li>${esc(f)}</li>`).join("") || "<li>Sem dados suficientes no período.</li>"}</ul></section>
+    <div class="duas-colunas">
       <section class="cartao"><h2>Receita por procedimento</h2>${barrasHorizontais(ranking.filter((x) => x.receita > 0), (x) => x.procedimento, (x) => x.receita, (x) => `${formatarMoeda(x.receita)} · ${x.quantidade} ${x.quantidade === 1 ? "sessão" : "sessões"}`)}</section>
       <section class="cartao"><h2>Conversão de orçamentos por origem</h2>${barrasHorizontais(origens, (x) => x.origem, (x) => x.conversao, (x) => `${String(x.conversao).replace(".", ",")}% · ${x.aprovados} de ${x.decididos} decididos`)}</section>
     </div>`;
+  el.querySelectorAll("[data-ir]").forEach((b) => { b.onclick = () => { location.hash = b.dataset.ir; }; });
   $("periodo").value = String(periodoPainel);
   $("periodo").onchange = (e) => { periodoPainel = Number(e.target.value); renderizar(); };
   $("exportar-csv").onclick = () => baixar(`indicadores-${inicio}-a-${fim}.csv`, paraCSV(ranking, [
@@ -246,12 +365,14 @@ function renderAgenda(el) {
       <div class="filtros"><label class="nota">A partir de</label><input type="date" id="data-agenda" value="${data}">
       <button type="button" class="primario" id="novo-agendamento">Agendar</button></div></div>
     <section class="cartao">${dias.length ? dias.map((d) => `<div class="dia"><h3>${nomeDia(d)}${d === hoje() ? " · hoje" : ""}</h3>
-      <table class="tabela tabela-agenda"><colgroup><col style="width:72px"><col style="width:26%"><col style="width:28%"><col style="width:110px"><col></colgroup><tbody>${lista.filter((a) => a.data === d).map((a) => {
+      <table class="tabela tabela-agenda"><colgroup><col style="width:64px"><col style="width:22%"><col style="width:20%"><col style="width:150px"><col></colgroup><tbody>${lista.filter((a) => a.data === d).map((a) => {
         const p = paciente(a.pacienteId);
-        return `<tr><td><strong>${a.hora}</strong></td><td>${esc(p?.nome)}</td><td>${esc(procedimento(a.procedimentoId)?.nome)}</td>
-          <td><span class="selo ${a.status}">${STATUS_ATENDIMENTO[a.status]}</span></td>
-          <td class="acoes">${a.status === "AGENDADO" ? `<button class="pequeno whatsapp" data-lembrete="${a.id}">Lembrete</button>
-            <button class="pequeno" data-realizado="${a.id}">Realizado</button><button class="pequeno" data-faltou="${a.id}">Faltou</button>` : ""}</td></tr>`;
+        const conf = situacaoConfirmacao(a);
+        const selo = a.status !== "AGENDADO" ? `<span class="selo ${a.status}">${STATUS_ATENDIMENTO[a.status]}</span>`
+          : `<span class="selo ${{ CONFIRMADO: "APROVADO", AGUARDANDO: "aviso", SEM_LEMBRETE: "" }[conf]}" title="${conf === "AGUARDANDO" ? `Lembrete enviado em ${formatarData(a.lembreteEm)}` : ""}">${CONFIRMACAO[conf]}</span>`;
+        return `<tr><td><strong>${a.hora}</strong></td><td>${esc(p?.nome)}</td><td>${esc(procedimento(a.procedimentoId)?.nome)}</td><td>${selo}</td>
+          <td class="acoes">${a.status === "AGENDADO" ? `${conf !== "CONFIRMADO" && a.data > hoje() ? `<button class="pequeno whatsapp" data-lembrete="${a.id}">${conf === "AGUARDANDO" ? "Reenviar" : "Lembrete"}</button><button class="pequeno" data-confirmou="${a.id}">Confirmou</button>` : ""}${conf !== "CONFIRMADO" && a.data <= hoje() ? `<button class="pequeno" data-confirmou="${a.id}">Confirmou</button>` : ""}
+            <button class="pequeno" data-remarcar="${a.id}">Remarcar</button>${a.data <= hoje() ? `<button class="pequeno" data-realizado="${a.id}">Realizado</button><button class="pequeno" data-faltou="${a.id}">Faltou</button>` : ""}` : ""}</td></tr>`;
       }).join("")}</tbody></table></div>`).join("") : `<p class="vazio">Nenhum atendimento entre ${formatarData(data)} e ${formatarData(fim)}.</p>`}</section>`;
   $("data-agenda").onchange = (e) => { renderAgenda.data = e.target.value; renderizar(); };
   $("novo-agendamento").onclick = () => janelaAgendamento();
@@ -260,9 +381,41 @@ function renderAgenda(el) {
   el.querySelectorAll("[data-lembrete]").forEach((b) => {
     b.onclick = () => {
       const a = dados.atendimentos.find((x) => x.id === Number(b.dataset.lembrete));
-      enviarWhatsApp(paciente(a.pacienteId), mensagemLembrete(dados.clinica, paciente(a.pacienteId), a, procedimento(a.procedimentoId)));
+      enviarWhatsApp(paciente(a.pacienteId), mensagemLembrete(dados.clinica, paciente(a.pacienteId), a, procedimento(a.procedimentoId)), () => {
+        if (a.lembreteEm === hoje()) return;
+        a.lembreteEm = hoje();
+        registrar(`Enviou lembrete para ${paciente(a.pacienteId)?.nome} (${formatarData(a.data)} às ${a.hora})`);
+        salvar(); renderizar();
+      });
     };
   });
+  el.querySelectorAll("[data-confirmou]").forEach((b) => {
+    b.onclick = () => {
+      const a = dados.atendimentos.find((x) => x.id === Number(b.dataset.confirmou));
+      a.confirmacao = "CONFIRMADO";
+      a.lembreteEm = a.lembreteEm || hoje();
+      registrar(`Registrou confirmação de ${paciente(a.pacienteId)?.nome} (${formatarData(a.data)} às ${a.hora})`);
+      salvar(); avisar("Presença confirmada."); renderizar();
+    };
+  });
+  el.querySelectorAll("[data-remarcar]").forEach((b) => { b.onclick = () => janelaRemarcar(dados.atendimentos.find((x) => x.id === Number(b.dataset.remarcar))); });
+}
+
+function janelaRemarcar(a) {
+  abrirJanela("Remarcar atendimento", `<p>${esc(paciente(a.pacienteId)?.nome)} · ${esc(procedimento(a.procedimentoId)?.nome)}<br><span class="nota">Horário atual: ${formatarData(a.data)} às ${a.hora}</span></p>
+    <div class="campos"><label>Nova data <input type="date" id="rm-data" value="${a.data}" min="${hoje()}"></label>
+    <label>Hora <input type="time" id="rm-hora" value="${a.hora}" step="900"></label></div>
+    <p class="nota">O novo horário volta a precisar de lembrete e confirmação.</p>`,
+  [{ texto: "Cancelar" }, { texto: "Remarcar", classe: "primario", acao: () => {
+    const data = $("rm-data").value;
+    const hora = $("rm-hora").value;
+    if (data < hoje()) return erroJanela("Escolha uma data a partir de hoje.");
+    let anterior;
+    try { anterior = remarcar(a, data, hora, dados.atendimentos); } catch (err) { return erroJanela(err.message); }
+    registrar(`Remarcou ${paciente(a.pacienteId)?.nome}: de ${formatarData(anterior.data)} ${anterior.hora} para ${formatarData(data)} ${hora}`);
+    salvar(); avisar("Atendimento remarcado."); renderizar();
+    return true;
+  } }]);
 }
 
 function mudarAtendimento(id, status) {
@@ -688,6 +841,107 @@ function janelaProcedimento(p) {
   } }]);
 }
 
+// ---------- Satisfação ----------
+
+const SELO_NPS = { PROMOTOR: "APROVADO", NEUTRO: "aviso", DETRATOR: "atraso" };
+const numeroBR = (n) => String(n).replace(".", ",");
+
+function graficoNPS(meses) {
+  const largura = 560, altura = 220, topo = 30, base = altura - 30;
+  const minimo = Math.min(0, ...meses.filter((m) => m.nps !== null).map((m) => Math.floor((m.nps - 10) / 50) * 50));
+  const escala = (v) => base - ((base - topo) * (v - minimo)) / (100 - minimo);
+  const passo = (largura - 40) / meses.length;
+  const nomes = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  const pontos = meses.map((m, i) => ({ ...m, x: 40 + i * passo + passo / 2 }));
+  const validos = pontos.filter((p) => p.nps !== null);
+  const linha = validos.map((p, i) => `${i ? "L" : "M"}${p.x},${escala(p.nps)}`).join(" ");
+  const guias = [100, 50, 0, -50, -100].filter((v) => v >= minimo).map((v) => `<line x1="40" x2="${largura}" y1="${escala(v)}" y2="${escala(v)}" stroke="${v === 0 ? "#c7cfd9" : "#edf0f3"}"/>
+    <text x="32" y="${escala(v) + 4}" text-anchor="end" font-size="11" fill="#8a94a3">${v}</text>`).join("");
+  return `<svg viewBox="0 0 ${largura} ${altura}" role="img" aria-label="NPS por mês">${guias}
+    <path d="${linha}" fill="none" stroke="#2c4a6e" stroke-width="2"/>
+    ${validos.map((p) => `<circle cx="${p.x}" cy="${escala(p.nps)}" r="4" fill="#2c4a6e"><title>${p.respostas} respostas</title></circle>
+      <text x="${p.x}" y="${escala(p.nps) - 10}" text-anchor="middle" font-size="12" fill="#1d2533">${p.nps}</text>`).join("")}
+    ${pontos.map((p) => `<text x="${p.x}" y="${altura - 10}" text-anchor="middle" font-size="12" fill="#5f6b7a">${nomes[Number(p.mes.slice(5)) - 1]}</text>`).join("")}</svg>`;
+}
+
+function renderSatisfacao(el) {
+  const dias = renderSatisfacao.dias || 90;
+  const inicio = somarDias(hoje(), -(dias - 1));
+  const todas = dados.pesquisas || [];
+  const periodo = pesquisasNoPeriodo(todas, inicio, hoje());
+  const r = calcularNPS(periodo);
+  const pendentes = pesquisasPendentes(dados, hoje());
+  const comentarios = [...periodo].filter((p) => p.comentario).sort((a, b) => b.data.localeCompare(a.data) || a.nota - b.nota).slice(0, 8);
+  el.innerHTML = `
+    <div class="cabecalho-secao"><div><h1>Satisfação</h1><p class="subtitulo">Depois de cada atendimento, a paciente recebe a pergunta: de 0 a 10, quanto recomendaria a clínica?</p></div>
+      <div class="filtros"><label class="nota">Período</label><select id="dias-nps"><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="180">Últimos 180 dias</option></select></div></div>
+    ${resumo([
+      ["NPS", r.nps === null ? "-" : String(r.nps), zonaNPS(r.nps)],
+      ["Respostas", String(r.total), `nos últimos ${dias} dias`],
+      ["Promotores", `${numeroBR(r.pctPromotores)}%`, "notas 9 e 10"],
+      ["Neutros", `${numeroBR(r.pctNeutros)}%`, "notas 7 e 8"],
+      ["Detratores", `${numeroBR(r.pctDetratores)}%`, "notas de 0 a 6"],
+      ["Nota média", r.media === null ? "-" : numeroBR(r.media), "de 0 a 10"],
+    ])}
+    <section class="cartao"><div class="cartao-topo"><h2>Pesquisas para enviar ou registrar</h2><span class="nota">Atendimentos realizados nos últimos 7 dias sem nota</span></div>
+      <table class="tabela"><thead><tr><th>Atendimento</th><th>Paciente</th><th>Procedimento</th><th>Pesquisa</th><th></th></tr></thead>
+      <tbody>${pendentes.map((a) => `<tr><td>${formatarData(a.data)} ${a.hora}</td><td>${esc(paciente(a.pacienteId)?.nome)}</td><td>${esc(procedimento(a.procedimentoId)?.nome)}</td>
+        <td>${a.pesquisaEnviadaEm ? `<span class="selo aviso">Enviada em ${formatarData(a.pesquisaEnviadaEm)}</span>` : '<span class="selo">Não enviada</span>'}</td>
+        <td class="acoes"><button class="pequeno whatsapp" data-pesquisa="${a.id}">${a.pesquisaEnviadaEm ? "Reenviar" : "Enviar pesquisa"}</button><button class="pequeno" data-nota="${a.id}">Registrar nota</button></td></tr>`).join("") ||
+        '<tr><td colspan="5" class="vazio">Nenhuma pesquisa pendente.</td></tr>'}</tbody></table></section>
+    <div class="duas-colunas">
+      <section class="cartao"><h2>NPS por mês</h2><div class="grafico">${graficoNPS(npsPorMes(todas, hoje(), 6))}</div>
+        <p class="nota">Acima de 75: zona de excelência. De 50 a 74: qualidade. De 0 a 49: aperfeiçoamento. Abaixo de 0: crítica.</p></section>
+      <section class="cartao"><h2>Nota por procedimento</h2>${barrasHorizontais(notaPorProcedimento(dados, periodo), (x) => x.procedimento, (x) => x.media, (x) => `nota ${numeroBR(x.media)} · NPS ${x.nps} · ${plural(x.respostas, "resposta")}`)}</section>
+    </div>
+    <section class="cartao" style="margin-top:16px"><h2>Comentários recentes</h2>
+      <table class="tabela"><tbody>${comentarios.map((p) => {
+        const g = classificarNota(p.nota);
+        const pac = paciente(p.pacienteId);
+        return `<tr><td style="width:96px">${formatarData(p.data)}</td><td style="width:120px"><span class="selo ${SELO_NPS[g]}">Nota ${p.nota} · ${GRUPOS_NPS[g]}</span></td>
+          <td>${esc(p.comentario)}<div class="nota">${esc(pac?.nome)} · ${esc(procedimento(p.procedimentoId)?.nome)}</div></td>
+          <td class="acoes">${g === "DETRATOR" ? `<button class="pequeno whatsapp" data-retorno-nps="${p.id}">Falar com a paciente</button>` : ""}</td></tr>`;
+      }).join("") || '<tr><td class="vazio">Nenhum comentário no período.</td></tr>'}</tbody></table></section>`;
+  $("dias-nps").value = String(dias);
+  $("dias-nps").onchange = (e) => { renderSatisfacao.dias = Number(e.target.value); renderizar(); };
+  el.querySelectorAll("[data-pesquisa]").forEach((b) => {
+    b.onclick = () => {
+      const a = dados.atendimentos.find((x) => x.id === Number(b.dataset.pesquisa));
+      const p = paciente(a.pacienteId);
+      enviarWhatsApp(p, mensagemPesquisa(dados.clinica, p, procedimento(a.procedimentoId)), () => {
+        if (a.pesquisaEnviadaEm === hoje()) return;
+        a.pesquisaEnviadaEm = hoje();
+        registrar(`Enviou pesquisa de satisfação para ${p.nome}`);
+        salvar(); renderizar();
+      });
+    };
+  });
+  el.querySelectorAll("[data-nota]").forEach((b) => { b.onclick = () => janelaNota(dados.atendimentos.find((x) => x.id === Number(b.dataset.nota))); });
+  el.querySelectorAll("[data-retorno-nps]").forEach((b) => {
+    b.onclick = () => {
+      const pq = dados.pesquisas.find((x) => x.id === Number(b.dataset.retornoNps));
+      const p = paciente(pq.pacienteId);
+      enviarWhatsApp(p, `Olá, ${p.nome.split(" ")[0]}! Aqui é da *${dados.clinica}*. Lemos a sua avaliação e queremos entender melhor o que aconteceu para resolver. Podemos conversar?`);
+    };
+  });
+}
+
+function janelaNota(a) {
+  const p = paciente(a.pacienteId);
+  abrirJanela("Registrar nota da pesquisa", `<p>${esc(p?.nome)} · ${esc(procedimento(a.procedimentoId)?.nome)} · ${formatarData(a.data)}</p>
+    <div class="escala-nota">${Array.from({ length: 11 }, (_, n) => `<label><input type="radio" name="nota" value="${n}"><span class="${n >= 9 ? "promotor" : n >= 7 ? "neutro" : "detrator"}">${n}</span></label>`).join("")}</div>
+    <div class="campos" style="margin-top:12px"><label class="inteiro">Comentário da paciente (opcional) <textarea id="nt-comentario" rows="3" maxlength="300"></textarea></label></div>`,
+  [{ texto: "Cancelar" }, { texto: "Registrar", classe: "primario", acao: () => {
+    const marcada = document.querySelector('input[name="nota"]:checked');
+    if (!marcada) return erroJanela("Escolha a nota que a paciente deu.");
+    try { registrarPesquisa(dados, a, Number(marcada.value), $("nt-comentario").value, hoje(), usuario.id); } catch (err) { return erroJanela(err.message); }
+    a.pesquisaEnviadaEm = a.pesquisaEnviadaEm || hoje();
+    registrar(`Registrou nota ${marcada.value} na pesquisa de ${p?.nome}`);
+    salvar(); avisar("Nota registrada."); renderizar();
+    return true;
+  } }]);
+}
+
 // ---------- Estoque ----------
 
 const SITUACAO_ESTOQUE = { OK: ["Normal", "APROVADO"], BAIXO: ["Abaixo do mínimo", "aviso"], ZERADO: ["Em falta", "atraso"] };
@@ -716,7 +970,7 @@ function renderEstoque(el) {
         <td class="numero">${formatarQuantidade(x.quantidade, x.produto.unidade)}</td><td class="numero">${formatarQuantidade(x.produto.minimo)}</td>
         <td>${x.proximaValidade ? formatarData(x.proximaValidade) : "-"}${x.vencendo.length ? ' <span class="selo aviso">vence em breve</span>' : ""}${x.vencida ? ' <span class="selo atraso">tem lote vencido</span>' : ""}</td>
         <td><span class="selo ${SITUACAO_ESTOQUE[x.situacao][1]}">${SITUACAO_ESTOQUE[x.situacao][0]}</span></td>
-        <td class="acoes"><button class="pequeno" data-entrada="${x.produto.id}">Entrada</button></td></tr>`).join("")}</tbody></table></section>
+        <td class="acoes"><button class="pequeno" data-entrada="${x.produto.id}">Entrada</button></td></tr>`).join("") || '<tr><td colspan="6" class="vazio">Nenhum produto cadastrado. Comece por "Novo produto".</td></tr>'}</tbody></table></section>
     <section class="cartao"><h2>Lotes vencidos ou vencendo</h2>
       <table class="tabela"><thead><tr><th>Produto</th><th>Lote</th><th class="numero">Saldo</th><th>Validade</th><th>Prazo</th><th></th></tr></thead>
       <tbody>${alertas.map((x) => `<tr><td>${esc(x.produto.nome)}</td><td>${esc(x.lote.lote)}</td><td class="numero">${formatarQuantidade(x.lote.quantidade, x.produto.unidade)}</td>
@@ -731,7 +985,7 @@ function renderEstoque(el) {
         const detalhe = m.tipo === "SAIDA" ? paciente(m.pacienteId)?.nome : m.motivo || (lote?.fornecedor ? `Fornecedor: ${lote.fornecedor}` : "");
         return `<tr><td>${formatarData(m.data)}</td><td>${esc(TIPOS_MOVIMENTO[m.tipo])}</td><td>${esc(pr?.nome)}</td><td>${esc(lote?.lote)}</td><td>${esc(detalhe)}</td>
           <td>${esc(nomeUsuario(m.usuarioId).split(" ")[0])}</td><td class="numero ${m.quantidade < 0 ? "negativo" : "positivo"}">${m.quantidade > 0 ? "+" : ""}${formatarQuantidade(m.quantidade, pr?.unidade)}</td></tr>`;
-      }).join("")}</tbody></table></section>`;
+      }).join("") || '<tr><td colspan="7" class="vazio">Nenhuma movimentação registrada.</td></tr>'}</tbody></table></section>`;
   $("nova-entrada").onclick = () => janelaEntrada();
   $("novo-produto").onclick = () => janelaProduto();
   el.querySelectorAll("[data-entrada]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); janelaEntrada(Number(b.dataset.entrada)); }; });
@@ -831,18 +1085,37 @@ function renderUsuarios(el) {
   const lista = historico.filter((h) => !filtro || h.usuarioId === filtro).slice(0, 40);
   el.innerHTML = `
     <div class="cabecalho-secao"><div><h1>Usuários</h1><p class="subtitulo">Quem acessa o sistema, com qual perfil, e o histórico do que foi feito.</p></div>
-      <button type="button" class="primario" id="novo-usuario">Novo usuário</button></div>
+      <div class="filtros"><button type="button" id="novo-usuario">Cadastrar direto</button><button type="button" class="primario" id="novo-convite">Convidar pessoa</button></div></div>
     <section class="cartao"><table class="tabela"><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th>Último acesso</th><th></th></tr></thead>
       <tbody>${dados.usuarios.map((u) => `<tr><td>${esc(u.nome)}${u.id === usuario.id ? ' <span class="nota">(você)</span>' : ""}</td><td>${esc(u.email)}</td><td>${PERFIS[u.perfil].nome}</td>
         <td><span class="selo ${u.ativo ? "APROVADO" : ""}">${u.ativo ? "Ativo" : "Desativado"}</span></td>
         <td>${u.ultimoAcesso ? `${formatarData(u.ultimoAcesso)} ${u.ultimoAcesso.slice(11, 16)}` : "-"}</td>
         <td class="acoes"><button class="pequeno" data-editar-usuario="${u.id}">Editar</button><button class="pequeno" data-ativar="${u.id}">${u.ativo ? "Desativar" : "Reativar"}</button></td></tr>`).join("")}</tbody></table>
-      <p class="nota">A secretária vê agenda, pacientes, orçamentos, financeiro e retornos. A gestora vê tudo, inclusive indicadores, estoque, preços e usuários.</p></section>
+      <p class="nota">A secretária vê agenda, pacientes, orçamentos, financeiro, retornos e satisfação. A gestora vê tudo, inclusive indicadores, estoque, preços e usuários.</p></section>
+    <section class="cartao"><div class="cartao-topo"><h2>Convites</h2><span class="nota">Código de uso único, válido por 7 dias. A pessoa cria a própria senha na tela de login.</span></div>
+      <table class="tabela"><thead><tr><th>Código</th><th>Perfil</th><th>Criado em</th><th>Válido até</th><th>Situação</th><th></th></tr></thead>
+      <tbody>${[...(dados.convites || [])].reverse().map((c) => {
+        const st = situacaoConvite(c, hoje());
+        const quem = c.usadoPor ? ` por ${esc(nomeUsuario(c.usadoPor))}` : "";
+        return `<tr><td><code>${c.codigo}</code></td><td>${PERFIS[c.perfil].nome}</td><td>${formatarData(c.criadoEm)}</td><td>${formatarData(c.expiraEm)}</td>
+          <td><span class="selo ${{ VALIDO: "ABERTO", USADO: "APROVADO", EXPIRADO: "", CANCELADO: "" }[st]}">${SITUACAO_CONVITE[st]}${quem}</span></td>
+          <td class="acoes">${st === "VALIDO" ? `<button class="pequeno" data-copiar-convite="${c.codigo}">Copiar mensagem</button><button class="pequeno" data-cancelar-convite="${c.codigo}">Cancelar</button>` : ""}</td></tr>`;
+      }).join("") || '<tr><td colspan="6" class="vazio">Nenhum convite gerado.</td></tr>'}</tbody></table></section>
     <section class="cartao"><div class="cartao-topo"><h2>Histórico de ações</h2>
       <select id="filtro-usuario"><option value="0">Todos os usuários</option>${dados.usuarios.map((u) => `<option value="${u.id}">${esc(u.nome)}</option>`).join("")}</select></div>
       <table class="tabela"><thead><tr><th style="width:150px">Quando</th><th style="width:180px">Usuário</th><th>Ação</th></tr></thead>
       <tbody>${lista.map((h) => `<tr><td>${formatarData(h.quando)} ${h.quando.slice(11, 16)}</td><td>${esc(nomeUsuario(h.usuarioId))}</td><td>${esc(h.acao)}</td></tr>`).join("") || '<tr><td colspan="3" class="vazio">Nenhuma ação registrada.</td></tr>'}</tbody></table></section>`;
   $("novo-usuario").onclick = () => janelaUsuario();
+  $("novo-convite").onclick = janelaConvite;
+  el.querySelectorAll("[data-copiar-convite]").forEach((b) => { b.onclick = () => copiarTexto(mensagemConvite(dados.convites.find((c) => c.codigo === b.dataset.copiarConvite))); });
+  el.querySelectorAll("[data-cancelar-convite]").forEach((b) => {
+    b.onclick = () => {
+      const c = dados.convites.find((x) => x.codigo === b.dataset.cancelarConvite);
+      c.cancelado = true;
+      registrar(`Cancelou o convite ${c.codigo}`);
+      salvar(); renderizar();
+    };
+  });
   $("filtro-usuario").value = String(filtro);
   $("filtro-usuario").onchange = (e) => { renderUsuarios.filtro = Number(e.target.value); renderizar(); };
   el.querySelectorAll("[data-editar-usuario]").forEach((b) => { b.onclick = () => janelaUsuario(dados.usuarios.find((u) => u.id === Number(b.dataset.editarUsuario))); });
@@ -886,6 +1159,30 @@ function janelaUsuario(u) {
   } }]);
 }
 
+function copiarTexto(texto) {
+  navigator.clipboard?.writeText(texto).then(() => avisar("Mensagem copiada."), () => avisar("Não foi possível copiar."));
+}
+
+function mensagemConvite(c) {
+  const endereco = location.href.split("#")[0];
+  return `Olá! Você foi convidada para acessar o sistema da ${dados.clinica} como ${PERFIS[c.perfil].nome.toLowerCase()}.\n\n` +
+    `1. Abra ${endereco}\n2. Clique em "Recebi um convite"\n3. Digite o código ${c.codigo} e crie a sua senha\n\nO código vale até ${formatarData(c.expiraEm)} e só pode ser usado uma vez.`;
+}
+
+function janelaConvite() {
+  abrirJanela("Convidar pessoa", `<div class="campos"><label class="inteiro">Perfil de acesso
+    <select id="cv-perfil">${Object.entries(PERFIS).map(([k, v]) => `<option value="${k}">${v.nome}</option>`).join("")}</select></label></div>
+    <p class="nota">O sistema gera um código de uso único, válido por 7 dias. Envie o código para a pessoa pelo WhatsApp ou pessoalmente; ela mesma cria a senha.</p>`,
+  [{ texto: "Cancelar" }, { texto: "Gerar convite", classe: "primario", acao: () => {
+    const c = criarConvite(dados, $("cv-perfil").value, usuario.id, hoje());
+    registrar(`Gerou convite para ${PERFIS[c.perfil].nome.toLowerCase()} (código ${c.codigo})`);
+    salvar(); renderizar();
+    setTimeout(() => abrirJanela("Convite gerado", `<p class="codigo-convite">${c.codigo}</p>
+      <div class="mensagem-previa">${esc(mensagemConvite(c))}</div>`, [{ texto: "Fechar" }, { texto: "Copiar mensagem", classe: "primario", acao: () => { copiarTexto(mensagemConvite(c)); return false; } }]));
+    return true;
+  } }]);
+}
+
 function janelaMinhaSenha() {
   abrirJanela("Alterar minha senha", `<div class="campos">
     <label class="inteiro">Senha atual <input id="ms-atual" type="password" autocomplete="current-password"></label>
@@ -923,18 +1220,18 @@ function janelaDados() {
     <label class="nota">Importar backup (JSON) <input type="file" id="arquivo-backup" accept="application/json"></label>`,
   [{ texto: "Fechar" },
     { texto: "Baixar backup (JSON)", acao: () => { baixar(`backup-consultorio-${hoje()}.json`, JSON.stringify(dados, null, 1), "application/json"); return false; } },
-    { texto: "Restaurar demonstração", acao: () => {
+    ...(clinicaId !== "demo" ? [] : [{ texto: "Restaurar demonstração", acao: () => {
       if (!confirm("Substituir todos os dados pelos dados de demonstração?")) return false;
       dados = criarDemonstracao(hoje()); usuario = dados.usuarios.find((u) => u.id === usuario.id) || null; perfil = usuario?.perfil || null;
-      if (!usuario) sessionStorage.removeItem("consultorio:usuario"); salvar(); renderizar(); avisar("Dados de demonstração restaurados."); return true;
-    } }]);
+      if (!usuario) sair(); salvar(); renderizar(); avisar("Dados de demonstração restaurados."); return true;
+    } }])]);
   $("arquivo-backup").onchange = async (e) => {
     try {
       const novo = JSON.parse(await e.target.files[0].text());
       if (!Array.isArray(novo.pacientes) || !Array.isArray(novo.orcamentos) || !Array.isArray(novo.usuarios) || !Array.isArray(novo.produtos)) throw new Error();
       if (!confirm("Substituir os dados atuais pelos do backup?")) return;
       dados = novo; usuario = dados.usuarios.find((u) => u.id === usuario.id && u.ativo) || null; perfil = usuario?.perfil || null;
-      if (!usuario) sessionStorage.removeItem("consultorio:usuario"); salvar(); $("janela").close(); renderizar(); avisar("Backup importado.");
+      if (!usuario) return sair(); salvar(); $("janela").close(); renderizar(); avisar("Backup importado.");
     } catch { erroJanela("Arquivo de backup inválido."); }
   };
 }
@@ -945,12 +1242,22 @@ function janelaDados() {
 
 const tentativas = () => { try { return JSON.parse(sessionStorage.getItem("consultorio:tentativas")) || { falhas: 0, ultima: 0 }; } catch { return { falhas: 0, ultima: 0 }; } };
 
+// Procura o e-mail em todas as clínicas salvas neste navegador.
+function acharConta(email) {
+  for (const c of listaClinicas()) {
+    const d = c.id === "demo" ? garantirDemonstracao() : lerClinica(c.id);
+    if (d?.usuarios.some((u) => normalizarEmail(u.email) === normalizarEmail(email))) return { id: c.id, dados: d };
+  }
+  return null;
+}
+
 async function entrar(email, senha) {
   const t = tentativas();
   const espera = segundosBloqueado(t.falhas, t.ultima, Date.now());
   if (espera) { $("login-erro").textContent = `Muitas tentativas. Aguarde ${espera} segundos.`; return; }
   $("login-entrar").disabled = true;
-  const u = await autenticar(dados.usuarios, email, senha);
+  const conta = acharConta(email);
+  const u = conta ? await autenticar(conta.dados.usuarios, email, senha) : null;
   $("login-entrar").disabled = false;
   if (!u) {
     sessionStorage.setItem("consultorio:tentativas", JSON.stringify({ falhas: t.falhas + 1, ultima: Date.now() }));
@@ -959,28 +1266,70 @@ async function entrar(email, senha) {
     return;
   }
   sessionStorage.removeItem("consultorio:tentativas");
-  usuario = u;
-  perfil = u.perfil;
-  u.ultimoAcesso = agora();
-  sessionStorage.setItem("consultorio:usuario", String(u.id));
-  registrar("Entrou no sistema");
-  salvar();
   $("form-login").reset();
   $("login-erro").textContent = "";
-  location.hash = PERFIS[perfil].areas[0];
+  iniciarSessao(conta.id, conta.dados, u);
+}
+
+function sair() {
+  usuario = null; perfil = null;
+  sessionStorage.removeItem("consultorio:sessao");
+  location.hash = "";
+  mostrarEntrada("login");
   renderizar();
 }
 
+function mostrarEntrada(modo) {
+  for (const m of ["login", "criar", "convite"]) $(`painel-${m}`).hidden = m !== modo;
+  for (const f of ["form-login", "form-criar", "form-convite"]) $(f).reset();
+  for (const e of ["login-erro", "criar-erro", "convite-erro"]) $(e).textContent = "";
+}
+
 $("form-login").onsubmit = (e) => { e.preventDefault(); entrar($("login-email").value, $("login-senha").value); };
+
+$("form-criar").onsubmit = async (e) => {
+  e.preventDefault();
+  const gestora = { nome: $("criar-nome").value, email: $("criar-email").value, senha: $("criar-senha").value, confirmacao: $("criar-confirmacao").value };
+  const erros = validarClinica($("criar-clinica").value, gestora, emailsCadastrados(), PERFIS);
+  if (erros.length) { $("criar-erro").textContent = erros.join(" "); return; }
+  $("criar-botao").disabled = true;
+  const nova = await criarClinicaVazia($("criar-clinica").value, gestora, hoje());
+  $("criar-botao").disabled = false;
+  const id = `c${Date.now().toString(36)}`;
+  try { gravarClinica(id, nova); } catch { $("criar-erro").textContent = "Não foi possível salvar neste navegador."; return; }
+  registrarAcao(nova, nova.usuarios[0].id, `Criou a conta da clínica ${nova.clinica}`, agora());
+  mostrarEntrada("login");
+  iniciarSessao(id, nova, nova.usuarios[0]);
+  avisar("Clínica criada. Siga os primeiros passos do painel.");
+};
+
+$("form-convite").onsubmit = async (e) => {
+  e.preventDefault();
+  const codigo = $("convite-codigo").value;
+  const pessoa = { nome: $("convite-nome").value, email: $("convite-email").value, senha: $("convite-senha").value, confirmacao: $("convite-confirmacao").value };
+  // O código diz a qual clínica a pessoa pertence
+  const alvo = listaClinicas().map((c) => ({ id: c.id, dados: c.id === "demo" ? garantirDemonstracao() : lerClinica(c.id) }))
+    .find((c) => (c.dados?.convites || []).some((x) => x.codigo === normalizarCodigo(codigo)));
+  if (!alvo) { $("convite-erro").textContent = "Código de convite não encontrado."; return; }
+  $("convite-botao").disabled = true;
+  const r = await aceitarConvite(alvo.dados, codigo, pessoa, hoje(), emailsCadastrados(), PERFIS);
+  $("convite-botao").disabled = false;
+  if (r.erros.length) { $("convite-erro").textContent = r.erros.join(" "); return; }
+  registrarAcao(alvo.dados, r.usuario.id, `Aceitou o convite e criou o próprio acesso (${PERFIS[r.usuario.perfil].nome.toLowerCase()})`, agora());
+  gravarClinica(alvo.id, alvo.dados);
+  mostrarEntrada("login");
+  iniciarSessao(alvo.id, alvo.dados, r.usuario);
+  avisar("Acesso criado. Bem-vinda!");
+};
+
+document.querySelectorAll("[data-modo]").forEach((b) => { b.onclick = () => mostrarEntrada(b.dataset.modo); });
+$("dica-convite").textContent = `Na demonstração, use o código ${CONVITE_DEMONSTRACAO}.`;
 $("acessos-demo").innerHTML = ACESSOS_DEMONSTRACAO.map((a, i) => `<button type="button" class="acesso" data-acesso="${i}">
   <span><strong>${PERFIS[a.perfil].nome}</strong> · ${esc(a.nome)}</span><span class="nota">${esc(a.email)} · senha ${esc(a.senha)}</span></button>`).join("");
 document.querySelectorAll("[data-acesso]").forEach((b) => {
   b.onclick = () => { const a = ACESSOS_DEMONSTRACAO[Number(b.dataset.acesso)]; $("login-email").value = a.email; $("login-senha").value = a.senha; entrar(a.email, a.senha); };
 });
-$("botao-sair").onclick = () => {
-  registrar("Saiu do sistema"); salvar();
-  usuario = null; perfil = null; sessionStorage.removeItem("consultorio:usuario"); location.hash = ""; renderizar();
-};
+$("botao-sair").onclick = () => { registrar("Saiu do sistema"); salvar(); sair(); };
 $("botao-senha").onclick = janelaMinhaSenha;
 $("botao-opcoes").onclick = janelaDados;
 window.addEventListener("hashchange", renderizar);

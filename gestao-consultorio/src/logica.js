@@ -9,8 +9,8 @@ export const ORIGENS = ["Instagram", "Indicação", "Google", "Convênio", "Outr
 // ---------- Perfis de acesso ----------
 
 export const PERFIS = {
-  SECRETARIA: { nome: "Secretária", areas: ["agenda", "pacientes", "orcamentos", "financeiro", "retornos"] },
-  GESTOR: { nome: "Gestora", areas: ["painel", "agenda", "pacientes", "orcamentos", "financeiro", "retornos", "fidelizacao", "estoque", "procedimentos", "usuarios"] },
+  SECRETARIA: { nome: "Secretária", areas: ["agenda", "pacientes", "orcamentos", "financeiro", "retornos", "satisfacao"] },
+  GESTOR: { nome: "Gestora", areas: ["painel", "agenda", "pacientes", "orcamentos", "financeiro", "retornos", "satisfacao", "fidelizacao", "estoque", "procedimentos", "usuarios"] },
 };
 
 export function pode(perfil, area) {

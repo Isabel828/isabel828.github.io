@@ -5,33 +5,85 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestão do Consultório</title>
 <meta name="description" content="Sistema web de gestão para consultórios: pacientes, orçamentos, agenda, pagamentos, retornos e indicadores, com mensagens pelo WhatsApp.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%225%22 fill=%22%232c4a6e%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-family=%22Arial%22 font-size=%2213%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22%3ECM%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%225%22 fill=%22%232c4a6e%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-family=%22Arial%22 font-size=%2213%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22%3EGC%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="src/estilo.css">
 </head>
 <body>
 
 <section id="tela-entrada" class="entrada">
+  <div class="entrada-lado">
+    <div class="marca"><span class="marca-sinal">GC</span><div><strong>Gestão do Consultório</strong><span>Sistema para clínicas e consultórios</span></div></div>
+    <h2>Agenda, pacientes, orçamentos, estoque e indicadores em um só lugar.</h2>
+    <ul>
+      <li>Orçamentos, lembretes e pesquisas prontos para o WhatsApp</li>
+      <li>Confirmação de presença e controle de faltas</li>
+      <li>Estoque por lote e validade, com baixa no atendimento</li>
+      <li>Acesso separado para gestora e secretária</li>
+    </ul>
+  </div>
   <div class="entrada-caixa">
-    <div class="marca"><span class="marca-sinal">CM</span><div><strong>Clínica Modelo</strong><span>Sistema de gestão</span></div></div>
-    <h1>Acessar o sistema</h1>
-    <p class="entrada-texto">Entre com o seu e-mail e senha. Cada pessoa vê apenas as telas da sua função.</p>
-    <form id="form-login" class="form-login" autocomplete="on">
-      <label>E-mail <input id="login-email" type="email" autocomplete="username" required></label>
-      <label>Senha <input id="login-senha" type="password" autocomplete="current-password" required></label>
-      <p class="erro" id="login-erro"></p>
-      <button type="submit" class="primario" id="login-entrar">Entrar</button>
-    </form>
-    <div class="acesso-demo">
-      <strong>Acessos de demonstração</strong>
-      <div id="acessos-demo"></div>
+    <div id="painel-login">
+      <h1>Entrar</h1>
+      <p class="entrada-texto">Use o e-mail e a senha cadastrados na sua clínica.</p>
+      <form id="form-login" class="form-login" autocomplete="on">
+        <label>E-mail <input id="login-email" type="email" autocomplete="username" required></label>
+        <label>Senha <input id="login-senha" type="password" autocomplete="current-password" required></label>
+        <p class="erro" id="login-erro"></p>
+        <button type="submit" class="primario" id="login-entrar">Entrar</button>
+      </form>
+      <div class="entrada-links">
+        <button type="button" class="link" data-modo="criar">Criar conta da clínica</button>
+        <button type="button" class="link" data-modo="convite">Recebi um convite</button>
+      </div>
+      <div class="acesso-demo">
+        <strong>Acessos de demonstração</strong>
+        <div id="acessos-demo"></div>
+      </div>
     </div>
-    <p class="nota entrada-rodape">Clínica fictícia com dados simulados. As informações ficam salvas apenas neste navegador.</p>
+
+    <div id="painel-criar" hidden>
+      <h1>Criar conta da clínica</h1>
+      <p class="entrada-texto">Você será a gestora. Depois, convide a secretária pelo sistema.</p>
+      <form id="form-criar" class="form-login">
+        <label>Nome da clínica <input id="criar-clinica" maxlength="60" required></label>
+        <label>Seu nome completo <input id="criar-nome" maxlength="80" autocomplete="name" required></label>
+        <label>E-mail <input id="criar-email" type="email" autocomplete="username" required></label>
+        <div class="linha-dupla">
+          <label>Senha <input id="criar-senha" type="password" autocomplete="new-password" required></label>
+          <label>Repita a senha <input id="criar-confirmacao" type="password" autocomplete="new-password" required></label>
+        </div>
+        <p class="nota">Pelo menos 8 caracteres, com letras e números.</p>
+        <p class="erro" id="criar-erro"></p>
+        <button type="submit" class="primario" id="criar-botao">Criar conta</button>
+      </form>
+      <div class="entrada-links"><button type="button" class="link" data-modo="login">Já tenho conta</button></div>
+    </div>
+
+    <div id="painel-convite" hidden>
+      <h1>Entrar com convite</h1>
+      <p class="entrada-texto">Digite o código que a gestora da clínica enviou e crie a sua senha.</p>
+      <form id="form-convite" class="form-login">
+        <label>Código do convite <input id="convite-codigo" maxlength="9" placeholder="XXXX-XXXX" autocomplete="off" required></label>
+        <label>Seu nome completo <input id="convite-nome" maxlength="80" autocomplete="name" required></label>
+        <label>E-mail <input id="convite-email" type="email" autocomplete="username" required></label>
+        <div class="linha-dupla">
+          <label>Senha <input id="convite-senha" type="password" autocomplete="new-password" required></label>
+          <label>Repita a senha <input id="convite-confirmacao" type="password" autocomplete="new-password" required></label>
+        </div>
+        <p class="nota" id="dica-convite"></p>
+        <p class="erro" id="convite-erro"></p>
+        <button type="submit" class="primario" id="convite-botao">Criar meu acesso</button>
+      </form>
+      <div class="entrada-links"><button type="button" class="link" data-modo="login">Voltar para o login</button></div>
+    </div>
+
+    <p class="nota entrada-rodape">Projeto de portfólio. Os dados ficam salvos apenas neste navegador.</p>
   </div>
 </section>
 
 <div id="aplicacao" class="aplicacao" hidden>
   <aside class="lateral">
-    <div class="marca"><span class="marca-sinal">CM</span><div><strong id="nome-clinica">Clínica Modelo</strong><span>Sistema de gestão</span></div></div>
+    <div class="marca"><span class="marca-sinal" id="sinal-clinica">CM</span><div><strong id="nome-clinica">Clínica Modelo</strong><span>Gestão do Consultório</span></div></div>
     <nav id="menu" class="menu"></nav>
     <div class="usuario">
       <div><span class="usuario-nome" id="perfil-atual"></span><span class="usuario-papel" id="perfil-papel"></span></div>

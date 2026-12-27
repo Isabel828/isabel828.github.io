@@ -3,12 +3,27 @@
 import { formatarMoeda, gerarDemonstracao, somarDias } from "./logica.js";
 import { adicionarEstoqueDemonstracao, formatarQuantidade } from "./estoque.js";
 import { USUARIOS_DEMONSTRACAO } from "./usuarios.js";
+import { adicionarSatisfacaoDemonstracao } from "./satisfacao.js";
+
+// Convite pronto para quem quiser testar a entrada de uma nova secretária na demonstração.
+export const CONVITE_DEMONSTRACAO = "7KQM-4TXA";
 
 export function criarDemonstracao(hoje) {
   const dados = gerarDemonstracao(hoje);
   adicionarEstoqueDemonstracao(dados, hoje);
+  // Um dia de trabalho movimentado: traz alguns atendimentos da próxima semana para hoje
+  const horarios = ["14:00", "15:30", "17:00"].filter((h) => !dados.atendimentos.some((a) => a.data === hoje && a.hora === h));
+  const futuros = dados.atendimentos.filter((a) => a.status === "AGENDADO" && a.data >= somarDias(hoje, 3) && a.data <= somarDias(hoje, 10));
+  const faltamHoje = Math.max(0, 3 - dados.atendimentos.filter((a) => a.data === hoje && a.status === "AGENDADO").length);
+  futuros.slice(0, Math.min(faltamHoje, horarios.length)).forEach((a, i) => { a.data = hoje; a.hora = horarios[i]; });
+  adicionarSatisfacaoDemonstracao(dados, hoje);
   dados.usuarios = USUARIOS_DEMONSTRACAO.map((u) => ({ ...u }));
   dados.historico = [];
+  dados.criadaEm = somarDias(hoje, -185);
+  dados.convites = [
+    { codigo: "Q3HN-8WZD", perfil: "SECRETARIA", criadoPor: 1, criadoEm: somarDias(hoje, -40), expiraEm: somarDias(hoje, -33), usadoPor: null, usadoEm: null, cancelado: false },
+    { codigo: CONVITE_DEMONSTRACAO, perfil: "SECRETARIA", criadoPor: 1, criadoEm: somarDias(hoje, -1), expiraEm: somarDias(hoje, 6), usadoPor: null, usadoEm: null, cancelado: false },
+  ];
 
   // Histórico dos últimos dias, a partir do que já aconteceu nos dados
   const eventos = [];
@@ -29,6 +44,10 @@ export function criarDemonstracao(hoje) {
       : `Ajustou o estoque de ${p.nome} (lote ${lote.lote}): ${m.motivo}`;
     eventos.push({ quando: `${m.data}T${horaFicticia(i + 3)}`, usuarioId: 1, acao: texto });
   });
+  (dados.pesquisas || []).filter((p) => p.data >= desde).forEach((p, i) => {
+    eventos.push({ quando: `${p.data}T${horaFicticia(i + 7)}`, usuarioId: 2, acao: `Registrou nota ${p.nota} na pesquisa de ${nome(p.pacienteId)}` });
+  });
+  eventos.push({ quando: `${somarDias(hoje, -1)}T17:42`, usuarioId: 1, acao: `Gerou convite para secretária (código ${CONVITE_DEMONSTRACAO})` });
   eventos.sort((a, b) => a.quando.localeCompare(b.quando)).forEach((e, i) => dados.historico.push({ id: i + 1, ...e }));
   return dados;
 }
