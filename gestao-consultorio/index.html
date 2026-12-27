@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestão do Consultório</title>
+<meta name="description" content="Sistema web de gestão para consultórios: pacientes, orçamentos, agenda, pagamentos, retornos e indicadores, com mensagens pelo WhatsApp.">
+<link rel="stylesheet" href="src/estilo.css">
+</head>
+<body>
+
+<section id="tela-entrada" class="entrada">
+  <div class="cartao-entrada">
+    <h1>Gestão do Consultório</h1>
+    <p class="subtitulo-entrada">Pacientes, orçamentos, agenda, pagamentos, retornos e indicadores em um só lugar.</p>
+    <div class="botoes-entrada">
+      <button type="button" class="primario" data-perfil="SECRETARIA">Entrar como secretária</button>
+      <button type="button" class="primario" data-perfil="GESTOR">Entrar como gestora</button>
+    </div>
+    <p class="nota">Sistema de demonstração com uma clínica fictícia e dados simulados. Os dados ficam salvos apenas neste navegador.</p>
+  </div>
+</section>
+
+<div id="aplicacao" hidden>
+  <header class="topo">
+    <div class="topo-conteudo">
+      <div>
+        <strong id="nome-clinica">Clínica Modelo</strong>
+        <span class="perfil" id="perfil-atual"></span>
+      </div>
+      <nav id="menu" class="menu"></nav>
+      <div class="acoes-topo">
+        <button type="button" id="botao-opcoes" class="link-claro">Dados</button>
+        <button type="button" id="botao-sair" class="link-claro">Sair</button>
+      </div>
+    </div>
+  </header>
+  <main id="conteudo"></main>
+</div>
+
+<dialog id="janela">
+  <form method="dialog" id="form-janela">
+    <div class="janela-topo"><h2 id="janela-titulo"></h2><button value="cancelar" class="fechar" aria-label="Fechar">×</button></div>
+    <div id="janela-corpo"></div>
+    <p class="erro" id="janela-erro"></p>
+    <div class="janela-acoes" id="janela-acoes"></div>
+  </form>
+</dialog>
+
+<div id="aviso" class="aviso-flutuante" hidden></div>
+
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
