@@ -1,9 +1,9 @@
 // Monta os dados completos da clínica fictícia: atendimentos, estoque, usuários e histórico.
 
-import { formatarMoeda, gerarDemonstracao, somarDias } from "./logica.js?v=202612270833";
-import { adicionarEstoqueDemonstracao, formatarQuantidade } from "./estoque.js?v=202612270833";
-import { USUARIOS_DEMONSTRACAO } from "./usuarios.js?v=202612270833";
-import { adicionarSatisfacaoDemonstracao } from "./satisfacao.js?v=202612270833";
+import { formatarMoeda, gerarDemonstracao, somarDias } from "./logica.js?v=202612270842";
+import { adicionarEstoqueDemonstracao, formatarQuantidade } from "./estoque.js?v=202612270842";
+import { USUARIOS_DEMONSTRACAO } from "./usuarios.js?v=202612270842";
+import { adicionarSatisfacaoDemonstracao } from "./satisfacao.js?v=202612270842";
 
 // Convite pronto para quem quiser testar a entrada de uma nova secretária na demonstração.
 export const CONVITE_DEMONSTRACAO = "7KQM-4TXA";

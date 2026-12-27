@@ -8,21 +8,22 @@ import {
   mensagemCobranca, mensagemLembrete, mensagemOrcamento, mensagemRetorno, normalizarTelefone, orcamentoVencido, paraCSV,
   pode, proximoId, rankingProcedimentos, retornosPendentes, saldoOrcamento, situacaoPagamento, somarDias,
   telefoneDuplicado, totalOrcamento, validarPaciente, valorPago,
-} from "./logica.js?v=202612270833";
+} from "./logica.js?v=202612270842";
 import {
   TIPOS_MOVIMENTO, ajustarLote, aplicarBaixa, consumoNoPeriodo, custoMateriais, formatarQuantidade, lotesDoPaciente, lotesEmAlerta,
   pacientesDoLote, planejarBaixa, registrarEntrada, situacaoEstoque, validarEntrada, valorEmEstoque,
-} from "./estoque.js?v=202612270833";
+} from "./estoque.js?v=202612270842";
 import {
   ACESSOS_DEMONSTRACAO, autenticar, criarUsuario, normalizarEmail, podeDesativar, problemaNaSenha, registrarAcao, segundosBloqueado,
   trocarSenha, validarUsuario,
-} from "./usuarios.js?v=202612270833";
-import { CONVITE_DEMONSTRACAO, criarDemonstracao } from "./demonstracao.js?v=202612270833";
+} from "./usuarios.js?v=202612270842";
+import { CONVITE_DEMONSTRACAO, criarDemonstracao } from "./demonstracao.js?v=202612270842";
+import { conferirResposta, desenharDesafio, gerarDesafio, precisaVerificacaoNoLogin } from "./verificacao.js?v=202612270842";
 import {
   CONFIRMACAO, GRUPOS_NPS, calcularNPS, classificarNota, faltasPorConfirmacao, mensagemPesquisa, notaPorProcedimento, npsPorMes,
   pesquisasNoPeriodo, pesquisasPendentes, registrarPesquisa, remarcar, resumoDoDia, situacaoConfirmacao, zonaNPS,
-} from "./satisfacao.js?v=202612270833";
-import { SITUACAO_CONVITE, aceitarConvite, criarClinicaVazia, criarConvite, iniciais, normalizarCodigo, situacaoConvite, validarClinica } from "./clinica.js?v=202612270833";
+} from "./satisfacao.js?v=202612270842";
+import { SITUACAO_CONVITE, aceitarConvite, criarClinicaVazia, criarConvite, iniciais, normalizarCodigo, situacaoConvite, validarClinica } from "./clinica.js?v=202612270842";
 
 const hoje = () => new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);   // Horário de Brasília/Fortaleza
 
@@ -220,11 +221,12 @@ function graficoMensal(meses) {
     const w = passo * 0.64;
     const y = altura - 26 - h;
     const valor = m.total >= 1000 ? `${(m.total / 1000).toFixed(1).replace(".", ",")} mil` : Math.round(m.total);
-    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#2c4a6e"><title>${formatarMoeda(m.total)}</title></rect>
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#barra-fat)"><title>${formatarMoeda(m.total)}</title></rect>
       <text x="${x + w / 2}" y="${y - 6}" text-anchor="middle" font-size="12" fill="#1c2430">${valor}</text>
       <text x="${x + w / 2}" y="${altura - 8}" text-anchor="middle" font-size="12" fill="#5b6573">${nomes[Number(m.mes.slice(5)) - 1]}</text>`;
   }).join("");
   return `<svg viewBox="0 0 ${largura} ${altura}" role="img" aria-label="Faturamento por mês">
+    <defs><linearGradient id="barra-fat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a76a8"/><stop offset="1" stop-color="#2c4a6e"/></linearGradient></defs>
     <line x1="${margem}" y1="${altura - 26}" x2="${largura}" y2="${altura - 26}" stroke="#d6dde6"/>${barras}</svg>`;
 }
 
@@ -336,13 +338,13 @@ function renderPainel(el) {
           <div><span class="rotulo">Melhor mês</span><strong>${melhor && melhor.total ? formatarMoeda(melhor.total) : "-"}</strong><span class="detalhe">${melhor && melhor.total ? nomeMes(melhor.mes) : "sem pagamentos"}</span></div>
           <div><span class="rotulo">Este mês</span><strong>${formatarMoeda(meses.at(-1)?.total || 0)}</strong><span class="detalhe">até hoje</span></div>
         </div>
-        <div class="formas"><span class="rotulo">Formas de pagamento no período</span>${barrasHorizontais(formas, (x) => x.forma, (x) => x.total, (x) => `${formatarMoeda(x.total)} · ${numeroBR(x.pct)}%`)}</div></section>
+        <div class="formas cor-roxa"><span class="rotulo">Formas de pagamento no período</span>${barrasHorizontais(formas, (x) => x.forma, (x) => x.total, (x) => `${formatarMoeda(x.total)} · ${numeroBR(x.pct)}%`)}</div></section>
       ${blocoHoje()}
     </div>
     <section class="cartao"><h2>Leitura do período</h2><ul class="diagnostico duas">${frases.map((f) => `<li>${esc(f)}</li>`).join("") || "<li>Sem dados suficientes no período.</li>"}</ul></section>
     <div class="duas-colunas">
-      <section class="cartao"><h2>Receita por procedimento</h2>${barrasHorizontais(ranking.filter((x) => x.receita > 0), (x) => x.procedimento, (x) => x.receita, (x) => `${formatarMoeda(x.receita)} · ${x.quantidade} ${x.quantidade === 1 ? "sessão" : "sessões"}`)}</section>
-      <section class="cartao"><h2>Conversão de orçamentos por origem</h2>${barrasHorizontais(origens, (x) => x.origem, (x) => x.conversao, (x) => `${String(x.conversao).replace(".", ",")}% · ${x.aprovados} de ${x.decididos} decididos`)}</section>
+      <section class="cartao cor-azul"><h2>Receita por procedimento</h2>${barrasHorizontais(ranking.filter((x) => x.receita > 0), (x) => x.procedimento, (x) => x.receita, (x) => `${formatarMoeda(x.receita)} · ${x.quantidade} ${x.quantidade === 1 ? "sessão" : "sessões"}`)}</section>
+      <section class="cartao cor-verde"><h2>Conversão de orçamentos por origem</h2>${barrasHorizontais(origens, (x) => x.origem, (x) => x.conversao, (x) => `${String(x.conversao).replace(".", ",")}% · ${x.aprovados} de ${x.decididos} decididos`)}</section>
     </div>`;
   el.querySelectorAll("[data-ir]").forEach((b) => { b.onclick = () => { location.hash = b.dataset.ir; }; });
   $("periodo").value = String(periodoPainel);
@@ -1242,6 +1244,33 @@ function janelaDados() {
 
 const tentativas = () => { try { return JSON.parse(sessionStorage.getItem("consultorio:tentativas")) || { falhas: 0, ultima: 0 }; } catch { return { falhas: 0, ultima: 0 }; } };
 
+// ---------- Verificação "não sou um robô" ----------
+
+const desafios = {};
+
+function novoDesafio(id) {
+  desafios[id] = gerarDesafio();
+  const caixa = $(`verif-${id}`);
+  desenharDesafio(caixa.querySelector("canvas"), desafios[id]);
+  caixa.querySelector(".verif-resposta").value = "";
+}
+
+// Confere a resposta; se errar, troca a imagem (uma imagem vale para uma tentativa).
+function verificacaoOk(id) {
+  const caixa = $(`verif-${id}`);
+  if (caixa.hidden) return true;
+  const ok = conferirResposta(desafios[id], caixa.querySelector(".verif-resposta").value);
+  if (!ok) novoDesafio(id);
+  return ok;
+}
+
+function atualizarVerificacaoLogin() {
+  const precisa = precisaVerificacaoNoLogin(tentativas().falhas);
+  const caixa = $("verif-login");
+  if (precisa && caixa.hidden) { caixa.hidden = false; novoDesafio("login"); }
+  if (!precisa) caixa.hidden = true;
+}
+
 // Procura o e-mail em todas as clínicas salvas neste navegador.
 function acharConta(email) {
   for (const c of listaClinicas()) {
@@ -1255,6 +1284,7 @@ async function entrar(email, senha) {
   const t = tentativas();
   const espera = segundosBloqueado(t.falhas, t.ultima, Date.now());
   if (espera) { $("login-erro").textContent = `Muitas tentativas. Aguarde ${espera} segundos.`; return; }
+  if (!verificacaoOk("login")) { $("login-erro").textContent = "Os caracteres da verificação não conferem. Tente com a nova imagem."; return; }
   $("login-entrar").disabled = true;
   const conta = acharConta(email);
   const u = conta ? await autenticar(conta.dados.usuarios, email, senha) : null;
@@ -1263,9 +1293,12 @@ async function entrar(email, senha) {
     sessionStorage.setItem("consultorio:tentativas", JSON.stringify({ falhas: t.falhas + 1, ultima: Date.now() }));
     $("login-erro").textContent = "E-mail ou senha incorretos.";
     $("login-senha").value = "";
+    atualizarVerificacaoLogin();
+    if (!$("verif-login").hidden) novoDesafio("login");
     return;
   }
   sessionStorage.removeItem("consultorio:tentativas");
+  $("verif-login").hidden = true;
   $("form-login").reset();
   $("login-erro").textContent = "";
   iniciarSessao(conta.id, conta.dados, u);
@@ -1283,6 +1316,8 @@ function mostrarEntrada(modo) {
   for (const m of ["login", "criar", "convite"]) $(`painel-${m}`).hidden = m !== modo;
   for (const f of ["form-login", "form-criar", "form-convite"]) $(f).reset();
   for (const e of ["login-erro", "criar-erro", "convite-erro"]) $(e).textContent = "";
+  if (modo === "criar" || modo === "convite") novoDesafio(modo);
+  if (modo === "login") atualizarVerificacaoLogin();
 }
 
 $("form-login").onsubmit = (e) => { e.preventDefault(); entrar($("login-email").value, $("login-senha").value); };
@@ -1292,6 +1327,7 @@ $("form-criar").onsubmit = async (e) => {
   const gestora = { nome: $("criar-nome").value, email: $("criar-email").value, senha: $("criar-senha").value, confirmacao: $("criar-confirmacao").value };
   const erros = validarClinica($("criar-clinica").value, gestora, emailsCadastrados(), PERFIS);
   if (erros.length) { $("criar-erro").textContent = erros.join(" "); return; }
+  if (!verificacaoOk("criar")) { $("criar-erro").textContent = "Os caracteres da verificação não conferem. Tente com a nova imagem."; return; }
   $("criar-botao").disabled = true;
   const nova = await criarClinicaVazia($("criar-clinica").value, gestora, hoje());
   $("criar-botao").disabled = false;
@@ -1310,6 +1346,7 @@ $("form-convite").onsubmit = async (e) => {
   // O código diz a qual clínica a pessoa pertence
   const alvo = listaClinicas().map((c) => ({ id: c.id, dados: c.id === "demo" ? garantirDemonstracao() : lerClinica(c.id) }))
     .find((c) => (c.dados?.convites || []).some((x) => x.codigo === normalizarCodigo(codigo)));
+  if (!verificacaoOk("convite")) { $("convite-erro").textContent = "Os caracteres da verificação não conferem. Tente com a nova imagem."; return; }
   if (!alvo) { $("convite-erro").textContent = "Código de convite não encontrado."; return; }
   $("convite-botao").disabled = true;
   const r = await aceitarConvite(alvo.dados, codigo, pessoa, hoje(), emailsCadastrados(), PERFIS);
@@ -1323,6 +1360,8 @@ $("form-convite").onsubmit = async (e) => {
 };
 
 document.querySelectorAll("[data-modo]").forEach((b) => { b.onclick = () => mostrarEntrada(b.dataset.modo); });
+document.querySelectorAll("[data-trocar]").forEach((b) => { b.onclick = () => novoDesafio(b.dataset.trocar); });
+atualizarVerificacaoLogin();
 $("dica-convite").textContent = `Na demonstração, use o código ${CONVITE_DEMONSTRACAO}.`;
 $("acessos-demo").innerHTML = ACESSOS_DEMONSTRACAO.map((a, i) => `<button type="button" class="acesso" data-acesso="${i}">
   <span><strong>${PERFIS[a.perfil].nome}</strong> · ${esc(a.nome)}</span><span class="nota">${esc(a.email)} · senha ${esc(a.senha)}</span></button>`).join("");

@@ -2,13 +2,13 @@
 :root {
   --principal: #2c4a6e;
   --principal-escuro: #1f3550;
-  --principal-fundo: #eef2f7;
+  --principal-fundo: #e3ebf5;
   --texto: #1d2533;
   --suave: #5f6b7a;
   --fraco: #8a94a3;
-  --linha: #e3e7ec;
+  --linha: #dfe5ec;
   --linha-forte: #cfd6de;
-  --fundo: #f6f7f9;
+  --fundo: #e9eff6;
   --lateral: #1f2b3a;
   --verde: #2f6f3e;
   --verde-fundo: #e9f3ec;
@@ -294,3 +294,43 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
 .formas .rotulo { display: block; font-size: 12px; color: var(--suave); margin-bottom: 8px; }
 @media (max-height: 640px) { .entrada-ilustracao { display: none; } }
 .sem-quebra { white-space: nowrap; }
+
+/* Cor nas telas: menu em tom azulado, faixa principal colorida e títulos marcados */
+.aplicacao { background: linear-gradient(to right, #f3f6fb 231px, var(--linha) 231px, var(--linha) 232px, var(--fundo) 232px); }
+.lateral { background: #f3f6fb; }
+.lateral .marca { border-bottom-color: #dbe3ee; }
+.menu a:hover { background: #e6edf6; }
+.menu a.ativo { background: var(--principal); color: #fff; box-shadow: none; }
+.menu a.ativo .contador { background: #fff; color: var(--principal); }
+.usuario { border-top-color: #dbe3ee; }
+.barra { background: #fff; border-bottom: 3px solid var(--principal); }
+.cabecalho-secao h1 { color: var(--principal-escuro); }
+.resumo-principal { background: linear-gradient(135deg, #2f4f78, #1f3550); border-right: 0; color: #fff; }
+.resumo-principal .rotulo { color: #c5d4e6; }
+.resumo-principal .detalhe { color: #a9bbd1; }
+.resumo-principal strong { color: #fff; }
+.resumo-item:nth-child(1) strong { color: #2c4a6e; }
+.resumo-item:nth-child(2) strong { color: #2f6f3e; }
+.resumo-item:nth-child(3) strong { color: #8a5413; }
+.resumo-item:nth-child(4) strong { color: #5b3f86; }
+.resumo-item:nth-child(5) strong { color: #a8332b; }
+.cartao h2, .cartao-topo h2 { padding-left: 10px; border-left: 3px solid var(--principal); line-height: 1.2; }
+.tabela th { background: #f5f8fc; color: #4a5767; }
+.tabela tr.clicavel:hover td { background: #eef4fb; }
+.hoje-numeros div { background: #f1f6fc; border-color: #dbe5f1; }
+.hoje-numeros div:nth-child(1) strong { color: var(--principal); }
+.hoje-numeros div:nth-child(2) strong { color: var(--verde); }
+.hoje-numeros div:nth-child(3) strong { color: var(--ambar); }
+.primeiros-passos { background: #f4f8fd; }
+
+/* Verificação de segurança */
+.verificacao { border: 1px solid var(--linha); border-radius: var(--raio); padding: 10px 12px; background: #f8fafc; display: flex; flex-direction: column; gap: 8px; }
+.verificacao[hidden] { display: none; }
+.rotulo-verificacao { font-size: 12.5px; color: var(--suave); font-weight: 600; }
+.verificacao-linha { display: flex; align-items: center; gap: 10px; }
+.verificacao canvas { border-radius: 5px; border: 1px solid var(--linha-forte); width: 170px; height: 50px; }
+.verificacao input { text-transform: uppercase; letter-spacing: 2px; }
+.cor-azul .preenchido { background: linear-gradient(90deg, #2c4a6e, #4a76a8); }
+.cor-verde .preenchido { background: linear-gradient(90deg, #2f6f3e, #4f9a64); }
+.cor-roxa .preenchido { background: linear-gradient(90deg, #5b3f86, #8466b3); }
+.cor-verde h2 { border-left-color: #2f6f3e; }

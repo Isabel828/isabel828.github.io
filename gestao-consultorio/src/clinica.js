@@ -4,8 +4,8 @@
 // sozinha: a gestora gera um código de convite, de uso único e válido por 7 dias, e a
 // secretária usa o código para criar a própria senha.
 
-import { PROCEDIMENTOS_PADRAO, somarDias } from "./logica.js?v=202612270833";
-import { criarUsuario, normalizarEmail, validarUsuario } from "./usuarios.js?v=202612270833";
+import { PROCEDIMENTOS_PADRAO, somarDias } from "./logica.js?v=202612270842";
+import { criarUsuario, normalizarEmail, validarUsuario } from "./usuarios.js?v=202612270842";
 
 export const DIAS_VALIDADE_CONVITE = 7;
 // Sem 0/O, 1/I/L: o código é lido em voz alta ou digitado do celular
