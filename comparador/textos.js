@@ -1,0 +1,164 @@
+// Textos para se candidatar, painel do mercado, busca de vagas e currículo ajustado.
+// Tudo montado só com o que está no currículo e na vaga: nada é inventado.
+import { normalizar } from "./motor.js";
+
+function juntar(lista) {
+  if (lista.length <= 1) return lista.join("");
+  return `${lista.slice(0, -1).join(", ")} e ${lista[lista.length - 1]}`;
+}
+
+/** Primeira linha do currículo, se parecer um nome. */
+export function nomeDoCurriculo(texto) {
+  const linha = (texto.split(/\r?\n/).map((l) => l.trim()).find(Boolean) || "").split(/[|·•]/)[0].trim();
+  return linha && linha.length <= 50 && !/[@\d]/.test(linha) ? linha : "";
+}
+
+function tecnicas(resultado, comparador) {
+  const comp = (n) => comparador.porNome.get(n)?.area === "Comportamentais";
+  return {
+    tec: [...resultado.obrigatoriosAtendidos, ...resultado.desejaveisAtendidos].filter((n) => !comp(n)),
+    comp: [...resultado.obrigatoriosAtendidos, ...resultado.desejaveisAtendidos].filter(comp),
+  };
+}
+
+export function montarMensagem({ titulo, nome, resultado, comparador }) {
+  const { tec } = tecnicas(resultado, comparador);
+  const partes = [`Olá! Tudo bem? Vi a vaga de ${titulo} e me candidatei.`];
+  if (tec.length) partes.push(`Tenho experiência com ${juntar(tec.slice(0, 4))}, que estão entre os requisitos da vaga.`);
+  partes.push("Fico à disposição para conversar e enviar mais informações sobre os meus projetos.");
+  partes.push(nome ? `Obrigada pela atenção,\n${nome}` : "Obrigada pela atenção!");
+  return partes.join("\n\n").replace("me candidatei.\n\nTenho", "me candidatei. Tenho");
+}
+
+export function montarCarta({ titulo, nome, resumo, resultado, comparador }) {
+  const { tec, comp } = tecnicas(resultado, comparador);
+  const faltando = resultado.obrigatoriosFaltando.slice(0, 2);
+  const p = [];
+  p.push(`Prezada equipe de recrutamento,`);
+  p.push(`Tenho interesse na vaga de ${titulo}.${resumo ? ` ${resumo}` : ""}`);
+  if (tec.length) p.push(`Entre os requisitos da vaga, já trabalhei com ${juntar(tec.slice(0, 6))}. Posso detalhar na entrevista os projetos em que usei cada um e os resultados que alcancei.`);
+  if (comp.length) p.push(`Também destaco ${juntar(comp.map((c) => c.toLowerCase()))}, que considero importantes para o dia a dia da equipe.`);
+  if (faltando.length) p.push(`Estou estudando ${juntar(faltando)} para ampliar minha contribuição na função.`);
+  p.push("Agradeço a atenção e fico à disposição para uma conversa.");
+  p.push(nome ? `Atenciosamente,\n${nome}` : "Atenciosamente,");
+  return p.join("\n\n");
+}
+
+/** Perguntas prováveis de entrevista, tiradas dos requisitos da vaga. */
+export function perguntasEntrevista({ titulo, resultado, comparador }) {
+  const { tec, comp } = tecnicas(resultado, comparador);
+  const q = [
+    { pergunta: "Fale um pouco sobre você e a sua trajetória.", dica: "Em 1 a 2 minutos: formação, experiência mais ligada à vaga e o que você busca agora." },
+    { pergunta: `Por que você quer a vaga de ${titulo}?`, dica: "Ligue o que a vaga pede com o que você já fez e com o que você quer aprender." },
+  ];
+  for (const n of tec.slice(0, 4)) {
+    q.push({ pergunta: `Conte uma situação em que você usou ${n}.`, dica: "Responda com Situação, Tarefa, Ação e Resultado: o problema, o que você fez e o que mudou, com número se tiver." });
+  }
+  for (const n of comp.slice(0, 2)) {
+    q.push({ pergunta: `Dê um exemplo de ${n.toLowerCase()} no seu trabalho ou nos estudos.`, dica: "Escolha um caso real e curto, e diga o que você aprendeu com ele." });
+  }
+  for (const n of resultado.obrigatoriosFaltando.slice(0, 2)) {
+    q.push({ pergunta: `A vaga pede ${n}. Qual é a sua experiência com isso?`, dica: "Seja honesta: diga o que já sabe de algo parecido e como está estudando, com um exemplo do que já fez." });
+  }
+  q.push({ pergunta: "Você tem alguma pergunta para nós?", dica: "Tenha duas prontas: como é o dia a dia da equipe e como será a avaliação no início." });
+  return q;
+}
+
+/** Une as vagas comparadas e mostra o que mais aparece e o que mais falta. */
+export function agregarMercado(historico) {
+  const vistas = new Map();
+  for (const h of historico) if (!vistas.has(h.vaga)) vistas.set(h.vaga, h);
+  const vagas = [...vistas.values()];
+  const contagem = new Map();
+  for (const h of vagas) {
+    const r = h.resultado;
+    const marcar = (nome, obrigatorio, atendido) => {
+      const c = contagem.get(nome) || { nome, vagas: 0, obrigatorio: 0, atendido: 0 };
+      c.vagas += 1;
+      if (obrigatorio) c.obrigatorio += 1;
+      if (atendido) c.atendido += 1;
+      contagem.set(nome, c);
+    };
+    r.obrigatoriosAtendidos.forEach((n) => marcar(n, true, true));
+    r.obrigatoriosFaltando.forEach((n) => marcar(n, true, false));
+    r.desejaveisAtendidos.forEach((n) => marcar(n, false, true));
+    r.desejaveisFaltando.forEach((n) => marcar(n, false, false));
+  }
+  const total = vagas.length;
+  const itens = [...contagem.values()]
+    .map((c) => ({ ...c, faltaEm: c.vagas - c.atendido, pctVagas: total ? Math.round((100 * c.vagas) / total) : 0 }))
+    .sort((a, b) => b.vagas - a.vagas || b.obrigatorio - a.obrigatorio || a.nome.localeCompare(b.nome));
+  const prioridades = itens.filter((c) => c.faltaEm > 0)
+    .sort((a, b) => b.faltaEm - a.faltaEm || b.obrigatorio - a.obrigatorio || a.nome.localeCompare(b.nome));
+  const notas = vagas.map((h) => h.resultado.coberturaObrigatoria).filter((v) => v !== null);
+  const media = notas.length ? Math.round(notas.reduce((a, b) => a + b, 0) / notas.length) : null;
+  return { total, itens, prioridades, media };
+}
+
+/** Endereços de busca já preenchidos nos sites de vagas. */
+export function linksBusca(termo, { remoto = false, local = "" } = {}) {
+  const t = termo.trim();
+  const q = encodeURIComponent(t);
+  const lugar = remoto ? "" : local.trim();
+  return [
+    { site: "Gupy", url: `https://portal.gupy.io/job-search/term=${q}` },
+    { site: "LinkedIn", url: `https://www.linkedin.com/jobs/search/?keywords=${q}&location=${encodeURIComponent(lugar || "Brasil")}${remoto ? "&f_WT=2" : ""}` },
+    { site: "Indeed", url: `https://br.indeed.com/jobs?q=${q}&l=${encodeURIComponent(remoto ? "Remoto" : lugar)}` },
+    { site: "Google Vagas", url: `https://www.google.com/search?q=${encodeURIComponent(`vagas ${t}${remoto ? " remoto" : lugar ? ` ${lugar}` : ""}`)}&ibp=htl;jobs` },
+  ];
+}
+
+// ---------- currículo ajustado ----------
+
+const TITULOS = /^(resumo|resumo profissional|perfil|perfil profissional|objetivo|sobre mim|experiencias?|experiencias? profissiona(?:l|is)|formacao|formacao academica|educacao|projetos?|projetos? em destaque|competencias|competencias tecnicas|habilidades|conhecimentos|cursos|cursos e certificacoes|certificacoes|idiomas|atividades complementares|voluntariado|premios|contato)$/;
+const SECAO_RESUMO = /^(resumo|perfil|objetivo|sobre mim)/;
+const SECAO_COMPETENCIAS = /^(competencias|habilidades|conhecimentos)/;
+
+function ehTitulo(linha) {
+  const limpa = linha.trim().replace(/[:\s]+$/, "");
+  if (!limpa || limpa.length > 40) return false;
+  const n = normalizar(limpa);
+  if (TITULOS.test(n)) return true;
+  return limpa === limpa.toUpperCase() && /[A-ZÀ-Ú]{3}/.test(limpa) && !/[.,;@\d]/.test(limpa) && limpa.split(/\s+/).length <= 4;
+}
+
+/** Separa o currículo em cabeçalho (nome e contatos) e seções pelos títulos. */
+export function separarSecoes(texto) {
+  const linhas = texto.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const cabecalho = [];
+  const secoes = [];
+  for (const l of linhas) {
+    if (ehTitulo(l)) secoes.push({ titulo: l.replace(/[:\s]+$/, ""), linhas: [] });
+    else if (secoes.length) secoes[secoes.length - 1].linhas.push(l);
+    else cabecalho.push(l);
+  }
+  return { cabecalho, secoes };
+}
+
+/**
+ * Monta a estrutura do currículo para a vaga: resumo novo (escrito pela pessoa ou pelo app),
+ * competências pedidas pela vaga primeiro, e as outras seções como estão no original.
+ */
+export function montarCurriculoAjustado({ texto, resumo, resultado, comparador }) {
+  const { cabecalho, secoes } = separarSecoes(texto);
+  const pedidas = [...resultado.obrigatoriosAtendidos, ...resultado.desejaveisAtendidos];
+  const outras = resultado.outrasDoCurriculo;
+  const competencias = [...pedidas, ...outras];
+  const resto = secoes.filter((s) => !SECAO_RESUMO.test(normalizar(s.titulo)) && !SECAO_COMPETENCIAS.test(normalizar(s.titulo)));
+  const originalComp = secoes.find((s) => SECAO_COMPETENCIAS.test(normalizar(s.titulo)));
+  const saida = [];
+  if (resumo?.trim()) saida.push({ titulo: "Resumo profissional", linhas: [resumo.trim()] });
+  if (competencias.length) {
+    saida.push({ titulo: "Competências", linhas: [competencias.join(" · ")], destaque: pedidas });
+  } else if (originalComp) saida.push(originalComp);
+  saida.push(...resto);
+  const primeira = cabecalho[0] || "";
+  const partes = primeira.split(/\s[|·•–-]\s/);
+  return {
+    nome: partes[0] || "Currículo",
+    subtitulo: partes.slice(1).join(" · "),
+    contatos: cabecalho.slice(1),
+    secoes: saida,
+    semTitulos: secoes.length === 0,
+  };
+}

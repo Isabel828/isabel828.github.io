@@ -1,7 +1,9 @@
 import { Comparador, tituloDaVaga, extrairDados, compararSalario, montarResumo } from "./motor.js";
-import { analisarComIA, MODELO_PADRAO } from "./ia.js";
+import { analisarComIA, escreverComIA, perguntasComIA, MODELO_PADRAO } from "./ia.js";
+import { nomeDoCurriculo, montarMensagem, montarCarta, perguntasEntrevista, agregarMercado, linksBusca, montarCurriculoAjustado } from "./textos.js";
 
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168";
+const JSPDF = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
 const K = { curriculos: "vxc.curriculos", cvAtual: "vxc.cvAtual", historico: "vxc.historico", ajustes: "vxc.ajustes", antigo: "vxc.curriculo" };
 const STATUS = [
   { id: "salva", nome: "Salva" },
@@ -70,7 +72,7 @@ function mostrar(tela) {
     aba.setAttribute("aria-selected", String(ativa));
   }
   for (const nome of ["comparar", "resultado", "historico", "ajustes"]) $(`tela-${nome}`).hidden = nome !== tela;
-  if (tela === "historico") desenharHistorico();
+  if (tela === "historico") { desenharBusca(); desenharHistorico(); }
   if (tela === "ajustes") desenharAjustes();
   if (tela === "comparar") desenharLembretes();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -425,6 +427,7 @@ function abrirResultado(registro) {
   $("cartao-outras").hidden = r.outrasDoCurriculo.length === 0;
 
   desenharIA(registro);
+  fecharFerramenta();
   mostrar("resultado");
 }
 
@@ -552,6 +555,244 @@ function desenharHistorico() {
     ul.append(li);
   }
   atualizarContador();
+  desenharMercado();
+}
+
+// ---------- buscar vagas ----------
+function desenharBusca() {
+  const b = { termo: "", remoto: true, local: "", ...(ajustes().busca || {}) };
+  $("busca-termo").value = b.termo;
+  $("busca-remoto").checked = b.remoto;
+  $("busca-local").value = b.local;
+  $("busca-local").disabled = b.remoto;
+  const sugestoes = new Set();
+  for (const cv of curriculos()) {
+    const sub = (cv.texto.split(/\r?\n/).find((l) => l.trim()) || "").split(/\s[|·•–-]\s/)[1];
+    if (sub && sub.length <= 40) sugestoes.add(sub.trim());
+  }
+  for (const h of historico().slice(0, 6)) if (h.titulo.length <= 40) sugestoes.add(h.titulo);
+  if (!sugestoes.size) ["analista de dados", "estágio em dados", "desenvolvedor python"].forEach((t) => sugestoes.add(t));
+  const caixa = $("busca-sugestoes");
+  caixa.replaceChildren();
+  for (const t of [...sugestoes].slice(0, 6)) {
+    const c = el("button", "chip pequeno", t);
+    c.addEventListener("click", () => { $("busca-termo").value = t; salvarBusca(); });
+    caixa.append(c);
+  }
+  desenharSites();
+}
+function salvarBusca() {
+  salvarAjustes({ busca: { termo: $("busca-termo").value, remoto: $("busca-remoto").checked, local: $("busca-local").value } });
+  $("busca-local").disabled = $("busca-remoto").checked;
+  desenharSites();
+}
+function desenharSites() {
+  const termo = $("busca-termo").value.trim();
+  const caixa = $("busca-sites");
+  caixa.replaceChildren();
+  if (!termo) { caixa.append(el("p", "vazio", "Digite o que procurar ou toque numa sugestão.")); return; }
+  for (const l of linksBusca(termo, { remoto: $("busca-remoto").checked, local: $("busca-local").value })) {
+    const a = el("a", "site", `Abrir no ${l.site}`);
+    a.href = l.url; a.target = "_blank"; a.rel = "noopener";
+    caixa.append(a);
+  }
+}
+["busca-termo", "busca-local"].forEach((id) => $(id).addEventListener("input", salvarBusca));
+$("busca-remoto").addEventListener("change", salvarBusca);
+
+// ---------- o que o mercado pede ----------
+function desenharMercado() {
+  const m = agregarMercado(historico());
+  $("cartao-mercado").hidden = m.total < 2;
+  if (m.total < 2) return;
+  $("mercado-resumo").textContent = `${m.total} vagas comparadas${m.media !== null ? ` · aderência média de ${m.media}% nos requisitos obrigatórios` : ""}.`;
+  const lista = $("mercado-lista");
+  lista.replaceChildren();
+  for (const i of m.itens.slice(0, 10)) {
+    const linha = el("div", "linha-mercado");
+    const estado = i.atendido === i.vagas ? "tem" : i.atendido === 0 ? "falta" : "parcial";
+    const barra = el("span", "barra");
+    const cheia = el("span", estado);
+    cheia.style.width = `${i.pctVagas}%`;
+    barra.append(cheia);
+    linha.append(el("span", "m-nome", i.nome), barra, el("span", "m-num", `${i.vagas} de ${m.total}`));
+    linha.title = `${i.nome}: pedida em ${i.vagas} vagas (${i.obrigatorio} como obrigatória); aparece no seu currículo em ${i.atendido}`;
+    lista.append(linha);
+  }
+  const ol = $("mercado-prioridades");
+  ol.replaceChildren();
+  if (!m.prioridades.length) { ol.append(el("p", "vazio", "Seu currículo cobre tudo o que essas vagas pediram.")); return; }
+  for (const p of m.prioridades.slice(0, 5)) {
+    const li = el("li");
+    const h = el("h3", null, p.nome);
+    h.append(el("span", `selo ${p.obrigatorio ? "obr" : "des"}`, `falta em ${p.faltaEm} de ${m.total} vagas`));
+    const info = comparador.porNome.get(p.nome);
+    const estudo = el("p");
+    estudo.append(el("span", "rotulo", "Para aprender"), info?.estudo || "");
+    li.append(h, estudo);
+    ol.append(li);
+  }
+}
+
+// ---------- candidatar-se: PDF, mensagem, carta, entrevista ----------
+let ferramentaAberta = null;
+function textoDoCv(registro) {
+  return curriculos().find((c) => c.id === registro.cvId)?.texto || $("curriculo").value;
+}
+function fecharFerramenta() {
+  ferramentaAberta = null;
+  $("painel-ferramenta").hidden = true;
+  document.querySelectorAll(".ferramenta").forEach((b) => b.classList.remove("ativo"));
+}
+document.querySelectorAll(".ferramenta").forEach((b) => b.addEventListener("click", () => {
+  if (ferramentaAberta === b.dataset.ferramenta) { fecharFerramenta(); return; }
+  abrirFerramenta(b.dataset.ferramenta);
+}));
+const temIA = () => { const a = ajustes(); return a.iaAtiva && a.chave; };
+function guardarTexto(registro, chave, valor) {
+  registro.textos = { ...(registro.textos || {}), [chave]: valor };
+  salvarRegistro(registro);
+}
+
+function abrirFerramenta(tipo) {
+  if (!atual) return;
+  ferramentaAberta = tipo;
+  document.querySelectorAll(".ferramenta").forEach((b) => b.classList.toggle("ativo", b.dataset.ferramenta === tipo));
+  const painel = $("painel-ferramenta");
+  painel.hidden = false;
+  painel.replaceChildren();
+  const reg = atual;
+  const cv = textoDoCv(reg);
+  const nome = nomeDoCurriculo(cv);
+  const base = { titulo: reg.titulo, nome, resultado: reg.resultado, comparador };
+  const botoes = el("div", "acoes-painel");
+  const botao = (texto, classe, acao) => { const b = el("button", classe, texto); b.addEventListener("click", acao); botoes.append(b); return b; };
+
+  if (tipo === "pdf") {
+    const padrao = reg.ia?.resumo || montarResumo(reg.resultado, comparador, reg.titulo) || "";
+    const campo = el("label", "campo", "Resumo profissional que vai no topo do PDF");
+    const area = el("textarea");
+    area.rows = 5;
+    area.value = reg.textos?.resumoPdf ?? padrao;
+    area.addEventListener("change", () => guardarTexto(reg, "resumoPdf", area.value));
+    campo.append(area);
+    const estrutura = montarCurriculoAjustado({ texto: cv, resumo: "", resultado: reg.resultado, comparador });
+    painel.append(campo, el("p", "dica", "As competências pedidas pela vaga que você tem vêm primeiro. Experiência, formação e projetos ficam como estão no seu currículo."));
+    if (estrutura.semTitulos) painel.append(el("p", "aviso", "Não encontrei títulos de seção no seu currículo (como Experiência ou Formação). O PDF vai ter o texto na ordem original."));
+    botao("Gerar PDF", "botao-principal pequeno", async (e) => {
+      e.target.disabled = true; e.target.textContent = "Gerando...";
+      try { await gerarPdf(montarCurriculoAjustado({ texto: cv, resumo: area.value, resultado: reg.resultado, comparador }), reg.titulo); avisar("PDF pronto"); }
+      catch (erro) { console.error(erro); avisar(navigator.onLine ? "Não consegui gerar o PDF" : "Sem internet, o gerador de PDF só funciona se já foi usado antes"); }
+      finally { e.target.disabled = false; e.target.textContent = "Gerar PDF"; }
+    });
+    painel.append(botoes);
+    return;
+  }
+
+  if (tipo === "mensagem" || tipo === "carta") {
+    const modelo = () => (tipo === "mensagem" ? montarMensagem(base) : montarCarta({ ...base, resumo: montarResumo(reg.resultado, comparador, reg.titulo) }));
+    const area = el("textarea", "texto-longo");
+    area.rows = tipo === "mensagem" ? 8 : 14;
+    area.value = reg.textos?.[tipo] ?? modelo();
+    area.addEventListener("change", () => guardarTexto(reg, tipo, area.value));
+    painel.append(area);
+    botao("Copiar", "botao-principal pequeno", () => copiar(area.value, "Texto copiado"));
+    if (temIA()) {
+      botao("Escrever com IA", "botao-secundario pequeno", async (e) => {
+        const a = ajustes();
+        e.target.disabled = true; e.target.textContent = "Escrevendo...";
+        try { area.value = await escreverComIA({ tipo, chave: a.chave, modelo: a.modelo, vaga: reg.vaga, curriculo: cv }); guardarTexto(reg, tipo, area.value); avisar("Confira o texto antes de enviar"); }
+        catch (erro) { avisar(erro instanceof TypeError ? "Sem conexão com a IA" : erro.message); }
+        finally { e.target.disabled = false; e.target.textContent = "Escrever com IA"; }
+      });
+    }
+    botao("Voltar ao modelo", "link", () => { area.value = modelo(); guardarTexto(reg, tipo, area.value); });
+    painel.append(botoes);
+    if (tipo === "mensagem") painel.append(el("p", "dica", "Envie você mesma, pelo LinkedIn ou pelo e-mail do recrutador."));
+    return;
+  }
+
+  // entrevista
+  const perguntas = reg.perguntasIA || perguntasEntrevista(base);
+  const respostas = reg.respostas || {};
+  painel.append(el("p", "dica", reg.perguntasIA ? "Perguntas criadas pela IA para esta vaga." : "Perguntas prováveis, a partir dos requisitos da vaga. Escreva sua resposta e treine em voz alta."));
+  for (const q of perguntas) {
+    const bloco = el("details", "pergunta");
+    const resumo = el("summary", null, q.pergunta);
+    if (respostas[q.pergunta]) resumo.append(el("span", "selo bom", "respondida"));
+    bloco.append(resumo);
+    if (q.dica) bloco.append(el("p", "dica", q.dica));
+    const area = el("textarea");
+    area.rows = 4;
+    area.placeholder = "Sua resposta, em primeira pessoa: eu fiz, eu desenvolvi...";
+    area.value = respostas[q.pergunta] || "";
+    area.addEventListener("change", () => { reg.respostas = { ...(reg.respostas || {}), [q.pergunta]: area.value }; salvarRegistro(reg); });
+    bloco.append(area);
+    painel.append(bloco);
+  }
+  if (temIA()) {
+    botao(reg.perguntasIA ? "Gerar outras com IA" : "Perguntas específicas com IA", "botao-secundario pequeno", async (e) => {
+      const a = ajustes();
+      e.target.disabled = true; e.target.textContent = "Criando perguntas...";
+      try { reg.perguntasIA = await perguntasComIA({ chave: a.chave, modelo: a.modelo, vaga: reg.vaga, curriculo: cv }); salvarRegistro(reg); abrirFerramenta("entrevista"); }
+      catch (erro) { avisar(erro instanceof TypeError ? "Sem conexão com a IA" : erro.message); e.target.disabled = false; e.target.textContent = "Perguntas específicas com IA"; }
+    });
+  }
+  if (reg.perguntasIA) botao("Usar perguntas do app", "link", () => { reg.perguntasIA = null; salvarRegistro(reg); abrirFerramenta("entrevista"); });
+  if (botoes.children.length) painel.append(botoes);
+}
+
+async function carregarJsPDF() {
+  if (!window.jspdf) {
+    await new Promise((ok, erro) => {
+      const script = document.createElement("script");
+      script.src = JSPDF; script.onload = ok; script.onerror = erro;
+      document.head.append(script);
+    });
+  }
+  return window.jspdf.jsPDF;
+}
+
+/** Currículo em PDF no mesmo estilo dos outros: nome em destaque, títulos em azul-petróleo. */
+async function gerarPdf(cv, tituloVaga) {
+  const JsPDF = await carregarJsPDF();
+  const doc = new JsPDF({ unit: "mm", format: "a4" });
+  const M = 18, L = 210 - 2 * M, FIM = 282;
+  const PETROLEO = [31, 78, 99], TEXTO = [29, 42, 51], CINZA = [91, 107, 118];
+  let y = 22;
+  const espaco = (alt) => { if (y + alt > FIM) { doc.addPage(); y = 20; } };
+  doc.setFont("helvetica", "bold"); doc.setFontSize(20); doc.setTextColor(...PETROLEO);
+  doc.text(cv.nome, M, y); y += 7;
+  if (cv.subtitulo) { doc.setFontSize(11.5); doc.text(cv.subtitulo, M, y); y += 6; }
+  if (cv.contatos.length) {
+    doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(...CINZA);
+    for (const l of doc.splitTextToSize(cv.contatos.join("  ·  "), L)) { doc.text(l, M, y); y += 4.2; }
+  }
+  y += 1.5;
+  doc.setDrawColor(...PETROLEO); doc.setLineWidth(0.7); doc.line(M, y, M + L, y); y += 7;
+  for (const s of cv.secoes) {
+    espaco(16);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(...PETROLEO);
+    doc.text(s.titulo.toUpperCase(), M, y); y += 1.8;
+    doc.setDrawColor(200, 214, 222); doc.setLineWidth(0.3); doc.line(M, y, M + L, y); y += 5;
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(...TEXTO);
+    for (const linha of s.linhas) {
+      const item = /^[-•*–]\s*/.test(linha);
+      const texto = linha.replace(/^[-•*–]\s*/, "");
+      const recuo = item ? 4 : 0;
+      const partes = doc.splitTextToSize(texto, L - recuo);
+      for (let i = 0; i < partes.length; i++) {
+        espaco(5);
+        if (item && i === 0) doc.text("•", M + 0.5, y);
+        doc.text(partes[i], M + recuo, y);
+        y += 4.7;
+      }
+      y += 0.8;
+    }
+    y += 3.5;
+  }
+  const limpar = (t) => t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40);
+  doc.save(`Curriculo_${limpar(cv.nome)}_${limpar(tituloVaga)}.pdf`);
 }
 
 // ---------- ajustes ----------
@@ -684,6 +925,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
   const id = lista.some((c) => c.id === cvSelecionado()) ? cvSelecionado() : lista[0]?.id ?? null;
   selecionarCv(id);
   lerCompartilhado();
+  desenharBusca();
   desenharLembretes();
   atualizarPrivacidade();
 })();

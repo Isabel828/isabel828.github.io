@@ -48,15 +48,15 @@ export function validarRespostaIA(bruto, curriculo) {
   return { resumo, extras, dicas };
 }
 
-export async function analisarComIA({ chave, modelo, vaga, curriculo, reconhecidas }) {
+async function chamarGemini({ chave, modelo, texto, json = true }) {
   const resposta = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo || MODELO_PADRAO)}:generateContent`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
       body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: montarPedido(anonimizar(vaga), anonimizar(curriculo), reconhecidas) }] }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.2 },
+        contents: [{ role: "user", parts: [{ text: texto }] }],
+        generationConfig: json ? { responseMimeType: "application/json", temperature: 0.2 } : { temperature: 0.4 },
       }),
     },
   );
@@ -68,9 +68,50 @@ export async function analisarComIA({ chave, modelo, vaga, curriculo, reconhecid
     if (resposta.status === 404) throw new Error("Modelo não encontrado. Confira o nome do modelo nos Ajustes.");
     throw new Error(`A IA não respondeu (erro ${resposta.status}).`);
   }
-  const json = await resposta.json();
-  const texto = json?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+  const dados = await resposta.json();
+  return dados?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+}
+
+export async function analisarComIA({ chave, modelo, vaga, curriculo, reconhecidas }) {
+  const texto = await chamarGemini({ chave, modelo, texto: montarPedido(anonimizar(vaga), anonimizar(curriculo), reconhecidas) });
   const validado = validarRespostaIA(texto, curriculo);
   if (!validado) throw new Error("A resposta da IA veio fora do formato. O resultado por regras continua valendo.");
   return validado;
+}
+
+const PEDIDOS = {
+  mensagem: "Escreva uma mensagem curta (até 5 linhas) para enviar ao recrutador pelo LinkedIn, dizendo que a pessoa se candidatou e destacando 2 ou 3 pontos do currículo ligados à vaga.",
+  carta: "Escreva uma carta de apresentação em primeira pessoa, com 4 parágrafos curtos, ligando a experiência do currículo aos requisitos da vaga. Termine com 'Atenciosamente,'.",
+};
+
+/** Mensagem ou carta escrita pela IA, só com fatos do currículo. */
+export async function escreverComIA({ tipo, chave, modelo, vaga, curriculo }) {
+  const texto = await chamarGemini({
+    chave, modelo, json: false,
+    texto: `${PEDIDOS[tipo]} Escreva em português do Brasil, em primeira pessoa. Use SOMENTE fatos do currículo; nunca invente experiência, empresa, número ou resultado. Responda só com o texto, sem comentários.\n\nVAGA:\n${anonimizar(vaga)}\n\nCURRÍCULO:\n${anonimizar(curriculo)}`,
+  });
+  const limpo = texto.replace(/^```\w*\s*|\s*```$/g, "").trim();
+  if (limpo.length < 40) throw new Error("A IA não devolveu um texto. Tente de novo.");
+  return limpo.slice(0, 3000);
+}
+
+export function validarPerguntas(bruto) {
+  let dados;
+  try { dados = JSON.parse(String(bruto).replace(/^```(?:json)?\s*|\s*```$/g, "").trim()); } catch { return null; }
+  const lista = Array.isArray(dados) ? dados : dados?.perguntas;
+  if (!Array.isArray(lista)) return null;
+  const ok = lista.filter((q) => q && typeof q.pergunta === "string" && q.pergunta.trim())
+    .slice(0, 8).map((q) => ({ pergunta: q.pergunta.trim().slice(0, 300), dica: typeof q.dica === "string" ? q.dica.trim().slice(0, 400) : "" }));
+  return ok.length ? ok : null;
+}
+
+/** Perguntas de entrevista específicas da vaga, com dica de resposta tirada do currículo. */
+export async function perguntasComIA({ chave, modelo, vaga, curriculo }) {
+  const texto = await chamarGemini({
+    chave, modelo,
+    texto: `Você prepara uma pessoa para a entrevista desta vaga. Crie 6 perguntas prováveis, específicas da vaga (técnicas e comportamentais). Para cada uma, dê uma dica de resposta citando qual experiência do currículo usar; se o currículo não tiver, diga como responder com honestidade. Nunca invente experiência. Responda só com JSON: {"perguntas": [{"pergunta": "...", "dica": "..."}]}\n\nVAGA:\n${anonimizar(vaga)}\n\nCURRÍCULO:\n${anonimizar(curriculo)}`,
+  });
+  const v = validarPerguntas(texto);
+  if (!v) throw new Error("A resposta da IA veio fora do formato. As perguntas do app continuam valendo.");
+  return v;
 }

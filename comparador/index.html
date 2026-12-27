@@ -103,6 +103,18 @@
         </label>
       </div>
 
+      <div class="cartao">
+        <h2>Candidatar-se</h2>
+        <p class="dica">Tudo montado só com o que está no seu currículo. Revise antes de enviar.</p>
+        <div class="ferramentas" role="tablist">
+          <button class="ferramenta" data-ferramenta="pdf"><strong>Currículo em PDF</strong><span>ajustado para a vaga</span></button>
+          <button class="ferramenta" data-ferramenta="mensagem"><strong>Mensagem</strong><span>para o recrutador</span></button>
+          <button class="ferramenta" data-ferramenta="carta"><strong>Carta</strong><span>de apresentação</span></button>
+          <button class="ferramenta" data-ferramenta="entrevista"><strong>Entrevista</strong><span>treinar respostas</span></button>
+        </div>
+        <div id="painel-ferramenta" class="painel-ferramenta" hidden></div>
+      </div>
+
       <div class="cartao" id="cartao-cvs" hidden>
         <h2>Seus currículos para esta vaga</h2>
         <p class="dica">Toque em outro para ver o resultado com ele.</p>
@@ -159,6 +171,29 @@
 
     <!-- Vagas -->
     <section id="tela-historico" class="tela" hidden>
+      <div class="cartao">
+        <h2>Buscar vagas</h2>
+        <p class="dica">Abre a busca pronta no site. Achou uma boa? Toque em Compartilhar na vaga e escolha "Vaga x CV", ou copie o texto e cole em Comparar.</p>
+        <label class="campo">O que procurar
+          <input type="search" id="busca-termo" placeholder="Ex.: analista de dados júnior">
+        </label>
+        <div class="etiquetas sugestoes" id="busca-sugestoes"></div>
+        <div class="linha-busca">
+          <label class="lembrar"><input type="checkbox" id="busca-remoto" checked> Só remoto</label>
+          <input type="text" id="busca-local" class="campo-curto" placeholder="Cidade (ex.: São Luís)" disabled>
+        </div>
+        <div class="sites" id="busca-sites"></div>
+      </div>
+
+      <div class="cartao" id="cartao-mercado" hidden>
+        <h2>O que o mercado pede</h2>
+        <p class="dica" id="mercado-resumo"></p>
+        <div class="mercado" id="mercado-lista"></div>
+        <p class="legenda"><span class="ponto tem"></span>você tem <span class="ponto parcial"></span>em parte dos currículos <span class="ponto falta"></span>falta</p>
+        <h3 class="subtitulo">Prioridades de estudo</h3>
+        <ol class="plano" id="mercado-prioridades"></ol>
+      </div>
+
       <div class="resumo-vagas" id="resumo-vagas"></div>
       <div class="filtros" id="filtros" role="tablist" aria-label="Filtrar vagas"></div>
       <div class="cartao">
