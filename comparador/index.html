@@ -41,6 +41,7 @@
         <p class="dica">Selecione todo o texto da vaga (requisitos e diferenciais) e cole aqui. Com o app instalado, você também pode tocar em Compartilhar na vaga e escolher "Vaga x CV".</p>
         <div class="aviso" id="aviso-compartilhado" hidden></div>
         <textarea id="vaga" rows="8" placeholder="Cole aqui a descrição completa da vaga"></textarea>
+        <p class="dica">Várias vagas de uma vez: cole uma depois da outra, separadas por uma linha só com <strong>---</strong>. O app compara todas e mostra as mais compatíveis.</p>
         <label class="campo">Link da vaga (opcional, para abrir depois)
           <input type="url" id="link" inputmode="url" placeholder="https://...">
         </label>
@@ -89,11 +90,29 @@
         <p class="dica" id="dados-alerta" hidden></p>
       </div>
 
+      <div class="cartao" id="cartao-ats">
+        <div class="cartao-topo">
+          <h2>Currículo x sistema da vaga</h2>
+          <span class="selo-ats" id="ats-nome"></span>
+        </div>
+        <div class="ats-topo">
+          <div class="anel pequeno" id="ats-anel" style="--p:0"><span id="ats-nota">0</span><small>de 100</small></div>
+          <p class="dica" id="ats-resumo"></p>
+        </div>
+        <ul class="checklist" id="ats-itens"></ul>
+        <details class="dicas-ats">
+          <summary id="ats-dicas-titulo">Dicas para este sistema</summary>
+          <ul id="ats-dicas"></ul>
+        </details>
+      </div>
+
       <div class="cartao">
         <div class="cartao-topo">
           <h2>Candidatura</h2>
           <a class="link" id="abrir-link" target="_blank" rel="noopener" hidden>Abrir vaga</a>
         </div>
+        <button class="botao-principal" id="candidatar">Candidatar agora</button>
+        <p class="dica" id="candidatar-dica">Baixa o currículo ajustado no seu modelo, abre a vaga e marca "Me candidatei".</p>
         <div class="status" id="status" role="radiogroup" aria-label="Situação da candidatura"></div>
         <label class="campo">Verificar de novo em
           <input type="date" id="retorno">
@@ -113,6 +132,12 @@
           <button class="ferramenta" data-ferramenta="entrevista"><strong>Entrevista</strong><span>treinar respostas</span></button>
         </div>
         <div id="painel-ferramenta" class="painel-ferramenta" hidden></div>
+      </div>
+
+      <div class="cartao" id="cartao-semelhantes" hidden>
+        <h2>Vagas semelhantes</h2>
+        <p class="dica">Vagas parecidas que você já comparou. O resumo que você ajustar numa vale para as outras.</p>
+        <ul class="historico" id="lista-semelhantes"></ul>
       </div>
 
       <div class="cartao" id="cartao-cvs" hidden>
@@ -204,6 +229,15 @@
       </div>
 
       <div class="resumo-vagas" id="resumo-vagas"></div>
+      <div class="linha-ordem">
+        <label class="campo">Ordenar
+          <select id="ordem">
+            <option value="recentes">Mais recentes</option>
+            <option value="compativeis">Mais compatíveis</option>
+          </select>
+        </label>
+        <button class="link" id="atualizar-vagas">Atualizar comparações</button>
+      </div>
       <div class="filtros" id="filtros" role="tablist" aria-label="Filtrar vagas"></div>
       <div class="cartao">
         <ul id="historico" class="historico"></ul>
@@ -219,6 +253,12 @@
         <label class="campo">Valor mensal (R$)
           <input type="number" id="referencia" inputmode="decimal" min="0" step="10" placeholder="Ex.: 1430">
         </label>
+      </div>
+
+      <div class="cartao">
+        <h2>Modelo de currículo</h2>
+        <p class="dica">O modelo escolhido vale para todos os PDFs que o app gerar.</p>
+        <div class="modelos" id="modelos"></div>
       </div>
 
       <div class="cartao">
@@ -250,6 +290,7 @@
 
       <div class="cartao">
         <h2>Cópia de segurança</h2>
+        <p class="dica" id="espaco"></p>
         <p class="dica">Vagas, currículos e ajustes ficam só neste aparelho. Salve uma cópia para não perder ao trocar de celular ou limpar o navegador. A chave da IA não vai na cópia.</p>
         <div class="botoes">
           <button class="botao-secundario" id="exportar">Salvar cópia</button>

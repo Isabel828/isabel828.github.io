@@ -1,7 +1,7 @@
 // Guarda o app no aparelho para abrir sem internet.
-const VERSAO = "vxc-v4";
+const VERSAO = "vxc-v5";
 const ARQUIVOS = [
-  "./", "index.html", "estilo.css", "app.js", "motor.js", "ia.js", "textos.js", "catalogo.json", "manifest.webmanifest",
+  "./", "index.html", "estilo.css", "app.js", "motor.js", "ia.js", "textos.js", "ats.js", "catalogo.json", "manifest.webmanifest",
   "icone-192.png", "icone-512.png", "apple-touch-icon.png",
   "exemplos/vaga_analista_dados.txt", "exemplos/curriculo_exemplo.txt",
 ];
