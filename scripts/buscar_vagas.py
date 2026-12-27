@@ -5,6 +5,8 @@ Fontes:
   Sem elas, essa fonte é pulada.
 - Remotive (vagas remotas de tecnologia, sem chave): a Remotive pede poucas chamadas por dia
   e um link de volta para a vaga original, que o app mostra em cada vaga.
+- Google Notícias (RSS público, sem chave): notícias recentes de editais de concursos,
+  seletivos, mestrado, especialização e bolsas. O app mostra a notícia com o link para ler.
 
 Só a biblioteca padrão do Python, para rodar no GitHub Actions sem instalar nada.
 """
@@ -20,6 +22,8 @@ import time
 import unicodedata
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -138,6 +142,53 @@ def buscar_remotive(cfg: dict) -> list[dict]:
     return vagas
 
 
+def pegar_texto(url: str) -> str:
+    pedido = urllib.request.Request(url, headers={"User-Agent": AGENTE})
+    with urllib.request.urlopen(pedido, timeout=30) as resposta:
+        return resposta.read().decode("utf-8", "replace")
+
+
+def ler_rss(xml: str, tipo: str, dias: int, agora: datetime) -> list[dict]:
+    itens = []
+    for item in ET.fromstring(xml).iter("item"):
+        titulo = (item.findtext("title") or "").strip()
+        link = (item.findtext("link") or "").strip()
+        fonte = (item.findtext("source") or "").strip()
+        try:
+            data = parsedate_to_datetime(item.findtext("pubDate") or "")
+        except (TypeError, ValueError):
+            continue
+        if (agora - data).days > dias or not titulo or not link:
+            continue
+        if fonte and titulo.endswith(f" - {fonte}"):
+            titulo = titulo[: -len(fonte) - 3].strip()
+        itens.append({"id": "edital-" + chave(titulo, fonte)[:80], "titulo": titulo, "tipo": tipo, "fonte": fonte or "Google Notícias",
+                      "link": link, "publicada": data.date().isoformat()})
+    return itens
+
+
+def buscar_editais(cfg: dict) -> list[dict]:
+    agora = datetime.now(timezone.utc)
+    editais = []
+    for e in cfg.get("editais", []):
+        url = "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": e["busca"], "hl": "pt-BR", "gl": "BR", "ceid": "BR:pt-419"})
+        try:
+            achados = ler_rss(pegar_texto(url), e["tipo"], cfg.get("dias_editais", 21), agora)
+        except Exception as erro:  # noqa: BLE001
+            print(f"Editais falharam para '{e['busca']}': {erro}", file=sys.stderr)
+            continue
+        print(f"Editais: {len(achados)} para '{e['busca']}'")
+        editais += achados
+        time.sleep(1)
+    vistos, saida = set(), []
+    for e in sorted(editais, key=lambda x: x["publicada"], reverse=True):
+        if e["id"] in vistos:
+            continue
+        vistos.add(e["id"])
+        saida.append(e)
+    return saida[: cfg.get("maximo_editais", 80)]
+
+
 def juntar(vagas: list[dict], maximo: int) -> list[dict]:
     vistas, saida = set(), []
     for v in sorted(vagas, key=lambda v: v.get("publicada", ""), reverse=True):
@@ -163,7 +214,10 @@ def main() -> int:
         fontes.append("Remotive")
         vagas += remotas
     resultado = juntar(vagas, cfg.get("maximo_total", 200))
-    if not resultado and SAIDA.exists():
+    editais = buscar_editais(cfg)
+    if editais:
+        fontes.append("Google Notícias")
+    if not resultado and not editais and SAIDA.exists():
         print("Nenhuma vaga nova encontrada: mantendo a lista anterior.")
         return 0
     SAIDA.write_text(json.dumps({
@@ -171,8 +225,9 @@ def main() -> int:
         "fontes": fontes,
         "termos": cfg["termos"],
         "vagas": resultado,
+        "editais": editais,
     }, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"{len(resultado)} vagas salvas em {SAIDA.name}")
+    print(f"{len(resultado)} vagas e {len(editais)} editais salvos em {SAIDA.name}")
     return 0
 
 

@@ -2,7 +2,7 @@ import { Comparador, tituloDaVaga, extrairDados, compararSalario, montarResumo }
 import { analisarComIA, escreverComIA, perguntasComIA, MODELOS_PADRAO } from "./ia.js";
 import { montarPdf, MODELOS, CORES, ESTILO_PADRAO } from "./pdf.js";
 import { detectarATS, verificarCurriculoATS, vagasSemelhantes, resumoReaproveitado, separarVagas, ranquearVagas } from "./ats.js";
-import { nomeDoCurriculo, montarMensagem, montarCarta, perguntasEntrevista, agregarMercado, linksBusca, montarCurriculoAjustado, UFS, TIPOS_CONTRATO } from "./textos.js";
+import { nomeDoCurriculo, montarMensagem, montarCarta, perguntasEntrevista, agregarMercado, linksBusca, montarCurriculoAjustado, UFS, TIPOS_OPORTUNIDADE, ESCOLARIDADES_BUSCA } from "./textos.js";
 
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168";
 const JSPDF = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
@@ -329,6 +329,8 @@ function desenharDados(registro) {
     }
   } else bloco("Salário", "Não informado", "fraco");
   bloco("Contrato", d.contratos?.length ? d.contratos.join(" / ") : "Não informado", d.contratos?.length ? "" : "fraco");
+  bloco("Escolaridade", d.escolaridade?.length ? d.escolaridade.join(" / ") : "Não informada", d.escolaridade?.length ? "" : "fraco");
+  if (d.tipo && d.tipo !== "Emprego") bloco("Tipo", d.tipo, "bom");
   if (d.cargaHoraria) bloco("Carga horária", d.cargaHoraria);
   const alerta = $("dados-alerta");
   const dicas = [];
@@ -715,7 +717,7 @@ async function desenharVagasDoDia() {
   lista.replaceChildren();
   $("dia-filtros").replaceChildren();
   $("dia-mais").hidden = true;
-  if (!dados.vagas?.length) {
+  if (!dados.vagas?.length && !dados.editais?.length) {
     $("dia-atualizado").textContent = "";
     resumo.textContent = "Ainda não há vagas buscadas. O robô do app busca vagas novas todo dia de manhã; elas aparecem aqui.";
     return;
@@ -726,6 +728,7 @@ async function desenharVagasDoDia() {
   const ocultas = ajustes().vagasOcultas || [];
   const todas = ranquearVagas(dados.vagas, cvs, comparador, { ocultas, jaComparadas: historico().map((h) => h.link) });
   const filtros = [["todas", "Todas"], ["compativeis", "70% ou mais"], ["remotas", "Remotas"], ["locais", "No Brasil"]];
+  const editais = (dados.editais || []).filter((e) => !ocultas.includes(e.id));
   const passa = (v) => filtroDia === "todas" || (filtroDia === "compativeis" ? (v.nota ?? 0) >= 70 : filtroDia === "remotas" ? v.remoto : !v.remoto);
   for (const [id, nome] of filtros) {
     const n = todas.filter((v) => id === "todas" || (id === "compativeis" ? (v.nota ?? 0) >= 70 : id === "remotas" ? v.remoto : !v.remoto)).length;
@@ -733,6 +736,12 @@ async function desenharVagasDoDia() {
     b.addEventListener("click", () => { filtroDia = id; limiteDia = 10; desenharVagasDoDia(); });
     $("dia-filtros").append(b);
   }
+  if (editais.length) {
+    const b = el("button", `chip pequeno ${filtroDia === "editais" ? "ativo" : ""}`, `Editais e seleções ${editais.length}`);
+    b.addEventListener("click", () => { filtroDia = "editais"; limiteDia = 10; desenharVagasDoDia(); });
+    $("dia-filtros").append(b);
+  }
+  if (filtroDia === "editais") { desenharEditais(editais); return; }
   const visiveis = todas.filter(passa);
   const boas = todas.filter((v) => (v.nota ?? 0) >= 70).length;
   resumo.textContent = `${todas.length} vagas de ${dados.fontes?.join(" e ") || "sites de vagas"}, ${boas} com 70% ou mais de aderência. A porcentagem é uma estimativa pelo trecho da vaga: compare para ver a análise completa.`;
@@ -766,6 +775,39 @@ async function desenharVagasDoDia() {
   const mais = $("dia-mais");
   mais.hidden = visiveis.length <= limiteDia;
   mais.textContent = `Mostrar mais (${visiveis.length - limiteDia})`;
+}
+function desenharEditais(editais) {
+  const lista = $("dia-lista");
+  $("dia-resumo").textContent = `${editais.length} notícias recentes de concursos, seletivos, mestrado, especialização e bolsas. Abra para ler o edital e conferir prazos e requisitos.`;
+  const salvos = new Set(historico().map((h) => h.link));
+  for (const e of editais.slice(0, limiteDia)) {
+    const li = el("li", "vaga-dia");
+    const topo = el("div", "vaga-topo");
+    const texto = el("div");
+    texto.append(el("span", "mini status-proposta", e.tipo), el("div", "titulo", e.titulo), el("div", "data", [e.fonte, e.publicada ? dataCurta(e.publicada) : ""].filter(Boolean).join(" · ")));
+    topo.append(texto);
+    const acoes = el("div", "acoes-dia");
+    const abrir = el("a", "botao-secundario pequeno", "Abrir");
+    abrir.href = e.link; abrir.target = "_blank"; abrir.rel = "noopener";
+    const salvar = el("button", "botao-principal pequeno", salvos.has(e.link) ? "Salvo no quadro" : "Salvar no quadro");
+    salvar.disabled = salvos.has(e.link);
+    salvar.addEventListener("click", () => {
+      const cv = curriculos()[0];
+      if (!cv) { avisar("Salve um currículo primeiro"); return; }
+      const reg = novoRegistro(`${e.titulo}\n${e.tipo}\nFonte: ${e.fonte}`, cv, e.link);
+      salvarRegistro(reg);
+      avisar("Salvo no quadro. Cole o texto do edital em Comparar para ver os requisitos.");
+      desenharVagasDoDia();
+    });
+    const nao = el("button", "link", "Não interessa");
+    nao.addEventListener("click", () => { salvarAjustes({ vagasOcultas: [...(ajustes().vagasOcultas || []), e.id].slice(-500) }); desenharVagasDoDia(); });
+    acoes.append(abrir, salvar, nao);
+    li.append(topo, acoes);
+    lista.append(li);
+  }
+  const mais = $("dia-mais");
+  mais.hidden = editais.length <= limiteDia;
+  mais.textContent = `Mostrar mais (${editais.length - limiteDia})`;
 }
 $("dia-mais").addEventListener("click", () => { limiteDia += 10; desenharVagasDoDia(); });
 
@@ -812,7 +854,7 @@ function desenharQuadro(visiveis) {
 document.querySelectorAll("[data-vista]").forEach((b) => b.addEventListener("click", () => { vista = b.dataset.vista; desenharHistorico(); }));
 
 // ---------- buscar vagas ----------
-function buscaSalva() { return { termo: "", onde: "remoto", uf: "MA", cidade: "", contrato: "", ...(ajustes().busca || {}) }; }
+function buscaSalva() { return { termo: "", onde: "remoto", uf: "MA", cidade: "", contrato: "", escolaridade: "", ...(ajustes().busca || {}) }; }
 function desenharBusca() {
   const b = buscaSalva();
   $("busca-termo").value = b.termo;
@@ -824,7 +866,10 @@ function desenharBusca() {
   $("busca-lugar").hidden = b.onde !== "local";
   const contratos = $("busca-contrato");
   contratos.replaceChildren();
-  for (const c of ["", ...TIPOS_CONTRATO]) {
+  const esc = $("busca-escolaridade");
+  if (!esc.options.length) for (const [v, n] of Object.entries(ESCOLARIDADES_BUSCA)) esc.append(new Option(n, v));
+  esc.value = b.escolaridade;
+  for (const c of ["", ...TIPOS_OPORTUNIDADE]) {
     const chip = el("button", `chip pequeno ${b.contrato === c ? "ativo" : ""}`, c || "Qualquer");
     chip.setAttribute("role", "radio");
     chip.setAttribute("aria-checked", String(b.contrato === c));
@@ -848,7 +893,7 @@ function desenharBusca() {
   desenharSites();
 }
 function salvarBusca() {
-  salvarAjustes({ busca: { ...buscaSalva(), termo: $("busca-termo").value, onde: $("busca-onde").value, uf: $("busca-uf").value, cidade: $("busca-cidade").value } });
+  salvarAjustes({ busca: { ...buscaSalva(), termo: $("busca-termo").value, onde: $("busca-onde").value, uf: $("busca-uf").value, cidade: $("busca-cidade").value, escolaridade: $("busca-escolaridade").value } });
   $("busca-lugar").hidden = $("busca-onde").value !== "local";
   desenharSites();
 }
@@ -864,7 +909,7 @@ function desenharSites() {
   }
 }
 ["busca-termo", "busca-cidade"].forEach((id) => $(id).addEventListener("input", salvarBusca));
-["busca-onde", "busca-uf"].forEach((id) => $(id).addEventListener("change", salvarBusca));
+["busca-onde", "busca-uf", "busca-escolaridade"].forEach((id) => $(id).addEventListener("change", salvarBusca));
 
 // ---------- o que o mercado pede ----------
 function desenharMercado() {
