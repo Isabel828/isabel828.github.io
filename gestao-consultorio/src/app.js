@@ -4,17 +4,27 @@
 import {
   FORMAS_PAGAMENTO, ORIGENS, PERFIS, SEGMENTOS, STATUS_ATENDIMENTO, STATUS_ORCAMENTO, comparecimentoPorMes, conversaoPorOrigem,
   diagnostico, historicoRetornos, plural, mensagemReativacao, perfilPacientes, resumoFidelizacao,
-  faturamentoPorMes, formatarData, formatarMoeda, formatarTelefone, gerarDemonstracao, indicadores, linkWhatsApp,
+  faturamentoPorMes, formatarData, formatarMoeda, formatarTelefone, indicadores, linkWhatsApp,
   mensagemCobranca, mensagemLembrete, mensagemOrcamento, mensagemRetorno, normalizarTelefone, orcamentoVencido, paraCSV,
   pode, proximoId, rankingProcedimentos, retornosPendentes, saldoOrcamento, situacaoPagamento, somarDias,
   telefoneDuplicado, totalOrcamento, validarPaciente, valorPago,
 } from "./logica.js";
+import {
+  TIPOS_MOVIMENTO, ajustarLote, aplicarBaixa, consumoNoPeriodo, custoMateriais, formatarQuantidade, lotesDoPaciente, lotesEmAlerta,
+  pacientesDoLote, planejarBaixa, registrarEntrada, situacaoEstoque, validarEntrada, valorEmEstoque,
+} from "./estoque.js";
+import {
+  ACESSOS_DEMONSTRACAO, autenticar, criarUsuario, normalizarEmail, podeDesativar, problemaNaSenha, registrarAcao, segundosBloqueado,
+  trocarSenha, validarUsuario,
+} from "./usuarios.js";
+import { criarDemonstracao } from "./demonstracao.js";
 
-const CHAVE = "consultorio:dados:v1";
+const CHAVE = "consultorio:dados:v2";
 const hoje = () => new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);   // Horário de Brasília/Fortaleza
 
 let dados = carregar();
-let perfil = sessionStorage.getItem("consultorio:perfil");
+let usuario = dados.usuarios.find((u) => u.id === Number(sessionStorage.getItem("consultorio:usuario")) && u.ativo) || null;
+let perfil = usuario?.perfil || null;
 let periodoPainel = 30;
 
 const $ = (id) => document.getElementById(id);
@@ -25,10 +35,19 @@ const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 function carregar() {
   try {
     const salvo = JSON.parse(localStorage.getItem(CHAVE));
-    if (salvo?.pacientes) return salvo;
+    if (salvo?.pacientes && salvo.usuarios && salvo.produtos) return salvo;
   } catch { /* sem dados salvos */ }
-  return gerarDemonstracao(hoje());
+  return criarDemonstracao(hoje());
 }
+
+// Data e hora local (Brasília/Fortaleza) para o histórico.
+const agora = () => new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 16);
+
+function registrar(acao) {
+  if (usuario) registrarAcao(dados, usuario.id, acao, agora());
+}
+
+const nomeUsuario = (id) => dados.usuarios.find((u) => u.id === id)?.nome || "-";
 
 function salvar() {
   try { localStorage.setItem(CHAVE, JSON.stringify(dados)); } catch { avisar("Não foi possível salvar neste navegador."); }
@@ -97,6 +116,8 @@ const AREAS = {
   financeiro: { titulo: "Financeiro", render: renderFinanceiro },
   retornos: { titulo: "Retornos", render: renderRetornos },
   fidelizacao: { titulo: "Fidelização", render: renderFidelizacao },
+  estoque: { titulo: "Estoque", render: renderEstoque },
+  usuarios: { titulo: "Usuários", render: renderUsuarios },
   procedimentos: { titulo: "Procedimentos", render: renderProcedimentos },
 };
 
@@ -111,15 +132,18 @@ function renderizar() {
   $("tela-entrada").hidden = true;
   $("aplicacao").hidden = false;
   $("nome-clinica").textContent = dados.clinica;
-  $("perfil-atual").textContent = PERFIS[perfil].nome;
+  $("perfil-atual").textContent = usuario.nome;
+  $("perfil-papel").textContent = PERFIS[perfil].nome;
+  $("botao-opcoes").hidden = perfil !== "GESTOR";
   const area = areaAtual();
   const pendentes = retornosPendentes(dados, hoje()).filter((r) => r.diasAtraso > 0 && !r.contatadoEm).length;
-  const grupos = [["Atendimento", ["agenda", "pacientes", "orcamentos", "retornos"]], ["Gestão", ["painel", "financeiro", "fidelizacao", "procedimentos"]]];
+  const grupos = [["Atendimento", ["agenda", "pacientes", "orcamentos", "retornos"]], ["Gestão", ["painel", "financeiro", "fidelizacao", "estoque", "procedimentos"]], ["Administração", ["usuarios"]]];
+  const alertasEstoque = perfil === "GESTOR" ? situacaoEstoque(dados, hoje()).filter((x) => x.situacao !== "OK").length + lotesEmAlerta(dados, hoje()).length : 0;
   $("menu").innerHTML = grupos.map(([nome, areas]) => {
     const visiveis = areas.filter((a) => PERFIS[perfil].areas.includes(a));
     if (!visiveis.length) return "";
     return `<div class="grupo-menu">${nome}</div>` + visiveis.map((a) =>
-      `<a href="#${a}" class="${a === area ? "ativo" : ""}"><span>${AREAS[a].titulo}</span>${a === "retornos" && pendentes ? `<span class="contador" title="Retornos atrasados sem contato">${pendentes}</span>` : ""}</a>`).join("");
+      `<a href="#${a}" class="${a === area ? "ativo" : ""}"><span>${AREAS[a].titulo}</span>${a === "retornos" && pendentes ? `<span class="contador" title="Retornos atrasados sem contato">${pendentes}</span>` : ""}${a === "estoque" && alertasEstoque ? `<span class="contador" title="Produtos abaixo do mínimo ou lotes vencendo">${alertasEstoque}</span>` : ""}</a>`).join("");
   }).join("");
   $("data-hoje").textContent = new Date(`${hoje()}T12:00:00Z`).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   $("conteudo").innerHTML = "";
@@ -163,6 +187,16 @@ function barrasHorizontais(lista, rotulo, valor, texto) {
     <div class="trilho"><div class="preenchido" style="width:${(100 * valor(x)) / maximo}%"></div></div></div>`).join("") || `<p class="nota">Sem dados no período.</p>`;
 }
 
+function frasesEstoque() {
+  const baixos = situacaoEstoque(dados, hoje()).filter((x) => x.situacao !== "OK");
+  const alertas = lotesEmAlerta(dados, hoje());
+  const frases = baixos.map((x) => `${x.produto.nome} está ${x.situacao === "ZERADO" ? "em falta" : `abaixo do mínimo (${formatarQuantidade(x.quantidade, x.produto.unidade)} de ${formatarQuantidade(x.produto.minimo)})`}.`);
+  const vencidos = alertas.filter((x) => x.vencido).length;
+  if (vencidos) frases.push(`${plural(vencidos, "lote vencido", "lotes vencidos")} ainda no estoque: separe para descarte.`);
+  if (alertas.length - vencidos) frases.push(`${plural(alertas.length - vencidos, "lote vence", "lotes vencem")} nos próximos 30 dias.`);
+  return frases;
+}
+
 function renderPainel(el) {
   const fim = hoje();
   const inicio = somarDias(fim, -(periodoPainel - 1));
@@ -186,7 +220,7 @@ function renderPainel(el) {
     ${resumo(cartoes)}
     <div class="duas-colunas">
       <section class="cartao"><h2>Faturamento por mês</h2><div class="grafico">${graficoMensal(faturamentoPorMes(dados.pagamentos, fim, 6))}</div></section>
-      <section class="cartao"><h2>Leitura do período</h2><ul class="diagnostico">${diagnostico(ind, ranking, origens, retornos).map((f) => `<li>${esc(f)}</li>`).join("") || "<li>Sem dados suficientes no período.</li>"}</ul></section>
+      <section class="cartao"><h2>Leitura do período</h2><ul class="diagnostico">${[...diagnostico(ind, ranking, origens, retornos), ...frasesEstoque()].map((f) => `<li>${esc(f)}</li>`).join("") || "<li>Sem dados suficientes no período.</li>"}</ul></section>
     </div>
     <div class="duas-colunas" style="margin-top:16px">
       <section class="cartao"><h2>Receita por procedimento</h2>${barrasHorizontais(ranking.filter((x) => x.receita > 0), (x) => x.procedimento, (x) => x.receita, (x) => `${formatarMoeda(x.receita)} · ${x.quantidade} ${x.quantidade === 1 ? "sessão" : "sessões"}`)}</section>
@@ -232,10 +266,31 @@ function renderAgenda(el) {
 }
 
 function mudarAtendimento(id, status) {
-  dados.atendimentos.find((a) => a.id === id).status = status;
-  salvar();
-  avisar(status === "REALIZADO" ? "Atendimento marcado como realizado." : "Falta registrada.");
-  renderizar();
+  const a = dados.atendimentos.find((x) => x.id === id);
+  const nome = paciente(a.pacienteId)?.nome;
+  const concluir = (plano) => {
+    if (plano) aplicarBaixa(dados, a, plano, hoje(), usuario.id);
+    a.status = status;
+    registrar(`${status === "REALIZADO" ? "Marcou como realizado" : "Registrou falta"}: ${nome} (${procedimento(a.procedimentoId)?.nome})`);
+    salvar();
+    avisar(status === "REALIZADO" ? "Atendimento marcado como realizado." : "Falta registrada.");
+    renderizar();
+  };
+  if (status !== "REALIZADO") return concluir(null);
+  const plano = planejarBaixa(dados, a, hoje());
+  if (plano.faltas.length) {
+    abrirJanela("Estoque insuficiente", `<p>Não há material suficiente para registrar este atendimento:</p>
+      <table class="tabela"><thead><tr><th>Produto</th><th class="numero">Necessário</th><th class="numero">Disponível</th></tr></thead>
+      <tbody>${plano.faltas.map((f) => `<tr><td>${esc(f.produto.nome)}</td><td class="numero">${formatarQuantidade(f.necessario, f.produto.unidade)}</td><td class="numero">${formatarQuantidade(f.disponivel, f.produto.unidade)}</td></tr>`).join("")}</tbody></table>
+      <p class="nota">Lotes vencidos não entram na conta. Peça à gestora para registrar a entrada do produto em Estoque.</p>`, [{ texto: "Fechar" }]);
+    return;
+  }
+  if (!plano.usos.length) return concluir(null);
+  abrirJanela("Confirmar atendimento", `<p>${esc(nome)} · ${esc(procedimento(a.procedimentoId)?.nome)}</p>
+    <p class="nota">Os materiais abaixo saem do estoque e ficam registrados na ficha da paciente, com o lote usado.</p>
+    <table class="tabela"><thead><tr><th>Produto</th><th>Lote</th><th>Validade</th><th class="numero">Quantidade</th></tr></thead>
+    <tbody>${plano.usos.map((u) => `<tr><td>${esc(u.produto.nome)}</td><td>${esc(u.lote.lote)}</td><td>${formatarData(u.lote.validade)}</td><td class="numero">${formatarQuantidade(u.quantidade, u.produto.unidade)}</td></tr>`).join("")}</tbody></table>`,
+  [{ texto: "Cancelar" }, { texto: "Confirmar atendimento", classe: "primario", acao: () => { concluir(plano); return true; } }]);
 }
 
 function janelaAgendamento(pacienteId) {
@@ -307,6 +362,7 @@ function janelaPaciente(p) {
     if (erros.length) return erroJanela(erros.join(" "));
     if (p) Object.assign(p, novo, { exemplo: p.exemplo && normalizarTelefone(p.telefone) === novo.telefone });
     else dados.pacientes.push({ id: proximoId(dados.pacientes), ...novo, criadoEm: hoje() });
+    registrar(p ? `Atualizou o cadastro de ${novo.nome}` : `Cadastrou a paciente ${novo.nome}`);
     salvar();
     avisar(p ? "Paciente atualizado." : "Paciente cadastrado.");
     renderizar();
@@ -326,7 +382,8 @@ function janelaFicha(p) {
       <td class="numero">${formatarMoeda(totalOrcamento(o))}</td><td><span class="selo ${o.status}">${STATUS_ORCAMENTO[o.status]}</span></td></tr>`).join("") || '<tr><td class="vazio">Nenhum.</td></tr>'}</tbody></table>
     <h3>Atendimentos</h3><table class="tabela"><tbody>${ats.map((a) => `<tr><td>${formatarData(a.data)} ${a.hora}</td><td>${esc(procedimento(a.procedimentoId)?.nome)}</td>
       <td><span class="selo ${a.status}">${STATUS_ATENDIMENTO[a.status]}</span></td></tr>`).join("") || '<tr><td class="vazio">Nenhum.</td></tr>'}</tbody></table>
-    <h3>Pagamentos</h3><table class="tabela"><tbody>${pags.map((x) => `<tr><td>${formatarData(x.data)}</td><td>${esc(x.forma)}</td><td class="numero">${formatarMoeda(x.valor)}</td></tr>`).join("") || '<tr><td class="vazio">Nenhum.</td></tr>'}</tbody></table></div>`,
+    <h3>Pagamentos</h3><table class="tabela"><tbody>${pags.map((x) => `<tr><td>${formatarData(x.data)}</td><td>${esc(x.forma)}</td><td class="numero">${formatarMoeda(x.valor)}</td></tr>`).join("") || '<tr><td class="vazio">Nenhum.</td></tr>'}</tbody></table>
+    <h3>Produtos aplicados</h3><table class="tabela"><tbody>${lotesDoPaciente(dados, p.id).map((x) => `<tr><td>${formatarData(x.data)}</td><td>${esc(x.produto?.nome)}</td><td>Lote ${esc(x.lote?.lote)}</td><td>val. ${formatarData(x.lote?.validade)}</td><td class="numero">${formatarQuantidade(x.quantidade, x.produto?.unidade)}</td></tr>`).join("") || '<tr><td class="vazio">Nenhum produto registrado.</td></tr>'}</tbody></table></div>`,
   [{ texto: "Fechar" }, { texto: "Agendar", acao: () => { setTimeout(() => janelaAgendamento(p.id)); return true; } },
     { texto: "Novo orçamento", classe: "primario", acao: () => { setTimeout(() => janelaOrcamento(p.id)); return true; } }]);
 }
@@ -364,7 +421,10 @@ function renderOrcamentos(el) {
 }
 
 function decidirOrcamento(id, status) {
-  orcamento(id).status = status;
+  const o = orcamento(id);
+  o.status = status;
+  o.decididoPor = usuario.id;
+  registrar(`${status === "APROVADO" ? "Aprovou" : "Recusou"} o orçamento ${id} de ${paciente(o.pacienteId)?.nome} (${formatarMoeda(totalOrcamento(o))})`);
   salvar();
   avisar(status === "APROVADO" ? "Orçamento aprovado. Agende as sessões na agenda." : "Orçamento recusado.");
   renderizar();
@@ -419,7 +479,9 @@ function salvarOrcamento(enviar) {
   const o = { id: proximoId(dados.orcamentos), data: hoje(), status: "ABERTO", ...lerOrcamento() };
   if (!o.pacienteId) return erroJanela("Escolha o paciente.");
   if (totalOrcamento(o) <= 0) return erroJanela("O total do orçamento precisa ser maior que zero.");
+  o.criadoPor = usuario.id;
   dados.orcamentos.push(o);
+  registrar(`Criou o orçamento ${o.id} de ${paciente(o.pacienteId)?.nome} (${formatarMoeda(totalOrcamento(o))})`);
   salvar();
   avisar("Orçamento salvo.");
   renderizar();
@@ -473,7 +535,8 @@ function janelaPagamento(orcamentoId) {
     const valor = Math.round(Number($("pg-valor").value) * 100) / 100;
     if (!(valor > 0)) return erroJanela("Informe um valor maior que zero.");
     if (valor > saldo + 0.001) return erroJanela(`O valor passa do saldo em aberto (${formatarMoeda(saldo)}).`);
-    dados.pagamentos.push({ id: proximoId(dados.pagamentos), orcamentoId, data: $("pg-data").value || hoje(), valor, forma: $("pg-forma").value });
+    dados.pagamentos.push({ id: proximoId(dados.pagamentos), orcamentoId, data: $("pg-data").value || hoje(), valor, forma: $("pg-forma").value, usuarioId: usuario.id });
+    registrar(`Registrou pagamento de ${formatarMoeda(valor)} (${$("pg-forma").value}) de ${paciente(o.pacienteId)?.nome}`);
     salvar();
     avisar("Pagamento registrado.");
     renderizar();
@@ -588,10 +651,15 @@ function renderFidelizacao(el) {
 function renderProcedimentos(el) {
   el.innerHTML = `
     <div class="cabecalho-secao"><h1>Procedimentos</h1><button type="button" class="primario" id="novo-proc">Novo procedimento</button></div>
-    <section class="cartao"><table class="tabela"><thead><tr><th>Procedimento</th><th class="numero">Preço</th><th class="numero">Retorno</th><th></th></tr></thead>
-    <tbody>${dados.procedimentos.map((p) => `<tr><td>${esc(p.nome)}</td><td class="numero">${formatarMoeda(p.preco)}</td>
-      <td class="numero">${p.retornoDias ? `${p.retornoDias} dias` : "-"}</td><td class="acoes"><button class="pequeno" data-proc="${p.id}">Editar</button></td></tr>`).join("")}</tbody></table>
-    <p class="nota">O retorno em dias gera a lista de pacientes a contatar depois de cada procedimento realizado.</p></section>`;
+    <section class="cartao"><table class="tabela"><thead><tr><th>Procedimento</th><th>Materiais por sessão</th><th class="numero">Preço</th><th class="numero">Custo de material</th><th class="numero">Margem</th><th class="numero">Retorno</th><th></th></tr></thead>
+    <tbody>${dados.procedimentos.map((p) => {
+      const custo = custoMateriais(dados, p);
+      const materiais = (p.materiais || []).map((m) => { const pr = dados.produtos.find((x) => x.id === m.produtoId); return `${pr?.nome} (${formatarQuantidade(m.quantidade, pr?.unidade)})`; }).join(", ");
+      return `<tr><td>${esc(p.nome)}</td><td class="nota">${esc(materiais) || "-"}</td><td class="numero">${formatarMoeda(p.preco)}</td><td class="numero">${custo ? formatarMoeda(custo) : "-"}</td>
+      <td class="numero">${p.preco ? `${String(Math.round((1000 * (p.preco - custo)) / p.preco) / 10).replace(".", ",")}%` : "-"}</td>
+      <td class="numero">${p.retornoDias ? `${p.retornoDias} dias` : "-"}</td><td class="acoes"><button class="pequeno" data-proc="${p.id}">Editar</button></td></tr>`;
+    }).join("")}</tbody></table>
+    <p class="nota">O retorno em dias gera a lista de pacientes a contatar. Os materiais saem do estoque quando o atendimento é marcado como realizado; o custo usa o preço médio das compras.</p></section>`;
   $("novo-proc").onclick = () => janelaProcedimento();
   el.querySelectorAll("[data-proc]").forEach((b) => { b.onclick = () => janelaProcedimento(procedimento(Number(b.dataset.proc))); });
 }
@@ -600,18 +668,241 @@ function janelaProcedimento(p) {
   abrirJanela(p ? "Editar procedimento" : "Novo procedimento", `<div class="campos">
     <label class="inteiro">Nome <input id="pr-nome" value="${esc(p?.nome || "")}" maxlength="60"></label>
     <label>Preço (R$) <input type="number" id="pr-preco" min="0" step="0.01" value="${p?.preco ?? ""}"></label>
-    <label>Retorno em dias (0 = sem retorno) <input type="number" id="pr-retorno" min="0" max="365" value="${p?.retornoDias ?? 0}"></label></div>`,
+    <label>Retorno em dias (0 = sem retorno) <input type="number" id="pr-retorno" min="0" max="365" value="${p?.retornoDias ?? 0}"></label></div>
+    <p class="nota" style="margin:14px 0 6px">Materiais usados em cada sessão (deixe em branco o que não usa)</p>
+    <div class="campos">${dados.produtos.map((pr) => `<label>${esc(pr.nome)} (${esc(pr.unidade)}) <input type="number" class="pr-material" data-produto="${pr.id}" min="0" step="0.1" value="${(p?.materiais || []).find((m) => m.produtoId === pr.id)?.quantidade ?? ""}"></label>`).join("")}</div>`,
   [{ texto: "Cancelar" }, { texto: "Salvar", classe: "primario", acao: () => {
     const nome = $("pr-nome").value.trim();
     const preco = Number($("pr-preco").value);
     const retornoDias = Math.max(0, Math.round(Number($("pr-retorno").value) || 0));
     if (!nome) return erroJanela("Informe o nome.");
     if (!(preco >= 0)) return erroJanela("Informe o preço.");
-    if (p) Object.assign(p, { nome, preco, retornoDias });
-    else dados.procedimentos.push({ id: proximoId(dados.procedimentos), nome, preco, retornoDias });
+    const materiais = [...document.querySelectorAll(".pr-material")].map((i) => ({ produtoId: Number(i.dataset.produto), quantidade: Number(i.value) }))
+      .filter((m) => m.quantidade > 0);
+    if (p) Object.assign(p, { nome, preco, retornoDias, materiais });
+    else dados.procedimentos.push({ id: proximoId(dados.procedimentos), nome, preco, retornoDias, materiais });
+    registrar(`${p ? "Alterou" : "Cadastrou"} o procedimento ${nome} (${formatarMoeda(preco)})`);
     salvar();
     renderizar();
     return true;
+  } }]);
+}
+
+// ---------- Estoque ----------
+
+const SITUACAO_ESTOQUE = { OK: ["Normal", "APROVADO"], BAIXO: ["Abaixo do mínimo", "aviso"], ZERADO: ["Em falta", "atraso"] };
+const produto = (id) => dados.produtos.find((p) => p.id === id);
+
+function renderEstoque(el) {
+  const situacao = situacaoEstoque(dados, hoje());
+  const alertas = lotesEmAlerta(dados, hoje());
+  const vencidos = alertas.filter((x) => x.vencido);
+  const abaixo = situacao.filter((x) => x.situacao !== "OK");
+  const inicioMes = `${hoje().slice(0, 8)}01`;
+  const movimentos = [...dados.movimentos].sort((a, b) => b.data.localeCompare(a.data) || b.id - a.id).slice(0, 12);
+  el.innerHTML = `
+    <div class="cabecalho-secao"><div><h1>Estoque</h1><p class="subtitulo">Controle por lote e validade, com baixa automática nos atendimentos.</p></div>
+      <div class="filtros"><button type="button" id="novo-produto">Novo produto</button><button type="button" class="primario" id="nova-entrada">Registrar entrada</button></div></div>
+    ${resumo([
+      ["Abaixo do mínimo", String(abaixo.length), abaixo.length ? abaixo.map((x) => x.produto.nome).join(", ") : "todos os produtos em dia"],
+      ["Vencendo em 30 dias", String(alertas.length - vencidos.length), "lotes para usar primeiro"],
+      ["Lotes vencidos", String(vencidos.length), vencidos.length ? "separar para descarte" : "nenhum"],
+      ["Valor em estoque", formatarMoeda(valorEmEstoque(dados, hoje())), "pelo custo de compra"],
+      ["Consumo no mês", formatarMoeda(consumoNoPeriodo(dados, inicioMes, hoje())), "materiais usados em atendimentos"],
+    ])}
+    <section class="cartao"><div class="cartao-topo"><h2>Produtos</h2><span class="nota">Clique no produto para ver os lotes e as pacientes que receberam cada um</span></div>
+      <table class="tabela"><thead><tr><th>Produto</th><th class="numero">Disponível</th><th class="numero">Mínimo</th><th>Próxima validade</th><th>Situação</th><th></th></tr></thead>
+      <tbody>${situacao.map((x) => `<tr class="clicavel" data-produto="${x.produto.id}"><td>${esc(x.produto.nome)}</td>
+        <td class="numero">${formatarQuantidade(x.quantidade, x.produto.unidade)}</td><td class="numero">${formatarQuantidade(x.produto.minimo)}</td>
+        <td>${x.proximaValidade ? formatarData(x.proximaValidade) : "-"}${x.vencendo.length ? ' <span class="selo aviso">vence em breve</span>' : ""}${x.vencida ? ' <span class="selo atraso">tem lote vencido</span>' : ""}</td>
+        <td><span class="selo ${SITUACAO_ESTOQUE[x.situacao][1]}">${SITUACAO_ESTOQUE[x.situacao][0]}</span></td>
+        <td class="acoes"><button class="pequeno" data-entrada="${x.produto.id}">Entrada</button></td></tr>`).join("")}</tbody></table></section>
+    <section class="cartao"><h2>Lotes vencidos ou vencendo</h2>
+      <table class="tabela"><thead><tr><th>Produto</th><th>Lote</th><th class="numero">Saldo</th><th>Validade</th><th>Prazo</th><th></th></tr></thead>
+      <tbody>${alertas.map((x) => `<tr><td>${esc(x.produto.nome)}</td><td>${esc(x.lote.lote)}</td><td class="numero">${formatarQuantidade(x.lote.quantidade, x.produto.unidade)}</td>
+        <td>${formatarData(x.lote.validade)}</td>
+        <td>${x.vencido ? `<span class="selo atraso">venceu há ${plural(-x.dias, "dia")}</span>` : `<span class="selo aviso">${x.dias === 0 ? "vence hoje" : `vence em ${plural(x.dias, "dia")}`}</span>`}</td>
+        <td class="acoes">${x.vencido ? `<button class="pequeno" data-descartar="${x.lote.id}">Descartar</button>` : '<span class="nota">usar primeiro</span>'}</td></tr>`).join("") || '<tr><td colspan="6" class="vazio">Nenhum lote em alerta.</td></tr>'}</tbody></table></section>
+    <section class="cartao"><h2>Últimas movimentações</h2>
+      <table class="tabela"><thead><tr><th>Data</th><th>Movimentação</th><th>Produto</th><th>Lote</th><th>Paciente ou motivo</th><th>Feito por</th><th class="numero">Quantidade</th></tr></thead>
+      <tbody>${movimentos.map((m) => {
+        const pr = produto(m.produtoId);
+        const lote = dados.lotes.find((l) => l.id === m.loteId);
+        const detalhe = m.tipo === "SAIDA" ? paciente(m.pacienteId)?.nome : m.motivo || (lote?.fornecedor ? `Fornecedor: ${lote.fornecedor}` : "");
+        return `<tr><td>${formatarData(m.data)}</td><td>${esc(TIPOS_MOVIMENTO[m.tipo])}</td><td>${esc(pr?.nome)}</td><td>${esc(lote?.lote)}</td><td>${esc(detalhe)}</td>
+          <td>${esc(nomeUsuario(m.usuarioId).split(" ")[0])}</td><td class="numero ${m.quantidade < 0 ? "negativo" : "positivo"}">${m.quantidade > 0 ? "+" : ""}${formatarQuantidade(m.quantidade, pr?.unidade)}</td></tr>`;
+      }).join("")}</tbody></table></section>`;
+  $("nova-entrada").onclick = () => janelaEntrada();
+  $("novo-produto").onclick = () => janelaProduto();
+  el.querySelectorAll("[data-entrada]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); janelaEntrada(Number(b.dataset.entrada)); }; });
+  el.querySelectorAll("[data-produto]").forEach((tr) => { tr.onclick = () => janelaLotes(Number(tr.dataset.produto)); });
+  el.querySelectorAll("[data-descartar]").forEach((b) => { b.onclick = () => janelaAjuste(Number(b.dataset.descartar), true); });
+}
+
+function janelaEntrada(produtoId) {
+  abrirJanela("Registrar entrada", `<div class="campos">
+    <label class="inteiro">Produto <select id="en-produto">${dados.produtos.map((p) => `<option value="${p.id}" ${p.id === produtoId ? "selected" : ""}>${esc(p.nome)} (${esc(p.unidade)})</option>`).join("")}</select></label>
+    <label>Número do lote <input id="en-lote" maxlength="20" placeholder="Como está na embalagem"></label>
+    <label>Validade <input type="date" id="en-validade"></label>
+    <label>Quantidade recebida <input type="number" id="en-qtd" min="0" step="0.1"></label>
+    <label>Custo por unidade (R$) <input type="number" id="en-custo" min="0" step="0.01"></label>
+    <label class="inteiro">Fornecedor <input id="en-fornecedor" maxlength="60"></label></div>`,
+  [{ texto: "Cancelar" }, { texto: "Registrar entrada", classe: "primario", acao: () => {
+    const e = { produtoId: Number($("en-produto").value), lote: $("en-lote").value, validade: $("en-validade").value, quantidade: $("en-qtd").value,
+      custoUnitario: $("en-custo").value === "" ? NaN : $("en-custo").value, fornecedor: $("en-fornecedor").value };
+    const erros = validarEntrada(e, hoje());
+    if (erros.length) return erroJanela(erros.join(" "));
+    let lote;
+    try { lote = registrarEntrada(dados, e, hoje(), usuario.id); } catch (err) { return erroJanela(err.message); }
+    const pr = produto(e.produtoId);
+    registrar(`Registrou entrada de ${formatarQuantidade(Number(e.quantidade), pr.unidade)} de ${pr.nome} (lote ${lote.lote})`);
+    salvar(); avisar("Entrada registrada."); renderizar();
+    return true;
+  } }]);
+}
+
+function janelaProduto(p) {
+  abrirJanela(p ? "Editar produto" : "Novo produto", `<div class="campos">
+    <label class="inteiro">Nome <input id="pd-nome" maxlength="60" value="${esc(p?.nome || "")}"></label>
+    <label>Unidade (frasco, ml, un.) <input id="pd-unidade" maxlength="12" value="${esc(p?.unidade || "")}"></label>
+    <label>Estoque mínimo <input type="number" id="pd-minimo" min="0" step="0.1" value="${p?.minimo ?? ""}"></label></div>`,
+  [{ texto: "Cancelar" }, { texto: "Salvar", classe: "primario", acao: () => {
+    const nome = $("pd-nome").value.trim();
+    const unidade = $("pd-unidade").value.trim();
+    const minimo = Number($("pd-minimo").value);
+    if (!nome || !unidade) return erroJanela("Informe nome e unidade.");
+    if (!(minimo >= 0)) return erroJanela("Informe o estoque mínimo.");
+    if (dados.produtos.some((x) => x.id !== p?.id && x.nome.toLowerCase() === nome.toLowerCase())) return erroJanela("Já existe um produto com esse nome.");
+    if (p) Object.assign(p, { nome, unidade, minimo });
+    else dados.produtos.push({ id: proximoId(dados.produtos), nome, unidade, minimo });
+    registrar(`${p ? "Alterou" : "Cadastrou"} o produto ${nome}`);
+    salvar(); renderizar();
+    return true;
+  } }]);
+}
+
+function janelaLotes(produtoId) {
+  const pr = produto(produtoId);
+  const lotes = dados.lotes.filter((l) => l.produtoId === produtoId).sort((a, b) => b.entrada.localeCompare(a.entrada));
+  abrirJanela(pr.nome, `<div class="ficha">
+    <dl><dt>Unidade</dt><dd>${esc(pr.unidade)}</dd><dt>Estoque mínimo</dt><dd>${formatarQuantidade(pr.minimo, pr.unidade)}</dd></dl>
+    <h3>Lotes</h3><table class="tabela"><thead><tr><th>Lote</th><th>Entrada</th><th>Validade</th><th class="numero">Saldo</th><th>Fornecedor</th><th></th></tr></thead>
+    <tbody>${lotes.map((l) => `<tr><td>${esc(l.lote)}</td><td>${formatarData(l.entrada)}</td><td>${formatarData(l.validade)}${l.validade < hoje() && l.quantidade > 0 ? ' <span class="selo atraso">vencido</span>' : ""}</td>
+      <td class="numero">${formatarQuantidade(l.quantidade)}</td><td>${esc(l.fornecedor)}</td>
+      <td class="acoes"><button type="button" class="pequeno" data-rastrear="${l.id}">Pacientes</button>${l.quantidade > 0 ? `<button type="button" class="pequeno" data-ajustar="${l.id}">Ajustar</button>` : ""}</td></tr>`).join("")}</tbody></table>
+    <div id="rastreio"></div></div>`,
+  [{ texto: "Fechar" }, { texto: "Editar produto", acao: () => { setTimeout(() => janelaProduto(pr)); return true; } },
+    { texto: "Registrar entrada", classe: "primario", acao: () => { setTimeout(() => janelaEntrada(produtoId)); return true; } }]);
+  document.querySelectorAll("[data-ajustar]").forEach((b) => { b.onclick = () => { $("janela").close(); janelaAjuste(Number(b.dataset.ajustar), false); }; });
+  document.querySelectorAll("[data-rastrear]").forEach((b) => {
+    b.onclick = () => {
+      const l = dados.lotes.find((x) => x.id === Number(b.dataset.rastrear));
+      const lista = pacientesDoLote(dados, l.id);
+      $("rastreio").innerHTML = `<h3>Pacientes que receberam o lote ${esc(l.lote)}</h3><table class="tabela"><tbody>${lista.map((x) => `<tr><td>${formatarData(x.data)}</td><td>${esc(x.paciente?.nome)}</td><td>${formatarTelefone(x.paciente?.telefone)}</td><td class="numero">${formatarQuantidade(x.quantidade, pr.unidade)}</td></tr>`).join("") || '<tr><td class="vazio">Nenhum uso registrado deste lote.</td></tr>'}</tbody></table>`;
+    };
+  });
+}
+
+function janelaAjuste(loteId, descarte) {
+  const l = dados.lotes.find((x) => x.id === loteId);
+  const pr = produto(l.produtoId);
+  abrirJanela(descarte ? "Descartar lote vencido" : "Ajustar quantidade", `<p>${esc(pr.nome)} · lote ${esc(l.lote)} · validade ${formatarData(l.validade)}</p>
+    <div class="campos">${descarte ? "" : `<label>Quantidade contada (${esc(pr.unidade)}) <input type="number" id="aj-qtd" min="0" step="0.1" value="${l.quantidade}"></label>`}
+    <label class="${descarte ? "inteiro" : ""}">Motivo <input id="aj-motivo" maxlength="80" value="${descarte ? "Produto vencido" : ""}" placeholder="Ex.: frasco quebrado, contagem do inventário"></label></div>
+    <p class="nota">${descarte ? `Sai do estoque: ${formatarQuantidade(l.quantidade, pr.unidade)}.` : "O sistema registra a diferença entre o saldo atual e a quantidade contada."}</p>`,
+  [{ texto: "Cancelar" }, { texto: descarte ? "Descartar" : "Salvar ajuste", classe: "primario", acao: () => {
+    const motivo = $("aj-motivo").value.trim();
+    const nova = descarte ? 0 : Number($("aj-qtd").value);
+    if (!motivo) return erroJanela("Informe o motivo.");
+    if (!(nova >= 0)) return erroJanela("Informe a quantidade contada.");
+    const mov = ajustarLote(dados, loteId, nova, motivo, hoje(), usuario.id, descarte ? "DESCARTE" : "AJUSTE");
+    if (!mov) return erroJanela("A quantidade é igual ao saldo atual.");
+    registrar(`${descarte ? "Descartou" : "Ajustou"} ${formatarQuantidade(Math.abs(mov.quantidade), pr.unidade)} de ${pr.nome} (lote ${l.lote}): ${motivo}`);
+    salvar(); avisar(descarte ? "Lote descartado." : "Ajuste registrado."); renderizar();
+    return true;
+  } }]);
+}
+
+// ---------- Usuários ----------
+
+function renderUsuarios(el) {
+  const historico = [...(dados.historico || [])].reverse();
+  const filtro = renderUsuarios.filtro || 0;
+  const lista = historico.filter((h) => !filtro || h.usuarioId === filtro).slice(0, 40);
+  el.innerHTML = `
+    <div class="cabecalho-secao"><div><h1>Usuários</h1><p class="subtitulo">Quem acessa o sistema, com qual perfil, e o histórico do que foi feito.</p></div>
+      <button type="button" class="primario" id="novo-usuario">Novo usuário</button></div>
+    <section class="cartao"><table class="tabela"><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Situação</th><th>Último acesso</th><th></th></tr></thead>
+      <tbody>${dados.usuarios.map((u) => `<tr><td>${esc(u.nome)}${u.id === usuario.id ? ' <span class="nota">(você)</span>' : ""}</td><td>${esc(u.email)}</td><td>${PERFIS[u.perfil].nome}</td>
+        <td><span class="selo ${u.ativo ? "APROVADO" : ""}">${u.ativo ? "Ativo" : "Desativado"}</span></td>
+        <td>${u.ultimoAcesso ? `${formatarData(u.ultimoAcesso)} ${u.ultimoAcesso.slice(11, 16)}` : "-"}</td>
+        <td class="acoes"><button class="pequeno" data-editar-usuario="${u.id}">Editar</button><button class="pequeno" data-ativar="${u.id}">${u.ativo ? "Desativar" : "Reativar"}</button></td></tr>`).join("")}</tbody></table>
+      <p class="nota">A secretária vê agenda, pacientes, orçamentos, financeiro e retornos. A gestora vê tudo, inclusive indicadores, estoque, preços e usuários.</p></section>
+    <section class="cartao"><div class="cartao-topo"><h2>Histórico de ações</h2>
+      <select id="filtro-usuario"><option value="0">Todos os usuários</option>${dados.usuarios.map((u) => `<option value="${u.id}">${esc(u.nome)}</option>`).join("")}</select></div>
+      <table class="tabela"><thead><tr><th style="width:150px">Quando</th><th style="width:180px">Usuário</th><th>Ação</th></tr></thead>
+      <tbody>${lista.map((h) => `<tr><td>${formatarData(h.quando)} ${h.quando.slice(11, 16)}</td><td>${esc(nomeUsuario(h.usuarioId))}</td><td>${esc(h.acao)}</td></tr>`).join("") || '<tr><td colspan="3" class="vazio">Nenhuma ação registrada.</td></tr>'}</tbody></table></section>`;
+  $("novo-usuario").onclick = () => janelaUsuario();
+  $("filtro-usuario").value = String(filtro);
+  $("filtro-usuario").onchange = (e) => { renderUsuarios.filtro = Number(e.target.value); renderizar(); };
+  el.querySelectorAll("[data-editar-usuario]").forEach((b) => { b.onclick = () => janelaUsuario(dados.usuarios.find((u) => u.id === Number(b.dataset.editarUsuario))); });
+  el.querySelectorAll("[data-ativar]").forEach((b) => {
+    b.onclick = () => {
+      const u = dados.usuarios.find((x) => x.id === Number(b.dataset.ativar));
+      if (u.ativo) { const motivo = podeDesativar(u, dados.usuarios, usuario.id); if (motivo) return avisar(motivo); }
+      u.ativo = !u.ativo;
+      registrar(`${u.ativo ? "Reativou" : "Desativou"} o acesso de ${u.nome}`);
+      salvar(); renderizar();
+    };
+  });
+}
+
+function janelaUsuario(u) {
+  abrirJanela(u ? "Editar usuário" : "Novo usuário", `<div class="campos">
+    <label class="inteiro">Nome completo <input id="us-nome" maxlength="80" value="${esc(u?.nome || "")}"></label>
+    <label>E-mail <input id="us-email" type="email" maxlength="80" value="${esc(u?.email || "")}" autocomplete="off"></label>
+    <label>Perfil <select id="us-perfil">${Object.entries(PERFIS).map(([k, v]) => `<option value="${k}" ${u?.perfil === k ? "selected" : ""}>${v.nome}</option>`).join("")}</select></label>
+    <label class="inteiro">${u ? "Nova senha (deixe em branco para manter)" : "Senha inicial"} <input id="us-senha" type="password" autocomplete="new-password"></label></div>
+    <p class="nota">Pelo menos 8 caracteres, com letras e números. Combine a senha pessoalmente com a pessoa.</p>`,
+  [{ texto: "Cancelar" }, { texto: "Salvar", classe: "primario", acao: () => {
+    const dadosForm = { id: u?.id, nome: $("us-nome").value, email: $("us-email").value, perfil: $("us-perfil").value, senha: $("us-senha").value };
+    const erros = validarUsuario(dadosForm, dados.usuarios, PERFIS);
+    if (u && u.perfil === "GESTOR" && dadosForm.perfil !== "GESTOR") { const motivo = podeDesativar(u, dados.usuarios, usuario.id); if (motivo) erros.push(motivo.replace("desativar o seu próprio acesso", "tirar o seu próprio perfil de gestora")); }
+    if (erros.length) return erroJanela(erros.join(" "));
+    (async () => {
+      if (u) {
+        Object.assign(u, { nome: dadosForm.nome.trim(), email: normalizarEmail(dadosForm.email), perfil: dadosForm.perfil });
+        if (dadosForm.senha) await trocarSenha(u, dadosForm.senha);
+        registrar(`Alterou o cadastro de ${u.nome}${dadosForm.senha ? " e redefiniu a senha" : ""}`);
+      } else {
+        const novo = await criarUsuario(dadosForm, dados.usuarios);
+        dados.usuarios.push(novo);
+        registrar(`Cadastrou o usuário ${novo.nome} (${PERFIS[novo.perfil].nome})`);
+      }
+      perfil = usuario.perfil;
+      salvar(); $("janela").close(); avisar("Usuário salvo."); renderizar();
+    })();
+    return false;
+  } }]);
+}
+
+function janelaMinhaSenha() {
+  abrirJanela("Alterar minha senha", `<div class="campos">
+    <label class="inteiro">Senha atual <input id="ms-atual" type="password" autocomplete="current-password"></label>
+    <label>Nova senha <input id="ms-nova" type="password" autocomplete="new-password"></label>
+    <label>Repita a nova senha <input id="ms-repete" type="password" autocomplete="new-password"></label></div>`,
+  [{ texto: "Cancelar" }, { texto: "Alterar senha", classe: "primario", acao: () => {
+    const nova = $("ms-nova").value;
+    const problema = problemaNaSenha(nova);
+    if (problema) return erroJanela(problema);
+    if (nova !== $("ms-repete").value) return erroJanela("As duas senhas novas não são iguais.");
+    (async () => {
+      if (!(await autenticar(dados.usuarios, usuario.email, $("ms-atual").value))) return erroJanela("A senha atual não confere.");
+      await trocarSenha(usuario, nova);
+      registrar("Alterou a própria senha");
+      salvar(); $("janela").close(); avisar("Senha alterada.");
+    })();
+    return false;
   } }]);
 }
 
@@ -634,24 +925,63 @@ function janelaDados() {
     { texto: "Baixar backup (JSON)", acao: () => { baixar(`backup-consultorio-${hoje()}.json`, JSON.stringify(dados, null, 1), "application/json"); return false; } },
     { texto: "Restaurar demonstração", acao: () => {
       if (!confirm("Substituir todos os dados pelos dados de demonstração?")) return false;
-      dados = gerarDemonstracao(hoje()); salvar(); renderizar(); avisar("Dados de demonstração restaurados."); return true;
+      dados = criarDemonstracao(hoje()); usuario = dados.usuarios.find((u) => u.id === usuario.id) || null; perfil = usuario?.perfil || null;
+      if (!usuario) sessionStorage.removeItem("consultorio:usuario"); salvar(); renderizar(); avisar("Dados de demonstração restaurados."); return true;
     } }]);
   $("arquivo-backup").onchange = async (e) => {
     try {
       const novo = JSON.parse(await e.target.files[0].text());
-      if (!Array.isArray(novo.pacientes) || !Array.isArray(novo.orcamentos)) throw new Error();
+      if (!Array.isArray(novo.pacientes) || !Array.isArray(novo.orcamentos) || !Array.isArray(novo.usuarios) || !Array.isArray(novo.produtos)) throw new Error();
       if (!confirm("Substituir os dados atuais pelos do backup?")) return;
-      dados = novo; salvar(); $("janela").close(); renderizar(); avisar("Backup importado.");
+      dados = novo; usuario = dados.usuarios.find((u) => u.id === usuario.id && u.ativo) || null; perfil = usuario?.perfil || null;
+      if (!usuario) sessionStorage.removeItem("consultorio:usuario"); salvar(); $("janela").close(); renderizar(); avisar("Backup importado.");
     } catch { erroJanela("Arquivo de backup inválido."); }
   };
 }
 
 // ---------- Início ----------
 
-document.querySelectorAll("[data-perfil]").forEach((b) => {
-  b.onclick = () => { perfil = b.dataset.perfil; sessionStorage.setItem("consultorio:perfil", perfil); location.hash = PERFIS[perfil].areas[0]; renderizar(); };
+// ---------- Login ----------
+
+const tentativas = () => { try { return JSON.parse(sessionStorage.getItem("consultorio:tentativas")) || { falhas: 0, ultima: 0 }; } catch { return { falhas: 0, ultima: 0 }; } };
+
+async function entrar(email, senha) {
+  const t = tentativas();
+  const espera = segundosBloqueado(t.falhas, t.ultima, Date.now());
+  if (espera) { $("login-erro").textContent = `Muitas tentativas. Aguarde ${espera} segundos.`; return; }
+  $("login-entrar").disabled = true;
+  const u = await autenticar(dados.usuarios, email, senha);
+  $("login-entrar").disabled = false;
+  if (!u) {
+    sessionStorage.setItem("consultorio:tentativas", JSON.stringify({ falhas: t.falhas + 1, ultima: Date.now() }));
+    $("login-erro").textContent = "E-mail ou senha incorretos.";
+    $("login-senha").value = "";
+    return;
+  }
+  sessionStorage.removeItem("consultorio:tentativas");
+  usuario = u;
+  perfil = u.perfil;
+  u.ultimoAcesso = agora();
+  sessionStorage.setItem("consultorio:usuario", String(u.id));
+  registrar("Entrou no sistema");
+  salvar();
+  $("form-login").reset();
+  $("login-erro").textContent = "";
+  location.hash = PERFIS[perfil].areas[0];
+  renderizar();
+}
+
+$("form-login").onsubmit = (e) => { e.preventDefault(); entrar($("login-email").value, $("login-senha").value); };
+$("acessos-demo").innerHTML = ACESSOS_DEMONSTRACAO.map((a, i) => `<button type="button" class="acesso" data-acesso="${i}">
+  <span><strong>${PERFIS[a.perfil].nome}</strong> · ${esc(a.nome)}</span><span class="nota">${esc(a.email)} · senha ${esc(a.senha)}</span></button>`).join("");
+document.querySelectorAll("[data-acesso]").forEach((b) => {
+  b.onclick = () => { const a = ACESSOS_DEMONSTRACAO[Number(b.dataset.acesso)]; $("login-email").value = a.email; $("login-senha").value = a.senha; entrar(a.email, a.senha); };
 });
-$("botao-sair").onclick = () => { perfil = null; sessionStorage.removeItem("consultorio:perfil"); location.hash = ""; renderizar(); };
+$("botao-sair").onclick = () => {
+  registrar("Saiu do sistema"); salvar();
+  usuario = null; perfil = null; sessionStorage.removeItem("consultorio:usuario"); location.hash = ""; renderizar();
+};
+$("botao-senha").onclick = janelaMinhaSenha;
 $("botao-opcoes").onclick = janelaDados;
 window.addEventListener("hashchange", renderizar);
 renderizar();

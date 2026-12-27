@@ -63,8 +63,20 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 /* Entrada */
 .entrada { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--fundo); }
 .entrada-caixa { background: #fff; border: 1px solid var(--linha); border-top: 3px solid var(--principal); border-radius: var(--raio); padding: 32px; width: 100%; max-width: 440px; }
-.entrada-caixa h1 { font-size: 20px; margin: 28px 0 4px; }
+.entrada-caixa h1 { font-size: 20px; margin: 26px 0 4px; }
 .entrada-texto { color: var(--suave); margin: 0 0 20px; }
+.form-login { display: flex; flex-direction: column; gap: 12px; }
+.form-login label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--suave); font-weight: 500; }
+.form-login input { padding: 9px 11px; }
+.form-login .erro { margin: 0; min-height: 0; }
+.form-login button { padding: 9px; }
+.acesso-demo { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--linha); }
+.acesso-demo strong { font-size: 12.5px; color: var(--suave); font-weight: 600; }
+button.acesso { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; text-align: left; margin-top: 8px; padding: 9px 12px; font-weight: 400; }
+button.acesso strong { color: var(--texto); font-size: 13.5px; }
+button.acesso:hover { border-color: var(--principal); background: var(--principal-fundo); }
+.numero.negativo { color: var(--vermelho); }
+.numero.positivo { color: var(--verde); }
 .opcao-perfil {
   display: block; width: 100%; text-align: left; padding: 13px 14px; margin-bottom: 10px;
   border: 1px solid var(--linha-forte); border-radius: var(--raio); background: #fff;

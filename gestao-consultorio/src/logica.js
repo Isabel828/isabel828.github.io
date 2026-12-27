@@ -10,7 +10,7 @@ export const ORIGENS = ["Instagram", "Indicação", "Google", "Convênio", "Outr
 
 export const PERFIS = {
   SECRETARIA: { nome: "Secretária", areas: ["agenda", "pacientes", "orcamentos", "financeiro", "retornos"] },
-  GESTOR: { nome: "Gestora", areas: ["painel", "agenda", "pacientes", "orcamentos", "financeiro", "retornos", "fidelizacao", "procedimentos"] },
+  GESTOR: { nome: "Gestora", areas: ["painel", "agenda", "pacientes", "orcamentos", "financeiro", "retornos", "fidelizacao", "estoque", "procedimentos", "usuarios"] },
 };
 
 export function pode(perfil, area) {
@@ -360,7 +360,7 @@ export function diagnostico(ind, ranking, origens, retornos) {
     const melhor = [...comDecisao].sort((a, b) => b.conversao - a.conversao)[0];
     const pior = [...comDecisao].sort((a, b) => a.conversao - b.conversao)[0];
     if (melhor.origem !== pior.origem)
-      frases.push(`Pacientes vindos de ${melhor.origem === "Google" ? "Google" : melhor.origem.toLowerCase()} aprovam ${formatarPercentual(melhor.conversao)} dos orçamentos; os de ${pior.origem === "Google" ? "Google" : pior.origem.toLowerCase()}, ${formatarPercentual(pior.conversao)}.`);
+      frases.push(`Pacientes que chegam por ${melhor.origem === "Indicação" ? "indicação" : melhor.origem} aprovam ${formatarPercentual(melhor.conversao)} dos orçamentos; os que chegam por ${pior.origem === "Indicação" ? "indicação" : pior.origem}, ${formatarPercentual(pior.conversao)}.`);
   }
   if (ind.aReceber > 0) frases.push(`Há ${formatarMoeda(ind.aReceber)} a receber de tratamentos aprovados.`);
   const atrasados = retornos.filter((r) => r.diasAtraso > 0 && !r.contatadoEm).length;
