@@ -158,3 +158,72 @@ textarea:focus, button:focus-visible, .botao-arquivo:focus-within {
   main { padding-top: 24px; }
   .cartao { padding: 20px; }
 }
+
+/* ---------- versão 2 ---------- */
+.aba { font-size: .86rem; position: relative; }
+.contador { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--laranja); color: #fff; font-size: .7rem; margin-left: 2px; vertical-align: 1px; }
+.faixa { width: 100%; text-align: left; border: 0; border-radius: var(--raio); padding: 12px 14px; background: var(--laranja); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+
+.campo { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; font-weight: 600; color: var(--texto-2); margin-top: 12px; }
+.campo input, .campo textarea { font: inherit; font-size: .95rem; font-weight: 400; color: var(--texto); border: 1px solid var(--borda); border-radius: 10px; padding: 10px 12px; background: #f8fafb; min-height: auto; }
+.campo input:focus { outline: 3px solid rgba(217, 130, 43, .45); border-color: var(--laranja); }
+
+.seletor, .status, .filtros { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.filtros { margin-top: 0; }
+.chip { border: 1px solid var(--borda); background: #fff; color: var(--texto); border-radius: 999px; padding: 7px 13px; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+.chip.ativo { background: var(--petroleo); border-color: var(--petroleo); color: #fff; }
+.chip.novo { border-style: dashed; color: var(--petroleo); }
+.chip.novo.ativo { background: var(--petroleo-claro); color: var(--petroleo); border-style: solid; }
+.status .chip.ativo.status-candidatei { background: #2c6e8f; border-color: #2c6e8f; }
+.status .chip.ativo.status-entrevista { background: var(--laranja); border-color: var(--laranja); }
+.status .chip.ativo.status-aprovada { background: var(--verde); border-color: var(--verde); }
+.status .chip.ativo.status-recusada { background: #7a8790; border-color: #7a8790; }
+
+.vaga-titulo { margin: 0 0 4px; font-size: .8rem; color: #c9dce5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.dados { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.dado { background: var(--petroleo-claro); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.dado-rotulo { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--texto-2); }
+.dado-valor { font-weight: 700; font-size: .95rem; color: var(--petroleo-escuro); }
+.dado.bom { background: var(--verde-claro); } .dado.bom .dado-valor { color: var(--verde); }
+.dado.alerta { background: var(--laranja-claro); } .dado.alerta .dado-valor { color: #9a5a17; }
+.dado.fraco .dado-valor { color: var(--texto-2); font-weight: 500; }
+#dados-alerta { margin-bottom: 0; }
+
+.lista-cvs { display: flex; flex-direction: column; gap: 6px; }
+.linha-cv { display: grid; grid-template-columns: 1fr 90px 48px; align-items: center; gap: 10px; border: 1px solid var(--borda); background: #fff; border-radius: 10px; padding: 10px 12px; font: inherit; text-align: left; cursor: pointer; color: var(--texto); }
+.linha-cv.ativo { border-color: var(--petroleo); box-shadow: inset 3px 0 0 var(--petroleo); }
+.cv-nome { font-weight: 600; font-size: .9rem; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cv-pct { font-weight: 800; color: var(--petroleo); text-align: right; }
+.barra { height: 8px; border-radius: 999px; background: #e7edf1; overflow: hidden; }
+.barra span { display: block; height: 100%; border-radius: 999px; background: var(--petroleo); }
+.selo.bom { background: var(--verde-claro); color: var(--verde); }
+
+.cartao-ia { border-color: #c9d9e3; background: linear-gradient(180deg, #f4f8fb, #fff 120px); }
+.resumo { margin: 4px 0 0; background: #f8fafb; border: 1px solid var(--borda); border-radius: 10px; padding: 12px; font-size: .92rem; }
+.carregando { color: var(--petroleo); font-weight: 600; font-size: .9rem; animation: pulsar 1.2s ease-in-out infinite; }
+@keyframes pulsar { 50% { opacity: .45; } }
+.erro { color: var(--vermelho); font-size: .9rem; margin: 8px 0 0; }
+.dicas-ia { margin: 4px 0 0; padding-left: 20px; font-size: .9rem; }
+.dicas-ia li { margin: 4px 0; }
+
+.resumo-vagas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.numero { background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--raio); padding: 12px; display: flex; flex-direction: column; }
+.numero strong { font-size: 1.5rem; color: var(--petroleo); line-height: 1.1; }
+.numero span { font-size: .78rem; color: var(--texto-2); }
+.mini { font-size: .7rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--petroleo-claro); color: var(--petroleo); }
+.mini.status-candidatei { background: #dcebf3; color: #2c6e8f; }
+.mini.status-entrevista { background: var(--laranja-claro); color: #9a5a17; }
+.mini.status-aprovada { background: var(--verde-claro); color: var(--verde); }
+.mini.status-recusada { background: #eceff1; color: #5d6970; }
+.verificar { color: var(--laranja); font-weight: 700; }
+
+.linha-ajuste { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 2px; }
+.acoes { display: flex; gap: 6px; }
+.botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.botao-label { position: relative; text-align: center; padding: 15px; display: block; }
+.botao-label input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.link.perigo { color: var(--vermelho); }
+.link.centro { align-self: center; margin-top: 4px; }
+.cartao a { color: var(--petroleo); font-weight: 600; }
+.contador[hidden], .faixa[hidden], .aviso[hidden] { display: none; }

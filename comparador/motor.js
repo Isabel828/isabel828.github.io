@@ -121,3 +121,100 @@ export function tituloDaVaga(texto) {
   const linha = texto.split(/\r?\n/).map((l) => l.trim()).find((l) => l.length > 2) || "Vaga sem título";
   return linha.length > 70 ? `${linha.slice(0, 67)}...` : linha;
 }
+
+// ---------- dados da vaga: modalidade, nível, salário, carga horária ----------
+
+const NIVEIS = [
+  ["Estágio", /\bestagi(?:o|ari[oa]s?)\b|\binternship\b|\bintern\b/],
+  ["Trainee", /\btrainee\b/],
+  ["Júnior", /\bjunior\b|\bjr\.?(?=\s|$|\W)/],
+  ["Pleno", /\bpleno\b|\bmid[- ]level\b/],
+  ["Sênior", /\bsenior\b|\bsr\.?(?=\s|$|\W)/],
+  ["Especialista", /\bespecialista\b|\bstaff\b/],
+];
+const BENEFICIO = /\bvale\b|auxilio|alimentacao|refeicao|transporte|gympass|wellhub|plano de saude|seguro|\bplr\b|\bbonus\b|premiacao|ajuda de custo/;
+const SALARIO = /salario|remuneracao|\bbolsa\b|faixa salarial|\bsalary\b|\bcompensation\b|\bpagamento\b/;
+
+function numeroBR(texto) {
+  const v = Number(texto.replace(/\./g, "").replace(",", "."));
+  return Number.isFinite(v) ? v : null;
+}
+
+/** Lê do texto da vaga a modalidade, o nível, a faixa salarial e a carga horária. */
+export function extrairDados(texto) {
+  const alvo = normalizar(texto);
+  const remoto = /\bremot[oa]\b|home ?office|anywhere|\bremote\b|teletrabalho/.test(alvo);
+  const hibrido = /\bhibrid[oa]\b|\bhybrid\b/.test(alvo);
+  const presencial = /\bpresencial\b|\bon[- ]site\b|\bin[- ]office\b/.test(alvo);
+  let modalidade = null;
+  let alerta = null;
+  if (hibrido) modalidade = "Híbrido";
+  else if (remoto && presencial) { modalidade = "Confira"; alerta = "O texto cita remoto e presencial. Confira na plataforma antes de se candidatar."; }
+  else if (remoto) modalidade = "Remoto";
+  else if (presencial) modalidade = "Presencial";
+
+  const niveis = NIVEIS.filter(([, r]) => r.test(alvo)).map(([n]) => n);
+
+  const valores = [];
+  const linhas = texto.split(/\r?\n/);
+  const comValor = linhas.filter((l) => /r\$\s?\d/i.test(l));
+  const preferidas = comValor.filter((l) => SALARIO.test(normalizar(l)));
+  const semBeneficio = comValor.filter((l) => !BENEFICIO.test(normalizar(l)));
+  for (const linha of preferidas.length ? preferidas : semBeneficio) {
+    for (const m of linha.matchAll(/r\$\s?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)/gi)) {
+      const v = numeroBR(m[1]);
+      if (v !== null && v >= 300) valores.push(v);
+    }
+  }
+  const salario = valores.length ? { minimo: Math.min(...valores), maximo: Math.max(...valores) } : null;
+
+  const horas = alvo.match(/\b(\d{2})\s?(?:h|horas)(?:\s|\/)*(?:semanais|por semana|semana|weekly)/);
+  const cargaHoraria = horas ? `${horas[1]}h semanais` : null;
+
+  return { modalidade, alerta, niveis, salario, cargaHoraria };
+}
+
+/** Diferença do salário da vaga para um valor de referência (ex.: renda atual). */
+export function compararSalario(salario, referencia) {
+  if (!salario || !referencia) return null;
+  const base = salario.minimo;
+  const diferenca = Math.round(((base - referencia) / referencia) * 1000) / 10;
+  return { diferenca, maior: base > referencia, igual: base === referencia };
+}
+
+// ---------- resumo profissional a partir do que já está no currículo ----------
+
+function juntar(lista) {
+  if (lista.length <= 1) return lista.join("");
+  return `${lista.slice(0, -1).join(", ")} e ${lista[lista.length - 1]}`;
+}
+
+/**
+ * Monta um resumo em primeira pessoa usando só competências que aparecem no currículo
+ * e que a vaga pede. Não acrescenta nada que o currículo não mostre.
+ */
+export function montarResumo(resultado, comparador, titulo) {
+  const comportamental = (n) => comparador.porNome.get(n)?.area === "Comportamentais";
+  const tecObr = resultado.obrigatoriosAtendidos.filter((n) => !comportamental(n));
+  const tecDes = resultado.desejaveisAtendidos.filter((n) => !comportamental(n));
+  const comp = [...resultado.obrigatoriosAtendidos, ...resultado.desejaveisAtendidos].filter(comportamental);
+  if (!tecObr.length && !tecDes.length && !comp.length) return null;
+  const frases = [];
+  if (tecObr.length) frases.push(`Atuo com ${juntar(tecObr.slice(0, 6))}.`);
+  if (tecDes.length) frases.push(`${tecObr.length ? "Também tenho" : "Tenho"} conhecimento em ${juntar(tecDes.slice(0, 4))}.`);
+  if (comp.length) frases.push(`No trabalho, destaco ${juntar(comp.map((c) => c.toLowerCase()))}.`);
+  const tituloLimpo = titulo && titulo.length <= 60 && !/[:|]/.test(titulo) ? titulo : null;
+  frases.push(tituloLimpo ? `Busco uma oportunidade como ${tituloLimpo}.` : "Busco uma oportunidade para aplicar essas competências.");
+  return frases.join(" ");
+}
+
+// ---------- preparação do texto antes de enviar para a IA ----------
+
+/** Tira e-mail, telefone, CPF e links antes de o texto sair do aparelho. */
+export function anonimizar(texto) {
+  return texto
+    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "[e-mail]")
+    .replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, "[cpf]")
+    .replace(/(?:\+?55\s?)?\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}\b/g, "[telefone]")
+    .replace(/https?:\/\/\S+|(?:www\.|linkedin\.com|github\.com)\S*/gi, "[link]");
+}

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Comparador de Vaga x Currículo</title>
-  <meta name="description" content="Cole a vaga e o seu currículo e veja quais requisitos você cobre, o que falta e como melhorar o currículo.">
+  <meta name="description" content="Cole a vaga e o seu currículo e veja quais requisitos você cobre, o que falta, os dados da vaga e acompanhe suas candidaturas.">
   <meta name="theme-color" content="#1f4e63">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icone-192.png">
@@ -16,27 +16,34 @@
     <div class="topo-linha">
       <div>
         <p class="marca">Vaga x Currículo</p>
-        <p class="sub">Veja o que a vaga pede e o que o seu currículo já mostra</p>
+        <p class="sub">Compare, ajuste o currículo e acompanhe suas candidaturas</p>
       </div>
       <button id="instalar" class="botao-claro" hidden>Instalar</button>
     </div>
     <nav class="abas" role="tablist">
       <button role="tab" class="aba ativa" data-tela="comparar" aria-selected="true">Comparar</button>
       <button role="tab" class="aba" data-tela="resultado" aria-selected="false" disabled>Resultado</button>
-      <button role="tab" class="aba" data-tela="historico" aria-selected="false">Histórico</button>
+      <button role="tab" class="aba" data-tela="historico" aria-selected="false">Vagas <span id="contador-vagas" class="contador" hidden></span></button>
+      <button role="tab" class="aba" data-tela="ajustes" aria-selected="false">Ajustes</button>
     </nav>
   </header>
 
   <main>
-    <!-- Tela 1: entrada -->
+    <!-- Comparar -->
     <section id="tela-comparar" class="tela">
+      <button class="faixa" id="faixa-lembretes" hidden></button>
+
       <div class="cartao">
         <div class="cartao-topo">
           <h2><span class="passo">1</span> Texto da vaga</h2>
           <button class="link" id="exemplo">Usar exemplo</button>
         </div>
-        <p class="dica">Abra a vaga, selecione todo o texto (requisitos e diferenciais) e cole aqui. O link sozinho não funciona.</p>
-        <textarea id="vaga" rows="9" placeholder="Cole aqui a descrição completa da vaga"></textarea>
+        <p class="dica">Selecione todo o texto da vaga (requisitos e diferenciais) e cole aqui. Com o app instalado, você também pode tocar em Compartilhar na vaga e escolher "Vaga x CV".</p>
+        <div class="aviso" id="aviso-compartilhado" hidden></div>
+        <textarea id="vaga" rows="8" placeholder="Cole aqui a descrição completa da vaga"></textarea>
+        <label class="campo">Link da vaga (opcional, para abrir depois)
+          <input type="url" id="link" inputmode="url" placeholder="https://...">
+        </label>
       </div>
 
       <div class="cartao">
@@ -47,16 +54,19 @@
             Abrir PDF
           </label>
         </div>
-        <p class="dica" id="estado-arquivo">Envie o PDF ou cole o texto. Ele fica salvo só neste aparelho para as próximas vagas.</p>
-        <textarea id="curriculo" rows="9" placeholder="Cole aqui o texto do seu currículo"></textarea>
-        <label class="lembrar"><input type="checkbox" id="lembrar" checked> Lembrar meu currículo neste aparelho</label>
+        <div class="seletor" id="seletor-cv" role="tablist" aria-label="Currículos salvos"></div>
+        <label class="campo">Nome deste currículo
+          <input type="text" id="cv-nome" maxlength="40" placeholder="Ex.: Dados, Desenvolvimento, Suporte">
+        </label>
+        <p class="dica" id="estado-arquivo">Envie o PDF ou cole o texto. Você pode salvar uma versão para cada área.</p>
+        <textarea id="curriculo" rows="8" placeholder="Cole aqui o texto do seu currículo"></textarea>
       </div>
 
       <button id="analisar" class="botao-principal">Comparar</button>
-      <p class="privacidade">Tudo é feito no seu aparelho. Nenhum texto é enviado para a internet.</p>
+      <p class="privacidade" id="privacidade">A comparação é feita no seu aparelho. Nenhum texto é enviado para a internet.</p>
     </section>
 
-    <!-- Tela 2: resultado -->
+    <!-- Resultado -->
     <section id="tela-resultado" class="tela" hidden>
       <div class="cartao placar">
         <div class="anel" id="anel" style="--p:0">
@@ -64,19 +74,63 @@
           <small>obrigatórios</small>
         </div>
         <div class="placar-texto">
+          <p class="vaga-titulo" id="vaga-titulo"></p>
           <p class="nivel" id="nivel"></p>
-          <p id="resumo"></p>
+          <p id="resumo-placar"></p>
           <p class="secundario" id="pct-des"></p>
         </div>
       </div>
 
       <div class="aviso" id="aviso" hidden></div>
 
+      <div class="cartao" id="cartao-dados">
+        <h2>Dados da vaga</h2>
+        <div class="dados" id="dados-vaga"></div>
+        <p class="dica" id="dados-alerta" hidden></p>
+      </div>
+
+      <div class="cartao">
+        <div class="cartao-topo">
+          <h2>Candidatura</h2>
+          <a class="link" id="abrir-link" target="_blank" rel="noopener" hidden>Abrir vaga</a>
+        </div>
+        <div class="status" id="status" role="radiogroup" aria-label="Situação da candidatura"></div>
+        <label class="campo">Verificar de novo em
+          <input type="date" id="retorno">
+        </label>
+        <label class="campo">Anotações
+          <textarea id="notas" rows="3" placeholder="Ex.: entrevista dia 10 às 14h, falar com Ana do RH"></textarea>
+        </label>
+      </div>
+
+      <div class="cartao" id="cartao-cvs" hidden>
+        <h2>Seus currículos para esta vaga</h2>
+        <p class="dica">Toque em outro para ver o resultado com ele.</p>
+        <div id="lista-cvs" class="lista-cvs"></div>
+      </div>
+
       <div class="cartao">
         <h2>O que a vaga pede</h2>
         <div id="lista-obr"></div>
         <h3 class="subtitulo" id="titulo-des">Diferenciais</h3>
         <div id="lista-des"></div>
+      </div>
+
+      <div class="cartao cartao-ia" id="cartao-ia" hidden>
+        <div class="cartao-topo">
+          <h2>Análise com IA</h2>
+          <button class="link" id="refazer-ia" hidden>Analisar de novo</button>
+        </div>
+        <div id="ia-conteudo"></div>
+      </div>
+
+      <div class="cartao" id="cartao-resumo" hidden>
+        <div class="cartao-topo">
+          <h2>Resumo profissional para esta vaga</h2>
+          <button class="link" id="copiar-resumo">Copiar</button>
+        </div>
+        <p class="dica">Montado só com o que já está no seu currículo e a vaga pede. Acrescente seus resultados reais.</p>
+        <p class="resumo" id="resumo"></p>
       </div>
 
       <div class="cartao" id="cartao-plano">
@@ -90,7 +144,7 @@
           <h2>Palavras-chave da vaga</h2>
           <button class="link" id="copiar">Copiar</button>
         </div>
-        <p class="dica">Use as que forem verdade para você no resumo e nas experiências.</p>
+        <p class="dica">Em vermelho, as que ainda não aparecem no seu currículo.</p>
         <div id="palavras" class="etiquetas"></div>
       </div>
 
@@ -103,16 +157,60 @@
       <button id="nova" class="botao-secundario">Comparar outra vaga</button>
     </section>
 
-    <!-- Tela 3: histórico -->
+    <!-- Vagas -->
     <section id="tela-historico" class="tela" hidden>
+      <div class="resumo-vagas" id="resumo-vagas"></div>
+      <div class="filtros" id="filtros" role="tablist" aria-label="Filtrar vagas"></div>
       <div class="cartao">
-        <div class="cartao-topo">
-          <h2>Vagas comparadas</h2>
-          <button class="link" id="limpar">Limpar</button>
-        </div>
         <ul id="historico" class="historico"></ul>
-        <p class="dica" id="historico-vazio">Nenhuma vaga ainda. As comparações ficam salvas só neste aparelho.</p>
+        <p class="dica" id="historico-vazio">Nenhuma vaga ainda. As vagas comparadas ficam salvas só neste aparelho.</p>
       </div>
+    </section>
+
+    <!-- Ajustes -->
+    <section id="tela-ajustes" class="tela" hidden>
+      <div class="cartao">
+        <h2>Salário de referência</h2>
+        <p class="dica">Sua renda atual ou o mínimo que você aceita. Cada vaga com salário informado é comparada com este valor.</p>
+        <label class="campo">Valor mensal (R$)
+          <input type="number" id="referencia" inputmode="decimal" min="0" step="10" placeholder="Ex.: 1430">
+        </label>
+      </div>
+
+      <div class="cartao">
+        <h2>Currículos salvos</h2>
+        <ul id="lista-curriculos" class="historico"></ul>
+        <p class="dica" id="curriculos-vazio">Nenhum currículo salvo ainda.</p>
+      </div>
+
+      <div class="cartao cartao-ia">
+        <h2>Análise com IA (opcional)</h2>
+        <p class="dica">Com uma chave gratuita do Google Gemini, a IA encontra requisitos fora da lista do app, sugere ajustes e escreve um resumo para a vaga. Cada trecho que a IA diz estar no seu currículo é conferido no texto.</p>
+        <label class="lembrar"><input type="checkbox" id="ia-ativa"> Usar IA nas comparações</label>
+        <label class="campo">Chave da API Gemini
+          <input type="password" id="ia-chave" autocomplete="off" spellcheck="false" placeholder="Cole a chave criada no Google AI Studio">
+        </label>
+        <label class="campo">Modelo
+          <input type="text" id="ia-modelo" spellcheck="false">
+        </label>
+        <p class="dica">Crie a chave em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Ela fica guardada só neste aparelho.</p>
+        <div class="aviso">Com a IA ligada, o texto da vaga e do currículo vai para o Google. Antes do envio, o app tira e-mail, telefone, CPF e links. No plano gratuito, o Google pode usar o conteúdo para melhorar os produtos dele.</div>
+        <button class="link perigo" id="apagar-chave">Apagar a chave deste aparelho</button>
+      </div>
+
+      <div class="cartao">
+        <h2>Cópia de segurança</h2>
+        <p class="dica">Vagas, currículos e ajustes ficam só neste aparelho. Salve uma cópia para não perder ao trocar de celular ou limpar o navegador. A chave da IA não vai na cópia.</p>
+        <div class="botoes">
+          <button class="botao-secundario" id="exportar">Salvar cópia</button>
+          <label class="botao-secundario botao-label">
+            <input type="file" id="importar" accept="application/json,.json">
+            Restaurar cópia
+          </label>
+        </div>
+      </div>
+
+      <button class="link perigo centro" id="apagar-tudo">Apagar todos os dados deste aparelho</button>
     </section>
   </main>
 
