@@ -10,7 +10,7 @@ export const ORIGENS = ["Instagram", "Indicação", "Google", "Convênio", "Outr
 
 export const PERFIS = {
   SECRETARIA: { nome: "Secretária", areas: ["agenda", "pacientes", "orcamentos", "financeiro", "retornos"] },
-  GESTOR: { nome: "Gestora", areas: ["painel", "agenda", "pacientes", "orcamentos", "financeiro", "retornos", "procedimentos"] },
+  GESTOR: { nome: "Gestora", areas: ["painel", "agenda", "pacientes", "orcamentos", "financeiro", "retornos", "fidelizacao", "procedimentos"] },
 };
 
 export function pode(perfil, area) {
@@ -254,6 +254,93 @@ export function conversaoPorOrigem(dados, inicio, fim) {
     .sort((x, y) => y.emitidos - x.emitidos);
 }
 
+// ---------- Retornos, comparecimento e fidelização ----------
+
+const PROCEDIMENTOS_DE_CONSULTA = new Set(["Consulta de avaliação", "Consulta de retorno"]);
+
+// Resultado de cada retorno previsto entre "inicio" e "fim" (até hoje): compareceu, faltou,
+// está agendado ou não voltou.
+export function historicoRetornos(dados, inicio, fim, hoje, antecedencia = 7) {
+  const limite = fim < hoje ? fim : hoje;
+  const contagem = { previstos: 0, compareceram: 0, faltaram: 0, agendados: 0, naoVoltaram: 0 };
+  for (const a of dados.atendimentos) {
+    if (a.status !== "REALIZADO") continue;
+    const proc = dados.procedimentos.find((p) => p.id === a.procedimentoId);
+    if (!proc || !proc.retornoDias) continue;
+    const previsto = somarDias(a.data, proc.retornoDias);
+    if (previsto < inicio || previsto > limite) continue;
+    const seguintes = dados.atendimentos.filter((x) => x.id !== a.id && x.pacienteId === a.pacienteId && x.data > a.data &&
+      diferencaDias(previsto, x.data) >= -antecedencia);
+    contagem.previstos++;
+    if (seguintes.some((x) => x.status === "REALIZADO")) contagem.compareceram++;
+    else if (seguintes.some((x) => x.status === "AGENDADO")) contagem.agendados++;
+    else if (seguintes.some((x) => x.status === "FALTOU")) contagem.faltaram++;
+    else contagem.naoVoltaram++;
+  }
+  return { ...contagem, taxaRetorno: percentual(contagem.compareceram, contagem.previstos - contagem.agendados) };
+}
+
+export function comparecimentoPorMes(atendimentos, hoje, meses = 6) {
+  const lista = [];
+  const [a, m] = hoje.split("-").map(Number);
+  for (let i = meses - 1; i >= 0; i--) {
+    const chave = new Date(Date.UTC(a, m - 1 - i, 1)).toISOString().slice(0, 7);
+    const doMes = atendimentos.filter((x) => x.data.startsWith(chave) && x.data <= hoje);
+    const realizados = doMes.filter((x) => x.status === "REALIZADO").length;
+    const faltas = doMes.filter((x) => x.status === "FALTOU").length;
+    lista.push({ mes: chave, realizados, faltas, taxaFaltas: percentual(faltas, realizados + faltas) });
+  }
+  return lista;
+}
+
+export const SEGMENTOS = {
+  FIDELIZADO: "Fidelizado",
+  ATIVO: "Ativo",
+  INATIVO: "Inativo",
+  SEM_ATENDIMENTO: "Sem atendimento",
+};
+
+// Fidelizado: aprovou dois ou mais tratamentos (além de consultas). Ativo: veio nos últimos
+// "diasAtivo" dias. Inativo: já veio, mas não volta há mais tempo que isso.
+export function perfilPacientes(dados, hoje, diasAtivo = 90) {
+  return dados.pacientes.map((p) => {
+    const atendimentos = dados.atendimentos.filter((a) => a.pacienteId === p.id && a.data <= hoje);
+    const realizados = atendimentos.filter((a) => a.status === "REALIZADO");
+    const faltas = atendimentos.filter((a) => a.status === "FALTOU").length;
+    const tratamentos = dados.orcamentos.filter((o) => o.pacienteId === p.id && o.status === "APROVADO" &&
+      o.itens.some((i) => !PROCEDIMENTOS_DE_CONSULTA.has(dados.procedimentos.find((x) => x.id === i.procedimentoId)?.nome))).length;
+    const totalPago = Math.round(dados.pagamentos.filter((x) => dados.orcamentos.find((o) => o.id === x.orcamentoId)?.pacienteId === p.id)
+      .reduce((t, x) => t + x.valor, 0) * 100) / 100;
+    const ultimaVisita = realizados.reduce((u, a) => (a.data > u ? a.data : u), "");
+    let segmento = "SEM_ATENDIMENTO";
+    if (tratamentos >= 2) segmento = "FIDELIZADO";
+    else if (ultimaVisita && diferencaDias(ultimaVisita, hoje) <= diasAtivo) segmento = "ATIVO";
+    else if (ultimaVisita) segmento = "INATIVO";
+    return { paciente: p, visitas: realizados.length, faltas, tratamentos, totalPago, ultimaVisita: ultimaVisita || null, segmento };
+  });
+}
+
+export function resumoFidelizacao(perfis) {
+  const contagem = Object.fromEntries(Object.keys(SEGMENTOS).map((k) => [k, 0]));
+  for (const p of perfis) contagem[p.segmento]++;
+  const comTratamento = perfis.filter((p) => p.tratamentos >= 1);
+  const receitaTotal = perfis.reduce((t, p) => t + p.totalPago, 0);
+  const receitaFieis = perfis.filter((p) => p.segmento === "FIDELIZADO").reduce((t, p) => t + p.totalPago, 0);
+  return {
+    contagem,
+    taxaFidelizacao: percentual(contagem.FIDELIZADO, comTratamento.length),
+    participacaoReceita: percentual(receitaFieis, receitaTotal),
+    ticketFieis: contagem.FIDELIZADO ? Math.round((receitaFieis / contagem.FIDELIZADO) * 100) / 100 : 0,
+    ticketDemais: perfis.length - contagem.FIDELIZADO
+      ? Math.round(((receitaTotal - receitaFieis) / Math.max(1, perfis.filter((p) => p.segmento !== "FIDELIZADO" && p.totalPago > 0).length)) * 100) / 100 : 0,
+  };
+}
+
+export function mensagemReativacao(clinica, paciente) {
+  return `Olá, ${primeiroNome(paciente.nome)}! Aqui é da *${clinica}*.\n\nFaz um tempo que você não vem nos visitar. ` +
+    "Que tal agendar uma avaliação para acompanharmos os resultados do seu tratamento?";
+}
+
 export function formatarPercentual(v) {
   return `${String(v).replace(".", ",")}%`;
 }
@@ -364,7 +451,18 @@ export function gerarDemonstracao(hoje, semente = 7) {
     const ultima = dados.atendimentos[dados.atendimentos.length - 1];
     const dataRetorno = somarDias(ultima.data, procedimentos.find((x) => x.id === ultima.procedimentoId).retornoDias + Math.floor(aleatorio() * 5) - 2);
     if (ultima.status !== "AGENDADO" && aleatorio() < 0.8 && diferencaDias(hoje, dataRetorno) < 20) {
-      dados.atendimentos.push({ id: dados.atendimentos.length + 1, orcamentoId: orc.id, pacienteId: paciente.id, procedimentoId: 8, data: dataRetorno, hora: escolher(["08:30", "11:00", "15:30"]), status: dataRetorno > hoje ? "AGENDADO" : "REALIZADO" });
+      dados.atendimentos.push({ id: dados.atendimentos.length + 1, orcamentoId: orc.id, pacienteId: paciente.id, procedimentoId: 8, data: dataRetorno, hora: escolher(["08:30", "11:00", "15:30"]), status: dataRetorno > hoje ? "AGENDADO" : aleatorio() < 0.2 ? "FALTOU" : "REALIZADO" });
+    }
+    // Parte dos pacientes volta para um novo tratamento (clientes fidelizados)
+    const fimTratamento = dados.atendimentos[dados.atendimentos.length - 1].data;
+    if (aleatorio() < 0.32 && diferencaDias(fimTratamento, hoje) > 20) {
+      const novoProc = escolher(tratamentos);
+      const dataNovo = somarDias(fimTratamento, 10 + Math.floor(aleatorio() * 15));
+      const novoOrc = { id: dados.orcamentos.length + 1, pacienteId: paciente.id, data: dataNovo, itens: [{ procedimentoId: novoProc.id, preco: novoProc.preco, quantidade: 1 }], desconto: 0, status: "APROVADO", validadeDias: 15 };
+      dados.orcamentos.push(novoOrc);
+      const dataSessao = somarDias(dataNovo, 4);
+      dados.atendimentos.push({ id: dados.atendimentos.length + 1, orcamentoId: novoOrc.id, pacienteId: paciente.id, procedimentoId: novoProc.id, data: dataSessao, hora: escolher(["09:30", "14:00", "16:30"]), status: dataSessao > hoje ? "AGENDADO" : "REALIZADO" });
+      if (dataNovo <= hoje) dados.pagamentos.push({ id: dados.pagamentos.length + 1, orcamentoId: novoOrc.id, data: dataNovo, valor: novoProc.preco, forma: escolher(FORMAS_PAGAMENTO) });
     }
     // Pagamento: à vista, parcelado em duas vezes ou ainda pendente
     const total = totalOrcamento(orc);

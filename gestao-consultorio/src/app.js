@@ -2,7 +2,8 @@
 // navegador (localStorage); as regras de negócio estão em logica.js.
 
 import {
-  FORMAS_PAGAMENTO, ORIGENS, PERFIS, STATUS_ATENDIMENTO, STATUS_ORCAMENTO, conversaoPorOrigem, diagnostico,
+  FORMAS_PAGAMENTO, ORIGENS, PERFIS, SEGMENTOS, STATUS_ATENDIMENTO, STATUS_ORCAMENTO, comparecimentoPorMes, conversaoPorOrigem,
+  diagnostico, historicoRetornos, mensagemReativacao, perfilPacientes, resumoFidelizacao,
   faturamentoPorMes, formatarData, formatarMoeda, formatarTelefone, gerarDemonstracao, indicadores, linkWhatsApp,
   mensagemCobranca, mensagemLembrete, mensagemOrcamento, mensagemRetorno, normalizarTelefone, orcamentoVencido, paraCSV,
   pode, proximoId, rankingProcedimentos, retornosPendentes, saldoOrcamento, situacaoPagamento, somarDias,
@@ -95,6 +96,7 @@ const AREAS = {
   orcamentos: { titulo: "Orçamentos", render: renderOrcamentos },
   financeiro: { titulo: "Financeiro", render: renderFinanceiro },
   retornos: { titulo: "Retornos", render: renderRetornos },
+  fidelizacao: { titulo: "Fidelização", render: renderFidelizacao },
   procedimentos: { titulo: "Procedimentos", render: renderProcedimentos },
 };
 
@@ -301,8 +303,9 @@ function janelaFicha(p) {
   const orcs = dados.orcamentos.filter((o) => o.pacienteId === p.id).sort((a, b) => b.data.localeCompare(a.data));
   const ats = dados.atendimentos.filter((a) => a.pacienteId === p.id).sort((a, b) => b.data.localeCompare(a.data));
   const pags = dados.pagamentos.filter((x) => orcs.some((o) => o.id === x.orcamentoId)).sort((a, b) => b.data.localeCompare(a.data));
+  const perfilP = perfilPacientes(dados, hoje()).find((x) => x.paciente.id === p.id);
   abrirJanela(p.nome, `<div class="ficha">
-    <dl><dt>Telefone</dt><dd>${formatarTelefone(p.telefone)}${p.exemplo ? " (fictício)" : ""}</dd><dt>Nascimento</dt><dd>${formatarData(p.nascimento)}</dd>
+    <dl><dt>Situação</dt><dd>${SEGMENTOS[perfilP.segmento]} · ${perfilP.visitas} atendimento(s) realizado(s), ${perfilP.faltas} falta(s) · ${formatarMoeda(perfilP.totalPago)} pagos</dd><dt>Telefone</dt><dd>${formatarTelefone(p.telefone)}${p.exemplo ? " (fictício)" : ""}</dd><dt>Nascimento</dt><dd>${formatarData(p.nascimento)}</dd>
       <dt>Origem</dt><dd>${esc(p.origem)}</dd><dt>Cadastro</dt><dd>${formatarData(p.criadoEm)}</dd>${p.observacoes ? `<dt>Observações</dt><dd>${esc(p.observacoes)}</dd>` : ""}</dl>
     <h3>Orçamentos</h3><table class="tabela"><tbody>${orcs.map((o) => `<tr><td>${formatarData(o.data)}</td><td>${o.itens.map((i) => esc(procedimento(i.procedimentoId)?.nome)).join(", ")}</td>
       <td class="numero">${formatarMoeda(totalOrcamento(o))}</td><td><span class="selo ${o.status}">${STATUS_ORCAMENTO[o.status]}</span></td></tr>`).join("") || '<tr><td class="vazio">Nenhum.</td></tr>'}</tbody></table>
@@ -467,8 +470,22 @@ function janelaPagamento(orcamentoId) {
 
 function renderRetornos(el) {
   const lista = retornosPendentes(dados, hoje());
+  const dias = renderRetornos.dias || 180;
+  const h = historicoRetornos(dados, somarDias(hoje(), -(dias - 1)), hoje(), hoje());
+  const cartoes = [
+    ["Retornos previstos", String(h.previstos), `nos últimos ${dias} dias`],
+    ["Compareceram", String(h.compareceram), "voltaram à clínica"],
+    ["Faltaram", String(h.faltaram), "agendaram e não vieram"],
+    ["Não voltaram", String(h.naoVoltaram), "sem novo agendamento"],
+    ["Agendados", String(h.agendados), "retorno marcado"],
+    ["Taxa de retorno", `${String(h.taxaRetorno).replace(".", ",")}%`, "compareceram ÷ retornos vencidos"],
+  ];
   el.innerHTML = `
-    <div class="cabecalho-secao"><h1>Retornos</h1><p class="nota">Pacientes que já deveriam voltar ou voltam nos próximos 7 dias e ainda não têm atendimento marcado.</p></div>
+    <div class="cabecalho-secao"><h1>Retornos</h1>
+      <div class="filtros"><label class="nota">Histórico</label><select id="dias-retorno"><option value="90">Últimos 90 dias</option><option value="180">Últimos 180 dias</option></select></div></div>
+    <div class="indicadores">${cartoes.map(([r, v, d]) => `<div class="indicador"><div class="rotulo">${r}</div><div class="valor">${esc(v)}</div><div class="detalhe">${esc(d)}</div></div>`).join("")}</div>
+    <h2 style="font-size:17px;margin:0 0 4px">Retornos a contatar</h2>
+    <p class="nota" style="margin:0 0 10px">Pacientes que já deveriam voltar ou voltam nos próximos 7 dias e ainda não têm atendimento marcado.</p>
     <section class="cartao"><table class="tabela"><thead><tr><th>Paciente</th><th>Procedimento</th><th>Retorno previsto</th><th>Situação</th><th>Contato</th><th></th></tr></thead>
     <tbody>${lista.map((r) => `<tr><td>${esc(r.paciente.nome)}</td><td>${esc(r.procedimento.nome)}</td><td>${formatarData(r.previsto)}</td>
       <td>${r.diasAtraso > 0 ? `<span class="selo atraso">${r.diasAtraso} dia(s) de atraso</span>` : '<span class="selo ABERTO">nos próximos dias</span>'}</td>
@@ -484,6 +501,73 @@ function renderRetornos(el) {
     };
   });
   el.querySelectorAll("[data-agendar]").forEach((b) => { b.onclick = () => janelaAgendamento(Number(b.dataset.agendar)); });
+  $("dias-retorno").value = String(dias);
+  $("dias-retorno").onchange = (e) => { renderRetornos.dias = Number(e.target.value); renderizar(); };
+}
+
+// ---------- Fidelização ----------
+
+function graficoComparecimento(meses) {
+  const largura = 560, altura = 220, margem = 30;
+  const maximo = Math.max(...meses.map((m) => m.realizados + m.faltas), 1);
+  const passo = (largura - margem) / meses.length;
+  const nomes = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  const barras = meses.map((m, i) => {
+    const x = margem + i * passo + passo * 0.2;
+    const w = passo * 0.6;
+    const base = altura - 26;
+    const hr = ((altura - 60) * m.realizados) / maximo;
+    const hf = ((altura - 60) * m.faltas) / maximo;
+    return `<rect x="${x}" y="${base - hr}" width="${w}" height="${hr}" fill="#1f4e79"><title>${m.realizados} realizados</title></rect>
+      <rect x="${x}" y="${base - hr - hf}" width="${w}" height="${hf}" fill="#e0782b"><title>${m.faltas} faltas</title></rect>
+      <text x="${x + w / 2}" y="${base - hr - hf - 6}" text-anchor="middle" font-size="12" fill="#1c2430">${m.realizados}${m.faltas ? ` + ${m.faltas}` : ""}</text>
+      <text x="${x + w / 2}" y="${altura - 8}" text-anchor="middle" font-size="12" fill="#5b6573">${nomes[Number(m.mes.slice(5)) - 1]}</text>`;
+  }).join("");
+  return `<svg viewBox="0 0 ${largura} ${altura}" role="img" aria-label="Atendimentos realizados e faltas por mês">
+    <line x1="${margem}" y1="${altura - 26}" x2="${largura}" y2="${altura - 26}" stroke="#d6dde6"/>${barras}</svg>
+    <p class="nota"><span style="color:#1f4e79">■</span> realizados &nbsp; <span style="color:#e0782b">■</span> faltas</p>`;
+}
+
+function renderFidelizacao(el) {
+  const perfis = perfilPacientes(dados, hoje());
+  const r = resumoFidelizacao(perfis);
+  const filtro = renderFidelizacao.filtro || "TODOS";
+  const lista = perfis.filter((p) => filtro === "TODOS" || p.segmento === filtro)
+    .sort((a, b) => b.totalPago - a.totalPago || b.visitas - a.visitas);
+  const meses = comparecimentoPorMes(dados.atendimentos, hoje(), 6);
+  const realizados = meses.reduce((t, m) => t + m.realizados, 0);
+  const faltas = meses.reduce((t, m) => t + m.faltas, 0);
+  const cartoes = [
+    ["Fidelizados", String(r.contagem.FIDELIZADO), `${String(r.taxaFidelizacao).replace(".", ",")}% de quem fez tratamento`],
+    ["Receita dos fidelizados", `${String(r.participacaoReceita).replace(".", ",")}%`, "do total recebido"],
+    ["Gasto médio do fidelizado", formatarMoeda(r.ticketFieis), `demais pacientes: ${formatarMoeda(r.ticketDemais)}`],
+    ["Ativos", String(r.contagem.ATIVO), "vieram nos últimos 90 dias"],
+    ["Inativos", String(r.contagem.INATIVO), "sem visita há mais de 90 dias"],
+    ["Comparecimento", `${String(Math.round((1000 * realizados) / Math.max(1, realizados + faltas)) / 10).replace(".", ",")}%`, `${realizados} realizados e ${faltas} faltas em 6 meses`],
+  ];
+  el.innerHTML = `
+    <div class="cabecalho-secao"><h1>Fidelização</h1><p class="nota">Fidelizado: aprovou dois ou mais tratamentos. Ativo: veio nos últimos 90 dias. Inativo: não volta há mais de 90 dias.</p></div>
+    <div class="indicadores">${cartoes.map(([t, v, d]) => `<div class="indicador"><div class="rotulo">${t}</div><div class="valor">${esc(v)}</div><div class="detalhe">${esc(d)}</div></div>`).join("")}</div>
+    <div class="duas-colunas">
+      <section class="cartao"><h2>Comparecimento por mês</h2><div class="grafico">${graficoComparecimento(meses)}</div></section>
+      <section class="cartao"><h2>Pacientes por situação</h2>${barrasHorizontais(Object.entries(r.contagem).map(([k, v]) => ({ k, v })), (x) => SEGMENTOS[x.k], (x) => x.v, (x) => `${x.v} paciente(s)`)}</section>
+    </div>
+    <section class="cartao" style="margin-top:16px">
+      <div class="cabecalho-secao" style="margin-bottom:8px"><h2 style="margin:0">Pacientes</h2>
+        <select id="filtro-segmento"><option value="TODOS">Todos</option>${Object.entries(SEGMENTOS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></div>
+      <div style="max-height:420px;overflow:auto"><table class="tabela"><thead><tr><th>Paciente</th><th>Situação</th><th class="numero">Visitas</th><th class="numero">Faltas</th><th class="numero">Tratamentos</th><th class="numero">Total pago</th><th>Última visita</th><th></th></tr></thead>
+      <tbody>${lista.map((x) => `<tr class="clicavel" data-ficha="${x.paciente.id}"><td>${esc(x.paciente.nome)}</td>
+        <td><span class="selo ${x.segmento === "FIDELIZADO" ? "APROVADO" : x.segmento === "ATIVO" ? "ABERTO" : x.segmento === "INATIVO" ? "aviso" : ""}">${SEGMENTOS[x.segmento]}</span></td>
+        <td class="numero">${x.visitas}</td><td class="numero">${x.faltas}</td><td class="numero">${x.tratamentos}</td><td class="numero">${formatarMoeda(x.totalPago)}</td>
+        <td>${formatarData(x.ultimaVisita)}</td>
+        <td class="acoes">${x.segmento === "INATIVO" ? `<button class="pequeno whatsapp" data-reativar="${x.paciente.id}">Convidar</button>` : ""}</td></tr>`).join("") ||
+        '<tr><td colspan="8" class="vazio">Nenhum paciente.</td></tr>'}</tbody></table></div></section>`;
+  $("filtro-segmento").value = filtro;
+  $("filtro-segmento").onchange = (e) => { renderFidelizacao.filtro = e.target.value; renderizar(); };
+  el.querySelectorAll("[data-ficha]").forEach((tr) => { tr.onclick = () => janelaFicha(paciente(Number(tr.dataset.ficha))); });
+  el.querySelectorAll("[data-reativar]").forEach((b) => {
+    b.onclick = (e) => { e.stopPropagation(); const p = paciente(Number(b.dataset.reativar)); enviarWhatsApp(p, mensagemReativacao(dados.clinica, p)); };
+  });
 }
 
 // ---------- Procedimentos ----------
