@@ -3,7 +3,7 @@
 
 import {
   FORMAS_PAGAMENTO, ORIGENS, PERFIS, SEGMENTOS, STATUS_ATENDIMENTO, STATUS_ORCAMENTO, comparecimentoPorMes, conversaoPorOrigem,
-  diagnostico, historicoRetornos, mensagemReativacao, perfilPacientes, resumoFidelizacao,
+  diagnostico, historicoRetornos, plural, mensagemReativacao, perfilPacientes, resumoFidelizacao,
   faturamentoPorMes, formatarData, formatarMoeda, formatarTelefone, gerarDemonstracao, indicadores, linkWhatsApp,
   mensagemCobranca, mensagemLembrete, mensagemOrcamento, mensagemRetorno, normalizarTelefone, orcamentoVencido, paraCSV,
   pode, proximoId, rankingProcedimentos, retornosPendentes, saldoOrcamento, situacaoPagamento, somarDias,
@@ -114,11 +114,26 @@ function renderizar() {
   $("perfil-atual").textContent = PERFIS[perfil].nome;
   const area = areaAtual();
   const pendentes = retornosPendentes(dados, hoje()).filter((r) => r.diasAtraso > 0 && !r.contatadoEm).length;
-  $("menu").innerHTML = PERFIS[perfil].areas.map((a) =>
-    `<a href="#${a}" class="${a === area ? "ativo" : ""}">${AREAS[a].titulo}${a === "retornos" && pendentes ? `<span class="contador">${pendentes}</span>` : ""}</a>`).join("");
+  const grupos = [["Atendimento", ["agenda", "pacientes", "orcamentos", "retornos"]], ["Gestão", ["painel", "financeiro", "fidelizacao", "procedimentos"]]];
+  $("menu").innerHTML = grupos.map(([nome, areas]) => {
+    const visiveis = areas.filter((a) => PERFIS[perfil].areas.includes(a));
+    if (!visiveis.length) return "";
+    return `<div class="grupo-menu">${nome}</div>` + visiveis.map((a) =>
+      `<a href="#${a}" class="${a === area ? "ativo" : ""}"><span>${AREAS[a].titulo}</span>${a === "retornos" && pendentes ? `<span class="contador" title="Retornos atrasados sem contato">${pendentes}</span>` : ""}</a>`).join("");
+  }).join("");
+  $("data-hoje").textContent = new Date(`${hoje()}T12:00:00Z`).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   $("conteudo").innerHTML = "";
   AREAS[area].render($("conteudo"));
   document.title = `${AREAS[area].titulo} · Gestão do Consultório`;
+}
+
+// Faixa de números: o primeiro em destaque, os demais em linha.
+function resumo(itens) {
+  const [principal, ...resto] = itens;
+  return `<section class="resumo">
+    <div class="resumo-principal"><span class="rotulo">${esc(principal[0])}</span><strong>${esc(principal[1])}</strong><span class="detalhe">${esc(principal[2])}</span></div>
+    <div class="resumo-itens">${resto.map(([r, v, d]) => `<div class="resumo-item"><span class="rotulo">${esc(r)}</span><strong>${esc(v)}</strong><span class="detalhe">${esc(d)}</span></div>`).join("")}</div>
+  </section>`;
 }
 
 // ---------- Painel ----------
@@ -134,7 +149,7 @@ function graficoMensal(meses) {
     const w = passo * 0.64;
     const y = altura - 26 - h;
     const valor = m.total >= 1000 ? `${(m.total / 1000).toFixed(1).replace(".", ",")} mil` : Math.round(m.total);
-    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#1f4e79"><title>${formatarMoeda(m.total)}</title></rect>
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#2c4a6e"><title>${formatarMoeda(m.total)}</title></rect>
       <text x="${x + w / 2}" y="${y - 6}" text-anchor="middle" font-size="12" fill="#1c2430">${valor}</text>
       <text x="${x + w / 2}" y="${altura - 8}" text-anchor="middle" font-size="12" fill="#5b6573">${nomes[Number(m.mes.slice(5)) - 1]}</text>`;
   }).join("");
@@ -168,10 +183,10 @@ function renderPainel(el) {
       <div class="filtros"><label class="nota">Período</label>
         <select id="periodo"><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="180">Últimos 180 dias</option></select>
         <button type="button" id="exportar-csv">Exportar relatório (CSV)</button></div></div>
-    <div class="indicadores">${cartoes.map(([r, v, d]) => `<div class="indicador"><div class="rotulo">${r}</div><div class="valor">${esc(v)}</div><div class="detalhe">${esc(d)}</div></div>`).join("")}</div>
+    ${resumo(cartoes)}
     <div class="duas-colunas">
       <section class="cartao"><h2>Faturamento por mês</h2><div class="grafico">${graficoMensal(faturamentoPorMes(dados.pagamentos, fim, 6))}</div></section>
-      <section class="cartao"><h2>Diagnóstico do período</h2><ul class="diagnostico">${diagnostico(ind, ranking, origens, retornos).map((f) => `<li>${esc(f)}</li>`).join("") || "<li>Sem dados suficientes no período.</li>"}</ul></section>
+      <section class="cartao"><h2>Leitura do período</h2><ul class="diagnostico">${diagnostico(ind, ranking, origens, retornos).map((f) => `<li>${esc(f)}</li>`).join("") || "<li>Sem dados suficientes no período.</li>"}</ul></section>
     </div>
     <div class="duas-colunas" style="margin-top:16px">
       <section class="cartao"><h2>Receita por procedimento</h2>${barrasHorizontais(ranking.filter((x) => x.receita > 0), (x) => x.procedimento, (x) => x.receita, (x) => `${formatarMoeda(x.receita)} · ${x.quantidade} ${x.quantidade === 1 ? "sessão" : "sessões"}`)}</section>
@@ -191,15 +206,15 @@ function renderAgenda(el) {
   const fim = somarDias(data, 6);
   const lista = dados.atendimentos.filter((a) => a.data >= data && a.data <= fim).sort((x, y) => (x.data + x.hora).localeCompare(y.data + y.hora));
   const dias = [...new Set(lista.map((a) => a.data))];
-  const nomeDia = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", timeZone: "UTC" });
+  const nomeDia = (iso) => { const t = new Date(`${iso}T12:00:00Z`).toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", timeZone: "UTC" }); return t.charAt(0).toUpperCase() + t.slice(1); };
   el.innerHTML = `
     <div class="cabecalho-secao"><h1>Agenda</h1>
       <div class="filtros"><label class="nota">A partir de</label><input type="date" id="data-agenda" value="${data}">
       <button type="button" class="primario" id="novo-agendamento">Agendar</button></div></div>
     <section class="cartao">${dias.length ? dias.map((d) => `<div class="dia"><h3>${nomeDia(d)}${d === hoje() ? " · hoje" : ""}</h3>
-      <table class="tabela"><tbody>${lista.filter((a) => a.data === d).map((a) => {
+      <table class="tabela tabela-agenda"><colgroup><col style="width:72px"><col style="width:26%"><col style="width:28%"><col style="width:110px"><col></colgroup><tbody>${lista.filter((a) => a.data === d).map((a) => {
         const p = paciente(a.pacienteId);
-        return `<tr><td style="width:60px"><strong>${a.hora}</strong></td><td>${esc(p?.nome)}</td><td>${esc(procedimento(a.procedimentoId)?.nome)}</td>
+        return `<tr><td><strong>${a.hora}</strong></td><td>${esc(p?.nome)}</td><td>${esc(procedimento(a.procedimentoId)?.nome)}</td>
           <td><span class="selo ${a.status}">${STATUS_ATENDIMENTO[a.status]}</span></td>
           <td class="acoes">${a.status === "AGENDADO" ? `<button class="pequeno whatsapp" data-lembrete="${a.id}">Lembrete</button>
             <button class="pequeno" data-realizado="${a.id}">Realizado</button><button class="pequeno" data-faltou="${a.id}">Faltou</button>` : ""}</td></tr>`;
@@ -268,7 +283,7 @@ function renderPacientes(el) {
         <td>${formatarData(p.criadoEm)}</td><td class="numero">${saldo > 0 ? formatarMoeda(saldo) : "-"}</td>
         <td class="acoes"><button class="pequeno" data-editar="${p.id}">Editar</button><button class="pequeno" data-orcar="${p.id}">Orçamento</button></td></tr>`;
     }).join("") || `<tr><td colspan="6" class="vazio">Nenhum paciente encontrado.</td></tr>`}</tbody></table>
-    <p class="nota">${lista.length} paciente(s). Clique no nome para ver a ficha com orçamentos, atendimentos e pagamentos.</p></section>`;
+    <p class="nota">${plural(lista.length, "paciente")}. Clique no nome para ver a ficha com orçamentos, atendimentos e pagamentos.</p></section>`;
   $("busca").oninput = (e) => { renderPacientes.busca = e.target.value; const pos = e.target.selectionStart; renderizar(); $("busca").focus(); $("busca").setSelectionRange(pos, pos); };
   $("novo-paciente").onclick = () => janelaPaciente();
   el.querySelectorAll("[data-editar]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); janelaPaciente(paciente(Number(b.dataset.editar))); }; });
@@ -305,7 +320,7 @@ function janelaFicha(p) {
   const pags = dados.pagamentos.filter((x) => orcs.some((o) => o.id === x.orcamentoId)).sort((a, b) => b.data.localeCompare(a.data));
   const perfilP = perfilPacientes(dados, hoje()).find((x) => x.paciente.id === p.id);
   abrirJanela(p.nome, `<div class="ficha">
-    <dl><dt>Situação</dt><dd>${SEGMENTOS[perfilP.segmento]} · ${perfilP.visitas} atendimento(s) realizado(s), ${perfilP.faltas} falta(s) · ${formatarMoeda(perfilP.totalPago)} pagos</dd><dt>Telefone</dt><dd>${formatarTelefone(p.telefone)}${p.exemplo ? " (fictício)" : ""}</dd><dt>Nascimento</dt><dd>${formatarData(p.nascimento)}</dd>
+    <dl><dt>Situação</dt><dd>${SEGMENTOS[perfilP.segmento]} · ${plural(perfilP.visitas, "atendimento realizado", "atendimentos realizados")}, ${plural(perfilP.faltas, "falta")} · ${formatarMoeda(perfilP.totalPago)} pagos</dd><dt>Telefone</dt><dd>${formatarTelefone(p.telefone)}${p.exemplo ? " (fictício)" : ""}</dd><dt>Nascimento</dt><dd>${formatarData(p.nascimento)}</dd>
       <dt>Origem</dt><dd>${esc(p.origem)}</dd><dt>Cadastro</dt><dd>${formatarData(p.criadoEm)}</dd>${p.observacoes ? `<dt>Observações</dt><dd>${esc(p.observacoes)}</dd>` : ""}</dl>
     <h3>Orçamentos</h3><table class="tabela"><tbody>${orcs.map((o) => `<tr><td>${formatarData(o.data)}</td><td>${o.itens.map((i) => esc(procedimento(i.procedimentoId)?.nome)).join(", ")}</td>
       <td class="numero">${formatarMoeda(totalOrcamento(o))}</td><td><span class="selo ${o.status}">${STATUS_ORCAMENTO[o.status]}</span></td></tr>`).join("") || '<tr><td class="vazio">Nenhum.</td></tr>'}</tbody></table>
@@ -483,12 +498,10 @@ function renderRetornos(el) {
   el.innerHTML = `
     <div class="cabecalho-secao"><h1>Retornos</h1>
       <div class="filtros"><label class="nota">Histórico</label><select id="dias-retorno"><option value="90">Últimos 90 dias</option><option value="180">Últimos 180 dias</option></select></div></div>
-    <div class="indicadores">${cartoes.map(([r, v, d]) => `<div class="indicador"><div class="rotulo">${r}</div><div class="valor">${esc(v)}</div><div class="detalhe">${esc(d)}</div></div>`).join("")}</div>
-    <h2 style="font-size:17px;margin:0 0 4px">Retornos a contatar</h2>
-    <p class="nota" style="margin:0 0 10px">Pacientes que já deveriam voltar ou voltam nos próximos 7 dias e ainda não têm atendimento marcado.</p>
-    <section class="cartao"><table class="tabela"><thead><tr><th>Paciente</th><th>Procedimento</th><th>Retorno previsto</th><th>Situação</th><th>Contato</th><th></th></tr></thead>
+    ${resumo(cartoes)}
+    <section class="cartao"><div class="cartao-topo"><h2>Retornos a contatar</h2><span class="nota">Já deveriam ter voltado ou voltam nos próximos 7 dias, sem horário marcado</span></div><table class="tabela"><thead><tr><th>Paciente</th><th>Procedimento</th><th>Retorno previsto</th><th>Situação</th><th>Contato</th><th></th></tr></thead>
     <tbody>${lista.map((r) => `<tr><td>${esc(r.paciente.nome)}</td><td>${esc(r.procedimento.nome)}</td><td>${formatarData(r.previsto)}</td>
-      <td>${r.diasAtraso > 0 ? `<span class="selo atraso">${r.diasAtraso} dia(s) de atraso</span>` : '<span class="selo ABERTO">nos próximos dias</span>'}</td>
+      <td>${r.diasAtraso > 0 ? `<span class="selo atraso">${plural(r.diasAtraso, "dia")} de atraso</span>` : '<span class="selo ABERTO">nos próximos dias</span>'}</td>
       <td>${r.contatadoEm ? `contatado em ${formatarData(r.contatadoEm)}` : '<span class="nota">sem contato</span>'}</td>
       <td class="acoes"><button class="pequeno whatsapp" data-contatar="${r.atendimentoId}">WhatsApp</button><button class="pequeno" data-agendar="${r.paciente.id}">Agendar</button></td></tr>`).join("") ||
       '<tr><td colspan="6" class="vazio">Nenhum retorno pendente.</td></tr>'}</tbody></table></section>`;
@@ -518,14 +531,14 @@ function graficoComparecimento(meses) {
     const base = altura - 26;
     const hr = ((altura - 60) * m.realizados) / maximo;
     const hf = ((altura - 60) * m.faltas) / maximo;
-    return `<rect x="${x}" y="${base - hr}" width="${w}" height="${hr}" fill="#1f4e79"><title>${m.realizados} realizados</title></rect>
-      <rect x="${x}" y="${base - hr - hf}" width="${w}" height="${hf}" fill="#e0782b"><title>${m.faltas} faltas</title></rect>
+    return `<rect x="${x}" y="${base - hr}" width="${w}" height="${hr}" fill="#2c4a6e"><title>${m.realizados} realizados</title></rect>
+      <rect x="${x}" y="${base - hr - hf}" width="${w}" height="${hf}" fill="#c9772f"><title>${m.faltas} faltas</title></rect>
       <text x="${x + w / 2}" y="${base - hr - hf - 6}" text-anchor="middle" font-size="12" fill="#1c2430">${m.realizados}${m.faltas ? ` + ${m.faltas}` : ""}</text>
       <text x="${x + w / 2}" y="${altura - 8}" text-anchor="middle" font-size="12" fill="#5b6573">${nomes[Number(m.mes.slice(5)) - 1]}</text>`;
   }).join("");
   return `<svg viewBox="0 0 ${largura} ${altura}" role="img" aria-label="Atendimentos realizados e faltas por mês">
     <line x1="${margem}" y1="${altura - 26}" x2="${largura}" y2="${altura - 26}" stroke="#d6dde6"/>${barras}</svg>
-    <p class="nota"><span style="color:#1f4e79">■</span> realizados &nbsp; <span style="color:#e0782b">■</span> faltas</p>`;
+    <p class="nota"><span style="color:#2c4a6e">■</span> realizados &nbsp; <span style="color:#c9772f">■</span> faltas</p>`;
 }
 
 function renderFidelizacao(el) {
@@ -540,20 +553,20 @@ function renderFidelizacao(el) {
   const cartoes = [
     ["Fidelizados", String(r.contagem.FIDELIZADO), `${String(r.taxaFidelizacao).replace(".", ",")}% de quem fez tratamento`],
     ["Receita dos fidelizados", `${String(r.participacaoReceita).replace(".", ",")}%`, "do total recebido"],
-    ["Gasto médio do fidelizado", formatarMoeda(r.ticketFieis), `demais pacientes: ${formatarMoeda(r.ticketDemais)}`],
-    ["Ativos", String(r.contagem.ATIVO), "vieram nos últimos 90 dias"],
-    ["Inativos", String(r.contagem.INATIVO), "sem visita há mais de 90 dias"],
-    ["Comparecimento", `${String(Math.round((1000 * realizados) / Math.max(1, realizados + faltas)) / 10).replace(".", ",")}%`, `${realizados} realizados e ${faltas} faltas em 6 meses`],
+    ["Gasto médio do fiel", formatarMoeda(r.ticketFieis), `demais: ${formatarMoeda(r.ticketDemais)}`],
+    ["Ativos", String(r.contagem.ATIVO), "vieram em 90 dias"],
+    ["Inativos", String(r.contagem.INATIVO), "sem vir há 90 dias"],
+    ["Presença", `${String(Math.round((1000 * realizados) / Math.max(1, realizados + faltas)) / 10).replace(".", ",")}%`, `${faltas} faltas em 6 meses`],
   ];
   el.innerHTML = `
-    <div class="cabecalho-secao"><h1>Fidelização</h1><p class="nota">Fidelizado: aprovou dois ou mais tratamentos. Ativo: veio nos últimos 90 dias. Inativo: não volta há mais de 90 dias.</p></div>
-    <div class="indicadores">${cartoes.map(([t, v, d]) => `<div class="indicador"><div class="rotulo">${t}</div><div class="valor">${esc(v)}</div><div class="detalhe">${esc(d)}</div></div>`).join("")}</div>
+    <div class="cabecalho-secao"><div><h1>Fidelização</h1><p class="subtitulo">Fidelizado: aprovou dois ou mais tratamentos. Ativo: veio nos últimos 90 dias. Inativo: não volta há mais de 90 dias.</p></div></div>
+    ${resumo(cartoes)}
     <div class="duas-colunas">
       <section class="cartao"><h2>Comparecimento por mês</h2><div class="grafico">${graficoComparecimento(meses)}</div></section>
-      <section class="cartao"><h2>Pacientes por situação</h2>${barrasHorizontais(Object.entries(r.contagem).map(([k, v]) => ({ k, v })), (x) => SEGMENTOS[x.k], (x) => x.v, (x) => `${x.v} paciente(s)`)}</section>
+      <section class="cartao"><h2>Pacientes por situação</h2>${barrasHorizontais(Object.entries(r.contagem).map(([k, v]) => ({ k, v })), (x) => SEGMENTOS[x.k], (x) => x.v, (x) => plural(x.v, "paciente"))}</section>
     </div>
     <section class="cartao" style="margin-top:16px">
-      <div class="cabecalho-secao" style="margin-bottom:8px"><h2 style="margin:0">Pacientes</h2>
+      <div class="cartao-topo"><h2>Pacientes</h2>
         <select id="filtro-segmento"><option value="TODOS">Todos</option>${Object.entries(SEGMENTOS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></div>
       <div style="max-height:420px;overflow:auto"><table class="tabela"><thead><tr><th>Paciente</th><th>Situação</th><th class="numero">Visitas</th><th class="numero">Faltas</th><th class="numero">Tratamentos</th><th class="numero">Total pago</th><th>Última visita</th><th></th></tr></thead>
       <tbody>${lista.map((x) => `<tr class="clicavel" data-ficha="${x.paciente.id}"><td>${esc(x.paciente.nome)}</td>

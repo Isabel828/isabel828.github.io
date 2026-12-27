@@ -341,6 +341,11 @@ export function mensagemReativacao(clinica, paciente) {
     "Que tal agendar uma avaliação para acompanharmos os resultados do seu tratamento?";
 }
 
+// "1 paciente", "3 pacientes"
+export function plural(n, singular, pluralTexto = `${singular}s`) {
+  return `${n} ${n === 1 ? singular : pluralTexto}`;
+}
+
 export function formatarPercentual(v) {
   return `${String(v).replace(".", ",")}%`;
 }
@@ -359,7 +364,7 @@ export function diagnostico(ind, ranking, origens, retornos) {
   }
   if (ind.aReceber > 0) frases.push(`Há ${formatarMoeda(ind.aReceber)} a receber de tratamentos aprovados.`);
   const atrasados = retornos.filter((r) => r.diasAtraso > 0 && !r.contatadoEm).length;
-  if (atrasados) frases.push(`${atrasados} paciente(s) com retorno atrasado ainda não foram contatados.`);
+  if (atrasados) frases.push(atrasados === 1 ? "1 paciente com retorno atrasado ainda não foi contatado." : `${atrasados} pacientes com retorno atrasado ainda não foram contatados.`);
   if (ind.taxaFaltas >= 10) frases.push(`A taxa de faltas está em ${formatarPercentual(ind.taxaFaltas)}: enviar lembrete na véspera pode reduzir esse número.`);
   return frases;
 }

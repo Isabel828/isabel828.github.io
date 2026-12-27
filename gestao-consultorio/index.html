@@ -10,32 +10,29 @@
 <body>
 
 <section id="tela-entrada" class="entrada">
-  <div class="cartao-entrada">
-    <h1>Gestão do Consultório</h1>
-    <p class="subtitulo-entrada">Pacientes, orçamentos, agenda, pagamentos, retornos e indicadores em um só lugar.</p>
-    <div class="botoes-entrada">
-      <button type="button" class="primario" data-perfil="SECRETARIA">Entrar como secretária</button>
-      <button type="button" class="primario" data-perfil="GESTOR">Entrar como gestora</button>
-    </div>
-    <p class="nota">Sistema de demonstração com uma clínica fictícia e dados simulados. Os dados ficam salvos apenas neste navegador.</p>
+  <div class="entrada-caixa">
+    <div class="marca"><span class="marca-sinal">CM</span><div><strong>Clínica Modelo</strong><span>Sistema de gestão</span></div></div>
+    <h1>Acessar o sistema</h1>
+    <p class="entrada-texto">Escolha o perfil de acesso. Cada perfil vê apenas as telas da sua função.</p>
+    <button type="button" class="opcao-perfil" data-perfil="SECRETARIA"><strong>Secretária</strong><span>Agenda, pacientes, orçamentos, pagamentos e retornos</span></button>
+    <button type="button" class="opcao-perfil" data-perfil="GESTOR"><strong>Gestora</strong><span>Tudo da secretária, mais indicadores, fidelização e preços</span></button>
+    <p class="nota entrada-rodape">Demonstração com clínica fictícia e dados simulados. As informações ficam salvas apenas neste navegador.</p>
   </div>
 </section>
 
-<div id="aplicacao" hidden>
-  <header class="topo">
-    <div class="topo-conteudo">
-      <div>
-        <strong id="nome-clinica">Clínica Modelo</strong>
-        <span class="perfil" id="perfil-atual"></span>
-      </div>
-      <nav id="menu" class="menu"></nav>
-      <div class="acoes-topo">
-        <button type="button" id="botao-opcoes" class="link-claro">Dados</button>
-        <button type="button" id="botao-sair" class="link-claro">Sair</button>
-      </div>
+<div id="aplicacao" class="aplicacao" hidden>
+  <aside class="lateral">
+    <div class="marca"><span class="marca-sinal">CM</span><div><strong id="nome-clinica">Clínica Modelo</strong><span>Sistema de gestão</span></div></div>
+    <nav id="menu" class="menu"></nav>
+    <div class="usuario">
+      <div><span class="usuario-nome" id="perfil-atual"></span><span class="usuario-papel">Perfil de acesso</span></div>
+      <div class="usuario-acoes"><button type="button" id="botao-opcoes" class="discreto">Backup</button><button type="button" id="botao-sair" class="discreto">Sair</button></div>
     </div>
-  </header>
-  <main id="conteudo"></main>
+  </aside>
+  <div class="area-principal">
+    <header class="barra"><span id="data-hoje"></span></header>
+    <main id="conteudo"></main>
+  </div>
 </div>
 
 <dialog id="janela">
