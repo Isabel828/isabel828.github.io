@@ -1,0 +1,497 @@
+[
+ {
+  "nome": "Python",
+  "area": "Linguagens",
+  "padroes": [
+   "python"
+  ],
+  "estudo": "Exercícios de pandas e um projeto pequeno de análise publicado no GitHub.",
+  "exemplo": "Desenvolvi scripts em Python para tratar e analisar dados de vendas."
+ },
+ {
+  "nome": "R",
+  "area": "Linguagens",
+  "padroes": [
+   "\\blinguagem r\\b",
+   "\\bem r\\b",
+   "\\br\\s*(?:,|/|e)\\s*python",
+   "python\\s*(?:,|/|e|ou)\\s*r\\b",
+   "\\brstudio\\b"
+  ],
+  "estudo": "Curso introdutório de R com tidyverse e ggplot2.",
+  "exemplo": "Fiz análises estatísticas em R com tidyverse e ggplot2."
+ },
+ {
+  "nome": "SQL",
+  "area": "Linguagens",
+  "padroes": [
+   "\\bsql\\b",
+   "consultas? em banco",
+   "\\bqueries\\b"
+  ],
+  "estudo": "Praticar JOIN, GROUP BY, CTEs e funções de janela com uma base real.",
+  "exemplo": "Escrevi consultas SQL com JOIN e CTEs para extrair indicadores."
+ },
+ {
+  "nome": "JavaScript",
+  "area": "Linguagens",
+  "padroes": [
+   "javascript",
+   "\\bjs\\b"
+  ],
+  "estudo": "Fundamentos de JavaScript e manipulação de dados no navegador.",
+  "exemplo": "Criei interfaces web em JavaScript."
+ },
+ {
+  "nome": "TypeScript",
+  "area": "Linguagens",
+  "padroes": [
+   "typescript"
+  ],
+  "estudo": "Tipos básicos e um projeto Node.js em TypeScript.",
+  "exemplo": "Desenvolvi uma API em Node.js com TypeScript."
+ },
+ {
+  "nome": "Java",
+  "area": "Linguagens",
+  "padroes": [
+   "\\bjava\\b(?!script)"
+  ],
+  "estudo": "Orientação a objetos e coleções em Java.",
+  "exemplo": "Desenvolvi serviços em Java com Spring."
+ },
+ {
+  "nome": "C",
+  "area": "Linguagens",
+  "padroes": [
+   "\\blinguagem c\\b",
+   "\\bc/c\\+\\+",
+   "\\bem c\\b"
+  ],
+  "estudo": "Ponteiros, structs e um projeto embarcado em C.",
+  "exemplo": "Programei firmware em C para microcontroladores."
+ },
+ {
+  "nome": "pandas",
+  "area": "Dados",
+  "padroes": [
+   "pandas"
+  ],
+  "estudo": "Limpeza, junção e agregação de tabelas com pandas.",
+  "exemplo": "Limpei e cruzei bases com pandas."
+ },
+ {
+  "nome": "NumPy",
+  "area": "Dados",
+  "padroes": [
+   "numpy"
+  ],
+  "estudo": "Operações vetorizadas e estatística básica com NumPy.",
+  "exemplo": "Usei NumPy para cálculos vetorizados."
+ },
+ {
+  "nome": "Excel",
+  "area": "Dados",
+  "padroes": [
+   "excel",
+   "planilhas?"
+  ],
+  "estudo": "Tabela dinâmica, PROCX e gráficos no Excel.",
+  "exemplo": "Montei planilhas com tabela dinâmica e PROCX para acompanhamento."
+ },
+ {
+  "nome": "ETL",
+  "area": "Dados",
+  "padroes": [
+   "\\betl\\b",
+   "\\belt\\b",
+   "pipelines? de dados"
+  ],
+  "estudo": "Montar um pipeline que extrai, trata e carrega dados com Python e SQL.",
+  "exemplo": "Construí um pipeline de ETL que extrai, trata e carrega dados automaticamente."
+ },
+ {
+  "nome": "Estatística",
+  "area": "Dados",
+  "padroes": [
+   "estatistica",
+   "testes? de hipotese",
+   "teste a/b",
+   "\\ba/b\\b"
+  ],
+  "estudo": "Estatística descritiva, intervalos de confiança e teste A/B.",
+  "exemplo": "Apliquei estatística descritiva e testes de hipótese para comparar resultados."
+ },
+ {
+  "nome": "Bancos relacionais",
+  "area": "Dados",
+  "padroes": [
+   "postgres",
+   "mysql",
+   "sql server",
+   "oracle",
+   "bancos? de dados relaciona"
+  ],
+  "estudo": "Modelagem relacional e prática em PostgreSQL.",
+  "exemplo": "Modelei e consultei bancos PostgreSQL e MySQL."
+ },
+ {
+  "nome": "NoSQL",
+  "area": "Dados",
+  "padroes": [
+   "nosql",
+   "mongodb",
+   "dynamodb",
+   "cassandra"
+  ],
+  "estudo": "Documentos e consultas básicas no MongoDB.",
+  "exemplo": "Armazenei e consultei documentos no MongoDB."
+ },
+ {
+  "nome": "Spark",
+  "area": "Dados",
+  "padroes": [
+   "\\bspark\\b",
+   "pyspark",
+   "databricks"
+  ],
+  "estudo": "PySpark no Databricks Community Edition.",
+  "exemplo": "Processei grandes volumes de dados com PySpark."
+ },
+ {
+  "nome": "Power BI",
+  "area": "Visualização",
+  "padroes": [
+   "power ?bi",
+   "\\bdax\\b"
+  ],
+  "estudo": "Modelo estrela, medidas DAX e um painel publicado.",
+  "exemplo": "Construí dashboards em Power BI com medidas DAX usados pela gestão."
+ },
+ {
+  "nome": "Tableau",
+  "area": "Visualização",
+  "padroes": [
+   "tableau"
+  ],
+  "estudo": "Tableau Public com um painel de vendas.",
+  "exemplo": "Publiquei painéis no Tableau."
+ },
+ {
+  "nome": "Looker",
+  "area": "Visualização",
+  "padroes": [
+   "looker",
+   "data studio"
+  ],
+  "estudo": "Looker Studio conectado a uma planilha.",
+  "exemplo": "Montei relatórios no Looker Studio."
+ },
+ {
+  "nome": "Storytelling com dados",
+  "area": "Visualização",
+  "padroes": [
+   "storytelling",
+   "apresentar (?:os )?resultados",
+   "comunicar (?:os )?insights"
+  ],
+  "estudo": "Transformar uma análise em uma apresentação de 5 slides com recomendação.",
+  "exemplo": "Apresentei os indicadores e recomendações para a gestão."
+ },
+ {
+  "nome": "Machine learning",
+  "area": "IA",
+  "padroes": [
+   "machine learning",
+   "aprendizado de maquina",
+   "modelos? preditivos?",
+   "scikit",
+   "sklearn"
+  ],
+  "estudo": "Classificação e regressão com scikit-learn, com validação cruzada.",
+  "exemplo": "Treinei e comparei modelos de machine learning com scikit-learn."
+ },
+ {
+  "nome": "Deep learning",
+  "area": "IA",
+  "padroes": [
+   "deep learning",
+   "redes neurais",
+   "tensorflow",
+   "pytorch",
+   "keras"
+  ],
+  "estudo": "Rede neural simples com PyTorch ou Keras.",
+  "exemplo": "Treinei redes neurais com PyTorch."
+ },
+ {
+  "nome": "LLMs e IA generativa",
+  "area": "IA",
+  "padroes": [
+   "\\bllms?\\b",
+   "ia generativa",
+   "genai",
+   "openai",
+   "gemini",
+   "prompt",
+   "\\brag\\b",
+   "langchain"
+  ],
+  "estudo": "Chamar uma API de LLM com saída em JSON validada.",
+  "exemplo": "Integrei uma API de LLM com saída validada em JSON."
+ },
+ {
+  "nome": "NLP",
+  "area": "IA",
+  "padroes": [
+   "\\bnlp\\b",
+   "processamento de linguagem natural"
+  ],
+  "estudo": "Classificação de texto com TF-IDF e regressão logística.",
+  "exemplo": "Classifiquei textos com técnicas de NLP."
+ },
+ {
+  "nome": "Séries temporais",
+  "area": "IA",
+  "padroes": [
+   "series? temporais?",
+   "forecast",
+   "previsao de demanda"
+  ],
+  "estudo": "Previsão com média móvel, sazonalidade e validação no tempo.",
+  "exemplo": "Fiz previsão de demanda com séries temporais."
+ },
+ {
+  "nome": "Git",
+  "area": "Ferramentas",
+  "padroes": [
+   "\\bgit\\b",
+   "github",
+   "gitlab",
+   "versionamento"
+  ],
+  "estudo": "Fluxo com branches e pull requests no GitHub.",
+  "exemplo": "Versionei os projetos no Git e GitHub, com pull requests."
+ },
+ {
+  "nome": "APIs REST",
+  "area": "Ferramentas",
+  "padroes": [
+   "\\bapis?\\b",
+   "\\brest\\b"
+  ],
+  "estudo": "Consumir e criar uma API REST com FastAPI.",
+  "exemplo": "Integrei sistemas por APIs REST."
+ },
+ {
+  "nome": "Docker",
+  "area": "Ferramentas",
+  "padroes": [
+   "docker",
+   "conteineres?",
+   "containers?"
+  ],
+  "estudo": "Empacotar uma aplicação Python em um contêiner.",
+  "exemplo": "Empacotei aplicações em contêineres Docker."
+ },
+ {
+  "nome": "Nuvem",
+  "area": "Ferramentas",
+  "padroes": [
+   "\\baws\\b",
+   "azure",
+   "\\bgcp\\b",
+   "google cloud",
+   "bigquery",
+   "cloud"
+  ],
+  "estudo": "Fundamentos de uma nuvem (AWS, Azure ou GCP) com um serviço de dados.",
+  "exemplo": "Publiquei uma aplicação de dados na nuvem (AWS, Azure ou GCP)."
+ },
+ {
+  "nome": "Testes automatizados",
+  "area": "Ferramentas",
+  "padroes": [
+   "testes? automatizados?",
+   "pytest",
+   "testes unitarios"
+  ],
+  "estudo": "Escrever testes com pytest para funções de tratamento de dados.",
+  "exemplo": "Escrevi testes automatizados com pytest."
+ },
+ {
+  "nome": "Automação",
+  "area": "Ferramentas",
+  "padroes": [
+   "automac",
+   "\\bn8n\\b",
+   "\\brpa\\b",
+   "power automate"
+  ],
+  "estudo": "Automatizar um fluxo repetitivo com Python ou n8n.",
+  "exemplo": "Automatizei um processo manual com Python ou n8n."
+ },
+ {
+  "nome": "Comunicação",
+  "area": "Comportamentais",
+  "padroes": [
+   "comunicac"
+  ],
+  "estudo": "Explicar um projeto em 2 minutos para quem não é da área.",
+  "exemplo": "Ministrei uma oficina e apresentei resultados para públicos não técnicos."
+ },
+ {
+  "nome": "Trabalho em equipe",
+  "area": "Comportamentais",
+  "padroes": [
+   "trabalho em equipe",
+   "colaborac"
+  ],
+  "estudo": "Contar um caso de projeto em equipe com a sua parte clara.",
+  "exemplo": "Desenvolvi em equipe um sistema adotado pelo cliente."
+ },
+ {
+  "nome": "Inglês",
+  "area": "Comportamentais",
+  "padroes": [
+   "ingles",
+   "\\benglish\\b"
+  ],
+  "estudo": "Ler documentação técnica e praticar conversação sobre os seus projetos.",
+  "exemplo": "Inglês para leitura de documentação técnica."
+ },
+ {
+  "nome": "React",
+  "area": "Linguagens",
+  "padroes": [
+   "\\breact\\b"
+  ],
+  "estudo": "Componentes, estado e consumo de API em React.",
+  "exemplo": "Desenvolvi telas em React consumindo APIs."
+ },
+ {
+  "nome": "Node.js",
+  "area": "Linguagens",
+  "padroes": [
+   "node\\.?js",
+   "\\bnode\\b"
+  ],
+  "estudo": "Uma API simples com Express.",
+  "exemplo": "Criei uma API em Node.js com Express."
+ },
+ {
+  "nome": "Django e FastAPI",
+  "area": "Ferramentas",
+  "padroes": [
+   "django",
+   "fastapi",
+   "\\bflask\\b"
+  ],
+  "estudo": "Uma API REST com FastAPI e testes.",
+  "exemplo": "Desenvolvi APIs REST com Django e FastAPI."
+ },
+ {
+  "nome": "Linux",
+  "area": "Ferramentas",
+  "padroes": [
+   "\\blinux\\b",
+   "\\bbash\\b",
+   "shell script"
+  ],
+  "estudo": "Comandos básicos de terminal e scripts em bash.",
+  "exemplo": "Uso Linux e terminal no dia a dia de desenvolvimento."
+ },
+ {
+  "nome": "Metodologias ágeis",
+  "area": "Comportamentais",
+  "padroes": [
+   "\\bageis?\\b",
+   "\\bagil\\b",
+   "\\bscrum\\b",
+   "\\bkanban\\b",
+   "\\bsprints?\\b"
+  ],
+  "estudo": "Fundamentos de Scrum e Kanban.",
+  "exemplo": "Trabalhei em sprints com Scrum e quadro Kanban."
+ },
+ {
+  "nome": "Airflow e dbt",
+  "area": "Dados",
+  "padroes": [
+   "airflow",
+   "\\bdbt\\b"
+  ],
+  "estudo": "Orquestrar um pipeline simples com Airflow ou modelar com dbt.",
+  "exemplo": "Orquestrei pipelines de dados com Airflow."
+ },
+ {
+  "nome": "CI/CD",
+  "area": "Ferramentas",
+  "padroes": [
+   "\\bci/cd\\b",
+   "github actions",
+   "integracao continua",
+   "pipelines? de deploy"
+  ],
+  "estudo": "Um workflow do GitHub Actions que roda os testes a cada envio.",
+  "exemplo": "Configurei integração contínua com GitHub Actions."
+ },
+ {
+  "nome": "Kubernetes",
+  "area": "Ferramentas",
+  "padroes": [
+   "kubernetes",
+   "\\bk8s\\b"
+  ],
+  "estudo": "Conceitos de pods e deployments em um cluster local.",
+  "exemplo": "Implantei serviços em Kubernetes."
+ },
+ {
+  "nome": "Pacote Office",
+  "area": "Ferramentas",
+  "padroes": [
+   "pacote office",
+   "\\bword\\b",
+   "powerpoint",
+   "microsoft office"
+  ],
+  "estudo": "Word e PowerPoint para relatórios e apresentações.",
+  "exemplo": "Produzi relatórios e apresentações com o Pacote Office."
+ },
+ {
+  "nome": "Modelagem de dados",
+  "area": "Dados",
+  "padroes": [
+   "modelagem de dados",
+   "modelo estrela",
+   "star schema",
+   "modelagem dimensional"
+  ],
+  "estudo": "Modelo estrela com fatos e dimensões.",
+  "exemplo": "Modelei os dados em esquema estrela para o painel."
+ },
+ {
+  "nome": "Indicadores de negócio",
+  "area": "Dados",
+  "padroes": [
+   "\\bkpis?\\b",
+   "indicadores",
+   "metricas de negocio",
+   "performance comercial"
+  ],
+  "estudo": "Definir e acompanhar 3 indicadores de um negócio, com meta e fonte de dados.",
+  "exemplo": "Defini e acompanhei indicadores (KPIs) de vendas."
+ },
+ {
+  "nome": "Resolução de problemas",
+  "area": "Comportamentais",
+  "padroes": [
+   "resolucao de problemas",
+   "resolver problemas",
+   "pensamento analitico",
+   "raciocinio analitico"
+  ],
+  "estudo": "Contar um caso de problema real que você resolveu, com o resultado.",
+  "exemplo": "Identifiquei a causa de um problema nos dados e propus a correção."
+ }
+]

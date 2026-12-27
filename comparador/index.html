@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Comparador de Vaga x Currículo</title>
+  <meta name="description" content="Cole a vaga e o seu currículo e veja quais requisitos você cobre, o que falta e como melhorar o currículo.">
+  <meta name="theme-color" content="#1f4e63">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icone-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-linha">
+      <div>
+        <p class="marca">Vaga x Currículo</p>
+        <p class="sub">Veja o que a vaga pede e o que o seu currículo já mostra</p>
+      </div>
+      <button id="instalar" class="botao-claro" hidden>Instalar</button>
+    </div>
+    <nav class="abas" role="tablist">
+      <button role="tab" class="aba ativa" data-tela="comparar" aria-selected="true">Comparar</button>
+      <button role="tab" class="aba" data-tela="resultado" aria-selected="false" disabled>Resultado</button>
+      <button role="tab" class="aba" data-tela="historico" aria-selected="false">Histórico</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Tela 1: entrada -->
+    <section id="tela-comparar" class="tela">
+      <div class="cartao">
+        <div class="cartao-topo">
+          <h2><span class="passo">1</span> Texto da vaga</h2>
+          <button class="link" id="exemplo">Usar exemplo</button>
+        </div>
+        <p class="dica">Abra a vaga, selecione todo o texto (requisitos e diferenciais) e cole aqui. O link sozinho não funciona.</p>
+        <textarea id="vaga" rows="9" placeholder="Cole aqui a descrição completa da vaga"></textarea>
+      </div>
+
+      <div class="cartao">
+        <div class="cartao-topo">
+          <h2><span class="passo">2</span> Seu currículo</h2>
+          <label class="botao-arquivo">
+            <input type="file" id="arquivo" accept=".pdf,.txt,application/pdf,text/plain">
+            Abrir PDF
+          </label>
+        </div>
+        <p class="dica" id="estado-arquivo">Envie o PDF ou cole o texto. Ele fica salvo só neste aparelho para as próximas vagas.</p>
+        <textarea id="curriculo" rows="9" placeholder="Cole aqui o texto do seu currículo"></textarea>
+        <label class="lembrar"><input type="checkbox" id="lembrar" checked> Lembrar meu currículo neste aparelho</label>
+      </div>
+
+      <button id="analisar" class="botao-principal">Comparar</button>
+      <p class="privacidade">Tudo é feito no seu aparelho. Nenhum texto é enviado para a internet.</p>
+    </section>
+
+    <!-- Tela 2: resultado -->
+    <section id="tela-resultado" class="tela" hidden>
+      <div class="cartao placar">
+        <div class="anel" id="anel" style="--p:0">
+          <span id="pct-obr">0%</span>
+          <small>obrigatórios</small>
+        </div>
+        <div class="placar-texto">
+          <p class="nivel" id="nivel"></p>
+          <p id="resumo"></p>
+          <p class="secundario" id="pct-des"></p>
+        </div>
+      </div>
+
+      <div class="aviso" id="aviso" hidden></div>
+
+      <div class="cartao">
+        <h2>O que a vaga pede</h2>
+        <div id="lista-obr"></div>
+        <h3 class="subtitulo" id="titulo-des">Diferenciais</h3>
+        <div id="lista-des"></div>
+      </div>
+
+      <div class="cartao" id="cartao-plano">
+        <h2>Como chegar mais perto</h2>
+        <p class="dica">Se você já tem a experiência, escreva no currículo com as palavras da vaga. Se não tem, este é o plano de estudo. Só coloque no currículo o que você realmente fez.</p>
+        <ol id="plano" class="plano"></ol>
+      </div>
+
+      <div class="cartao">
+        <div class="cartao-topo">
+          <h2>Palavras-chave da vaga</h2>
+          <button class="link" id="copiar">Copiar</button>
+        </div>
+        <p class="dica">Use as que forem verdade para você no resumo e nas experiências.</p>
+        <div id="palavras" class="etiquetas"></div>
+      </div>
+
+      <div class="cartao" id="cartao-outras">
+        <h2>Outras competências do seu currículo</h2>
+        <p class="dica">Aparecem no currículo, mas esta vaga não pede.</p>
+        <div id="outras" class="etiquetas"></div>
+      </div>
+
+      <button id="nova" class="botao-secundario">Comparar outra vaga</button>
+    </section>
+
+    <!-- Tela 3: histórico -->
+    <section id="tela-historico" class="tela" hidden>
+      <div class="cartao">
+        <div class="cartao-topo">
+          <h2>Vagas comparadas</h2>
+          <button class="link" id="limpar">Limpar</button>
+        </div>
+        <ul id="historico" class="historico"></ul>
+        <p class="dica" id="historico-vazio">Nenhuma vaga ainda. As comparações ficam salvas só neste aparelho.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="aviso-rapido" class="aviso-rapido" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
