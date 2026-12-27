@@ -67,17 +67,23 @@ function erroJanela(texto) { $("janela-erro").textContent = texto; return false;
 
 // ---------- WhatsApp ----------
 
-// Abre o WhatsApp com a mensagem pronta. Pacientes de demonstração têm telefone fictício:
-// para eles a mensagem só é mostrada na tela.
+// Mostra a mensagem para a secretária conferir e, então, abre o WhatsApp com o texto pronto.
+// O clique em "Abrir no WhatsApp" é direto do usuário, o que evita o bloqueio de janelas.
+// Pacientes de demonstração têm telefone fictício: para eles o WhatsApp não é aberto.
 function enviarWhatsApp(p, mensagem, aoEnviar) {
-  if (p.exemplo) {
-    abrirJanela("Mensagem pelo WhatsApp", `<div class="mensagem-previa">${esc(mensagem)}</div>
-      <p class="nota">Este paciente é de demonstração, com telefone fictício, então o WhatsApp não é aberto.
-      Para testar o envio, cadastre um paciente com o seu próprio número.</p>`, [{ texto: "Fechar" }]);
-    return;
-  }
-  window.open(linkWhatsApp(p.telefone, mensagem), "_blank", "noopener");
-  if (aoEnviar) aoEnviar();
+  const acoes = [{ texto: "Fechar" }, { texto: "Copiar mensagem", acao: () => {
+    navigator.clipboard?.writeText(mensagem).then(() => avisar("Mensagem copiada."), () => avisar("Não foi possível copiar."));
+    return false;
+  } }];
+  if (!p.exemplo) acoes.push({ texto: "Abrir no WhatsApp", classe: "whatsapp", acao: () => {
+    window.open(linkWhatsApp(p.telefone, mensagem), "_blank", "noopener");
+    if (aoEnviar) aoEnviar();
+    return true;
+  } });
+  const nota = p.exemplo
+    ? "Este paciente é de demonstração, com telefone fictício, então o WhatsApp não é aberto. Para testar o envio, cadastre um paciente com o seu próprio número."
+    : `Para ${esc(p.nome)} · ${formatarTelefone(p.telefone)}. Se a conversa já estiver aberta no WhatsApp com outro texto digitado, apague o rascunho antes de enviar.`;
+  abrirJanela("Mensagem pelo WhatsApp", `<div class="mensagem-previa">${esc(mensagem)}</div><p class="nota">${nota}</p>`, acoes);
 }
 
 // ---------- Navegação ----------
