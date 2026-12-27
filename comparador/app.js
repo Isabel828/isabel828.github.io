@@ -1,6 +1,6 @@
 import { Comparador, tituloDaVaga, extrairDados, compararSalario, montarResumo } from "./motor.js";
 import { analisarComIA, escreverComIA, perguntasComIA, MODELOS_PADRAO } from "./ia.js";
-import { montarPdf, MODELOS } from "./pdf.js";
+import { montarPdf, MODELOS, CORES, ESTILO_PADRAO } from "./pdf.js";
 import { detectarATS, verificarCurriculoATS, vagasSemelhantes, resumoReaproveitado, separarVagas } from "./ats.js";
 import { nomeDoCurriculo, montarMensagem, montarCarta, perguntasEntrevista, agregarMercado, linksBusca, montarCurriculoAjustado, UFS, TIPOS_CONTRATO } from "./textos.js";
 
@@ -11,6 +11,7 @@ const STATUS = [
   { id: "salva", nome: "Salva" },
   { id: "candidatei", nome: "Me candidatei" },
   { id: "entrevista", nome: "Entrevista" },
+  { id: "proposta", nome: "Proposta" },
   { id: "aprovada", nome: "Aprovada" },
   { id: "recusada", nome: "Recusada" },
 ];
@@ -403,6 +404,7 @@ async function candidatar(reg) {
   try {
     const cv = textoDoCv(reg);
     await gerarPdf(montarCurriculoAjustado({ texto: cv, resumo: resumoPadrao(reg).texto, resultado: reg.resultado, comparador }), reg.titulo, modeloAtual());
+    marcarDoc(reg, "curriculo");
     if (reg.status === "salva") {
       reg.status = "candidatei";
       reg.statusData = hoje();
@@ -649,7 +651,7 @@ function desenharHistorico() {
   const contagem = Object.fromEntries(STATUS.map((s) => [s.id, lista.filter((h) => (h.status || "salva") === s.id).length]));
   const resumo = $("resumo-vagas");
   resumo.replaceChildren();
-  for (const [rotulo, valor] of [["Comparadas", lista.length], ["Candidaturas", contagem.candidatei + contagem.entrevista + contagem.aprovada + contagem.recusada], ["Entrevistas", contagem.entrevista + contagem.aprovada]]) {
+  for (const [rotulo, valor] of [["Comparadas", lista.length], ["Candidaturas", contagem.candidatei + contagem.entrevista + contagem.proposta + contagem.aprovada + contagem.recusada], ["Entrevistas", contagem.entrevista + contagem.proposta + contagem.aprovada]]) {
     const b = el("div", "numero");
     b.append(el("strong", null, String(valor)), el("span", null, rotulo));
     resumo.append(b);
@@ -683,15 +685,58 @@ function desenharHistorico() {
     linha2.append(el("span", `mini status-${status.id}`, status.nome), ` ${dataCurta(h.data)}`);
     if (h.dados?.modalidade) linha2.append(` · ${h.dados.modalidade}`);
     if (ids.has(h.id)) linha2.append(el("span", "verificar", " · verificar hoje"));
-    texto.append(el("div", "titulo", h.titulo), linha2);
+    texto.append(el("div", "titulo", h.titulo), linha2, selosDocs(h));
     b.append(texto, el("span", "nota", pct(notaDe(h.resultado))));
     b.addEventListener("click", () => abrirResultado(h));
     li.append(b);
     ul.append(li);
   }
+  desenharQuadro(visiveis);
   atualizarContador();
   desenharMercado();
 }
+
+// ---------- quadro de candidaturas ----------
+let vista = "lista";
+function desenharQuadro(visiveis) {
+  $("historico").hidden = vista !== "lista";
+  const quadro = $("quadro");
+  quadro.hidden = vista !== "quadro";
+  document.querySelectorAll("[data-vista]").forEach((b) => b.classList.toggle("ativo", b.dataset.vista === vista));
+  if (vista !== "quadro") return;
+  quadro.replaceChildren();
+  STATUS.forEach((s, i) => {
+    const coluna = el("section", `coluna status-${s.id}`);
+    const doStatus = visiveis.filter((h) => (h.status || "salva") === s.id);
+    const topo = el("header");
+    topo.append(el("strong", null, s.nome), el("span", "contagem", String(doStatus.length)));
+    coluna.append(topo);
+    if (!doStatus.length) coluna.append(el("p", "vazio", "Nenhuma vaga"));
+    for (const h of doStatus) {
+      const cartao = el("article", "cartao-vaga");
+      const abrir = el("button", "abrir");
+      abrir.append(el("span", "titulo", h.titulo), el("span", "nota", pct(notaDe(h.resultado))));
+      abrir.addEventListener("click", () => abrirResultado(h));
+      const mover = el("div", "mover");
+      const passo = (delta, rotulo) => {
+        const destino = STATUS[i + delta];
+        const b = el("button", "seta", rotulo);
+        b.disabled = !destino;
+        b.setAttribute("aria-label", destino ? `Mover para ${destino.nome}` : "");
+        b.addEventListener("click", () => {
+          h.status = destino.id; h.statusData = hoje();
+          salvarRegistro(h); desenharHistorico();
+        });
+        return b;
+      };
+      mover.append(passo(-1, "‹"), selosDocs(h), passo(1, "›"));
+      cartao.append(abrir, mover);
+      coluna.append(cartao);
+    }
+    quadro.append(coluna);
+  });
+}
+document.querySelectorAll("[data-vista]").forEach((b) => b.addEventListener("click", () => { vista = b.dataset.vista; desenharHistorico(); }));
 
 // ---------- buscar vagas ----------
 function buscaSalva() { return { termo: "", onde: "remoto", uf: "MA", cidade: "", contrato: "", ...(ajustes().busca || {}) }; }
@@ -797,6 +842,18 @@ document.querySelectorAll(".ferramenta").forEach((b) => b.addEventListener("clic
   abrirFerramenta(b.dataset.ferramenta);
 }));
 const temIA = () => { const a = ajustes(); return a.iaAtiva && a.chave; };
+function marcarDoc(registro, tipo) {
+  registro.docs = { ...(registro.docs || {}), [tipo]: hoje() };
+  salvarRegistro(registro);
+}
+function selosDocs(h) {
+  const caixa = el("span", "docs");
+  for (const [tipo, nome] of [["curriculo", "Currículo"], ["carta", "Carta"], ["mensagem", "Mensagem"]]) {
+    if (tipo === "mensagem" && !h.docs?.mensagem) continue;
+    caixa.append(el("span", `doc ${h.docs?.[tipo] ? "pronto" : ""}`, `${h.docs?.[tipo] ? "✓" : "○"} ${nome}`));
+  }
+  return caixa;
+}
 function guardarTexto(registro, chave, valor) {
   registro.textos = { ...(registro.textos || {}), [chave]: valor };
   salvarRegistro(registro);
@@ -827,6 +884,14 @@ function abrirFerramenta(tipo) {
       escolha.append(c);
     }
     painel.append(el("p", "rotulo-campo", "Modelo (fica salvo para os próximos)"), escolha);
+    const caixaPrevia = el("div", "previa");
+    const atualizarPrevia = () => previa(caixaPrevia, montarCurriculoAjustado({ texto: cv, resumo: reg.textos?.resumoPdf ?? padrao.texto, resultado: reg.resultado, comparador }), modeloAtual());
+    const estilo = el("details", "estilo-painel");
+    estilo.append(el("summary", null, "Cor, fonte, espaçamento e foto"));
+    const caixaEstilo = el("div");
+    desenharEstilo(caixaEstilo, atualizarPrevia);
+    estilo.append(caixaEstilo);
+    painel.append(estilo);
     const campo = el("label", "campo", "Resumo profissional que vai no topo do PDF");
     const area = el("textarea");
     area.rows = 5;
@@ -835,11 +900,14 @@ function abrirFerramenta(tipo) {
     campo.append(area);
     if (padrao.origem) campo.append(el("span", "origem", padrao.origem));
     const estrutura = montarCurriculoAjustado({ texto: cv, resumo: "", resultado: reg.resultado, comparador });
+    area.addEventListener("change", atualizarPrevia);
     painel.append(campo, el("p", "dica", "As competências pedidas pela vaga que você tem vêm primeiro. Experiência, formação e projetos ficam como estão no seu currículo."));
+    painel.append(caixaPrevia);
+    atualizarPrevia();
     if (estrutura.semTitulos) painel.append(el("p", "aviso", "Não encontrei títulos de seção no seu currículo (como Experiência ou Formação). O PDF vai ter o texto na ordem original."));
     botao("Gerar PDF", "botao-principal pequeno", async (e) => {
       e.target.disabled = true; e.target.textContent = "Gerando...";
-      try { await gerarPdf(montarCurriculoAjustado({ texto: cv, resumo: area.value, resultado: reg.resultado, comparador }), reg.titulo, modeloAtual()); avisar("PDF pronto"); }
+      try { await gerarPdf(montarCurriculoAjustado({ texto: cv, resumo: area.value, resultado: reg.resultado, comparador }), reg.titulo, modeloAtual()); marcarDoc(reg, "curriculo"); avisar("PDF pronto"); }
       catch (erro) { console.error(erro); avisar(navigator.onLine ? "Não consegui gerar o PDF" : "Sem internet, o gerador de PDF só funciona se já foi usado antes"); }
       finally { e.target.disabled = false; e.target.textContent = "Gerar PDF"; }
     });
@@ -854,7 +922,7 @@ function abrirFerramenta(tipo) {
     area.value = reg.textos?.[tipo] ?? modelo();
     area.addEventListener("change", () => guardarTexto(reg, tipo, area.value));
     painel.append(area);
-    botao("Copiar", "botao-principal pequeno", () => copiar(area.value, "Texto copiado"));
+    botao("Copiar", "botao-principal pequeno", () => { copiar(area.value, "Texto copiado"); marcarDoc(reg, tipo); });
     if (temIA()) {
       botao("Escrever com IA", "botao-secundario pequeno", async (e) => {
         const a = ajustes();
@@ -922,10 +990,135 @@ async function lerFonte(arquivo) {
   return fontesCarregadas[arquivo];
 }
 
+function estiloAtual() { return { ...ESTILO_PADRAO, ...(ajustes().estilo || {}) }; }
+function salvarEstilo(mudancas) { salvarAjustes({ estilo: { ...estiloAtual(), ...mudancas } }); }
+
+/** Recorta a foto em quadrado, deixa redonda e reduz para 400 px. */
+async function prepararFoto(arquivo) {
+  const imagem = await createImageBitmap(arquivo);
+  const lado = Math.min(imagem.width, imagem.height);
+  const tela = document.createElement("canvas");
+  tela.width = tela.height = 400;
+  const ctx = tela.getContext("2d");
+  ctx.beginPath(); ctx.arc(200, 200, 200, 0, Math.PI * 2); ctx.clip();
+  ctx.drawImage(imagem, (imagem.width - lado) / 2, (imagem.height - lado) / 2, lado, lado, 0, 0, 400, 400);
+  return tela.toDataURL("image/png");
+}
+
+/** Controles de estilo do currículo. aoMudar é chamado depois de cada mudança salva. */
+function desenharEstilo(caixa, aoMudar) {
+  const e = estiloAtual();
+  caixa.replaceChildren();
+  const mudar = (m) => { salvarEstilo(m); aoMudar?.(); };
+
+  caixa.append(el("p", "rotulo-campo", "Cor de destaque"));
+  const cores = el("div", "cores");
+  for (const c of CORES) {
+    const b = el("button", `cor ${e.cor.toLowerCase() === c.hex ? "ativo" : ""}`);
+    b.style.background = c.hex; b.title = c.nome; b.setAttribute("aria-label", c.nome);
+    b.addEventListener("click", () => { mudar({ cor: c.hex }); desenharEstilo(caixa, aoMudar); });
+    cores.append(b);
+  }
+  const livre = el("label", `cor livre ${CORES.some((c) => c.hex === e.cor.toLowerCase()) ? "" : "ativo"}`);
+  livre.title = "Escolher outra cor";
+  const seletor = el("input"); seletor.type = "color"; seletor.value = e.cor;
+  seletor.addEventListener("change", () => { mudar({ cor: seletor.value }); desenharEstilo(caixa, aoMudar); });
+  livre.append(seletor, el("span", null, "+"));
+  cores.append(livre);
+  caixa.append(cores);
+
+  const linha = (rotulo, controle) => { const l = el("label", "campo", rotulo); l.append(controle); caixa.append(l); };
+  const escolha = (valor, opcoes, chave) => {
+    const s = el("select");
+    for (const [v, n] of opcoes) s.append(new Option(n, v));
+    s.value = valor;
+    s.addEventListener("change", () => mudar({ [chave]: s.value }));
+    return s;
+  };
+  linha("Fonte", escolha(e.fonte, [["lato", "Lato (moderna)"], ["misto", "Títulos serifados e texto em Lato"], ["crimson", "Crimson Text (clássica)"]], "fonte"));
+  const deslizar = (rotulo, chave, min, max) => {
+    const l = el("label", "campo deslizante");
+    const topo = el("span", "rotulo-linha");
+    const valor = el("span", "valor", `${Math.round(e[chave] * 100)}%`);
+    topo.append(rotulo, valor);
+    const r = el("input"); r.type = "range"; r.min = min; r.max = max; r.step = 0.05; r.value = e[chave];
+    r.addEventListener("input", () => { valor.textContent = `${Math.round(r.value * 100)}%`; });
+    r.addEventListener("change", () => mudar({ [chave]: Number(r.value) }));
+    l.append(topo, r);
+    caixa.append(l);
+  };
+  deslizar("Tamanho do texto", "tamanho", 0.85, 1.15);
+  deslizar("Espaço entre seções", "espSecoes", 0.5, 1.6);
+  deslizar("Espaço entre linhas", "espLinhas", 0.85, 1.3);
+  deslizar("Margem da página", "margem", 0.7, 1.4);
+
+  caixa.append(el("p", "rotulo-campo", "Alinhamento"));
+  const alin = el("div", "seletor");
+  for (const [v, n] of [[false, "À esquerda"], [true, "Justificado"]]) {
+    const b = el("button", `chip pequeno ${e.justificado === v ? "ativo" : ""}`, n);
+    b.addEventListener("click", () => { mudar({ justificado: v }); desenharEstilo(caixa, aoMudar); });
+    alin.append(b);
+  }
+  caixa.append(alin);
+  linha("Títulos das seções", escolha(e.idioma, [["pt", "Em português"], ["en", "Em inglês (o texto continua como está)"]], "idioma"));
+
+  caixa.append(el("p", "rotulo-campo", "Foto (opcional)"));
+  const fotoLinha = el("div", "foto-linha");
+  if (e.foto) { const img = el("img", "foto-mini"); img.src = e.foto; img.alt = "Sua foto"; fotoLinha.append(img); }
+  const enviar = el("label", "botao-arquivo", e.foto ? "Trocar foto" : "Enviar foto");
+  const arquivo = el("input"); arquivo.type = "file"; arquivo.accept = "image/*";
+  arquivo.addEventListener("change", async () => {
+    const f = arquivo.files[0];
+    if (!f) return;
+    try { mudar({ foto: await prepararFoto(f) }); desenharEstilo(caixa, aoMudar); avisar("Foto salva neste aparelho"); }
+    catch { avisar("Não consegui abrir essa imagem"); }
+  });
+  enviar.append(arquivo);
+  fotoLinha.append(enviar);
+  if (e.foto) {
+    const tirar = el("button", "link perigo", "Remover");
+    tirar.addEventListener("click", () => { mudar({ foto: null }); desenharEstilo(caixa, aoMudar); });
+    fotoLinha.append(tirar);
+  }
+  caixa.append(fotoLinha);
+  if (e.foto) deslizar("Tamanho da foto", "tamanhoFoto", 0.7, 1.3);
+  caixa.append(el("p", "dica", "No Brasil a foto é opcional. O modelo ATS simples nunca usa foto, e muitos sistemas ignoram imagens."));
+
+  const redefinir = el("button", "link", "Voltar ao estilo padrão");
+  redefinir.addEventListener("click", () => { salvarAjustes({ estilo: { ...ESTILO_PADRAO, foto: estiloAtual().foto } }); desenharEstilo(caixa, aoMudar); aoMudar?.(); });
+  caixa.append(redefinir);
+}
+
+/** Desenha a primeira página do PDF numa imagem, para ver antes de baixar. */
+async function previa(alvo, cv, modelo) {
+  alvo.replaceChildren(el("p", "carregando", "Montando a prévia..."));
+  try {
+    const JsPDF = await carregarJsPDF();
+    const doc = await montarPdf(JsPDF, cv, modelo, lerFonte, estiloAtual());
+    const pdfjs = await import(`${PDFJS}/pdf.min.mjs`);
+    pdfjs.GlobalWorkerOptions.workerSrc = `${PDFJS}/pdf.worker.min.mjs`;
+    const pdf = await pdfjs.getDocument({ data: doc.output("arraybuffer") }).promise;
+    const pagina = await pdf.getPage(1);
+    const largura = Math.min(alvo.clientWidth || 340, 520);
+    const vp = pagina.getViewport({ scale: 1 });
+    const escala = (largura / vp.width) * (window.devicePixelRatio || 1);
+    const viewport = pagina.getViewport({ scale: escala });
+    const tela = document.createElement("canvas");
+    tela.width = viewport.width; tela.height = viewport.height;
+    tela.style.width = `${largura}px`;
+    await pagina.render({ canvasContext: tela.getContext("2d"), viewport }).promise;
+    const rodape = el("p", "dica", pdf.numPages > 1 ? `Página 1 de ${pdf.numPages}.` : "1 página.");
+    alvo.replaceChildren(tela, rodape);
+  } catch (erro) {
+    console.error(erro);
+    alvo.replaceChildren(el("p", "erro", navigator.onLine ? "Não consegui montar a prévia." : "Sem internet, a prévia só funciona se já foi usada antes."));
+  }
+}
+
 /** Currículo em PDF no modelo escolhido (ver pdf.js). */
 async function gerarPdf(cv, tituloVaga, modelo = "moderno") {
   const JsPDF = await carregarJsPDF();
-  const doc = await montarPdf(JsPDF, cv, modelo, lerFonte);
+  const doc = await montarPdf(JsPDF, cv, modelo, lerFonte, estiloAtual());
   const limpar = (t) => t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40);
   doc.save(`Curriculo_${limpar(cv.nome)}_${limpar(tituloVaga)}.pdf`);
 }
@@ -951,6 +1144,7 @@ function desenharAjustes() {
     b.addEventListener("click", () => { salvarAjustes({ modelo_cv: m.id }); desenharAjustes(); avisar(`Modelo ${m.nome} salvo`); });
     modelos.append(b);
   }
+  desenharEstilo($("estilo-ajustes"));
   let bytes = 0;
   try { for (const k of Object.values(K)) bytes += (localStorage.getItem(k) || "").length * 2; } catch { /* ignore */ }
   $("espaco").textContent = `Espaço usado: ${(bytes / 1024 / 1024).toFixed(2).replace(".", ",")} MB, com ${historico().length} vagas salvas. Não há limite de vagas no app; o navegador costuma liberar cerca de 5 MB, o que dá para milhares de vagas.`;

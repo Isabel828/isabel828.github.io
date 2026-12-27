@@ -236,11 +236,16 @@
             <option value="compativeis">Mais compatíveis</option>
           </select>
         </label>
-        <button class="link" id="atualizar-vagas">Atualizar comparações</button>
+        <div class="seletor vistas" role="tablist" aria-label="Jeito de ver">
+          <button class="chip pequeno ativo" data-vista="lista">Lista</button>
+          <button class="chip pequeno" data-vista="quadro">Quadro</button>
+        </div>
       </div>
+      <button class="link" id="atualizar-vagas">Atualizar comparações com meus currículos</button>
       <div class="filtros" id="filtros" role="tablist" aria-label="Filtrar vagas"></div>
       <div class="cartao">
         <ul id="historico" class="historico"></ul>
+        <div id="quadro" class="quadro" hidden></div>
         <p class="dica" id="historico-vazio">Nenhuma vaga ainda. As vagas comparadas ficam salvas só neste aparelho.</p>
       </div>
     </section>
@@ -259,6 +264,12 @@
         <h2>Modelo de currículo</h2>
         <p class="dica">O modelo escolhido vale para todos os PDFs que o app gerar.</p>
         <div class="modelos" id="modelos"></div>
+      </div>
+
+      <div class="cartao">
+        <h2>Estilo do currículo</h2>
+        <p class="dica">Vale para todos os modelos. Na hora de gerar o PDF você vê a prévia.</p>
+        <div id="estilo-ajustes"></div>
       </div>
 
       <div class="cartao">
