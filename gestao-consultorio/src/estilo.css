@@ -61,14 +61,19 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 .marca span:not(.marca-sinal) { display: block; font-size: 12px; color: var(--fraco); }
 
 /* Entrada: painel escuro com ilustração à esquerda e formulário à direita */
-.entrada { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(420px, 560px); background: #fff; }
+.entrada { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(420px, 1fr); background: #fff; }
 .entrada-lado { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 56px clamp(32px, 6vw, 88px);
-  background: #1f2b3a url("fundo-entrada.svg?v=202612270811") center / cover no-repeat; color: #dfe6ee; }
+  background:
+    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.07) 1.3px, transparent 0) 0 0 / 28px 28px,
+    linear-gradient(135deg, #2f4d72 0%, #1f2b3a 70%);
+  color: #dfe6ee; align-items: center; }
+.entrada-lado > * { width: 100%; max-width: 560px; }
+.entrada-ilustracao { display: block; height: auto; margin-top: 36px; max-height: 32vh; object-fit: contain; object-position: left; }
 .entrada-lado .marca strong { color: #fff; }
 .entrada-lado .marca span:not(.marca-sinal) { color: #9fb0c4; }
 .entrada-lado .marca-sinal { background: #3d6390; }
-.entrada-lado h2 { font-size: 30px; line-height: 1.25; font-weight: 600; margin: 40px 0 22px; color: #fff; max-width: 520px; }
-.entrada-lado ul { list-style: none; padding: 0; margin: 0; max-width: 480px; }
+.entrada-lado h2 { font-size: 28px; line-height: 1.25; font-weight: 600; margin: 32px 0 18px; color: #fff; }
+.entrada-lado ul { list-style: none; padding: 0; margin: 0; }
 .entrada-lado li { padding: 10px 0 10px 24px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); position: relative; color: #c8d3df; }
 .entrada-lado li::before { content: ""; position: absolute; left: 2px; top: 19px; width: 10px; height: 2px; background: #7fa3cc; }
 .entrada-caixa { display: flex; flex-direction: column; justify-content: center; padding: 48px clamp(28px, 5vw, 64px); width: 100%; background: #fff; }
@@ -279,7 +284,7 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
 @media (max-width: 900px) {
   .entrada { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .entrada-lado { padding: 18px 24px; }
-  .entrada-lado h2, .entrada-lado ul { display: none; }
+  .entrada-lado h2, .entrada-lado ul, .entrada-ilustracao { display: none; }
   .entrada-caixa { justify-content: flex-start; padding: 32px 24px; }
   .diagnostico.duas { columns: 1; }
 }
@@ -288,3 +293,4 @@ code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-siz
 .linha-dupla input { width: 100%; min-width: 0; }
 .formas { border-top: 1px solid var(--linha); margin-top: 12px; padding-top: 12px; }
 .formas .rotulo { display: block; font-size: 12px; color: var(--suave); margin-bottom: 8px; }
+@media (max-height: 640px) { .entrada-ilustracao { display: none; } }

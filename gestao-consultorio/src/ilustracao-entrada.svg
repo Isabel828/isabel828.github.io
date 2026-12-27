@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="340" viewBox="0 0 560 340">
+  <!-- Esboço das telas do sistema, mostrado inteiro na tela de entrada -->
+  <g fill="none" stroke="#ffffff" stroke-width="1.5">
+    <!-- janela -->
+    <rect x="1" y="1" width="558" height="338" rx="10" fill="#ffffff" fill-opacity="0.04" stroke-opacity="0.22"/>
+    <line x1="1" y1="30" x2="559" y2="30" stroke-opacity="0.16"/>
+    <g fill="#ffffff" fill-opacity="0.3" stroke="none"><circle cx="18" cy="16" r="4"/><circle cx="32" cy="16" r="4"/><circle cx="46" cy="16" r="4"/></g>
+    <!-- menu lateral -->
+    <rect x="1" y="30" width="110" height="309" fill="#ffffff" fill-opacity="0.05" stroke="none"/>
+    <g fill="#ffffff" stroke="none">
+      <rect x="16" y="46" width="24" height="24" rx="4" fill-opacity="0.35"/>
+      <rect x="46" y="51" width="50" height="7" rx="3" fill-opacity="0.3"/>
+      <rect x="16" y="92" width="70" height="7" rx="3" fill-opacity="0.18"/>
+      <rect x="16" y="112" width="58" height="7" rx="3" fill-opacity="0.18"/>
+      <rect x="10" y="126" width="92" height="20" rx="4" fill-opacity="0.12"/>
+      <rect x="16" y="133" width="64" height="7" rx="3" fill-opacity="0.3"/>
+      <rect x="16" y="158" width="52" height="7" rx="3" fill-opacity="0.18"/>
+      <rect x="16" y="178" width="66" height="7" rx="3" fill-opacity="0.18"/>
+      <rect x="16" y="198" width="48" height="7" rx="3" fill-opacity="0.18"/>
+    </g>
+    <!-- faixa de números -->
+    <rect x="126" y="44" width="418" height="58" rx="6" fill="#ffffff" fill-opacity="0.05" stroke-opacity="0.16"/>
+    <g stroke-opacity="0.14"><line x1="230" y1="44" x2="230" y2="102"/><line x1="335" y1="44" x2="335" y2="102"/><line x1="440" y1="44" x2="440" y2="102"/></g>
+    <g fill="#ffffff" stroke="none">
+      <rect x="140" y="56" width="44" height="6" rx="3" fill-opacity="0.22"/><rect x="140" y="70" width="70" height="14" rx="3" fill-opacity="0.42"/>
+      <rect x="244" y="56" width="44" height="6" rx="3" fill-opacity="0.22"/><rect x="244" y="70" width="50" height="12" rx="3" fill-opacity="0.32"/>
+      <rect x="349" y="56" width="44" height="6" rx="3" fill-opacity="0.22"/><rect x="349" y="70" width="40" height="12" rx="3" fill-opacity="0.32"/>
+      <rect x="454" y="56" width="44" height="6" rx="3" fill-opacity="0.22"/><rect x="454" y="70" width="56" height="12" rx="3" fill-opacity="0.32"/>
+    </g>
+    <!-- gráfico de faturamento -->
+    <rect x="126" y="114" width="250" height="210" rx="6" fill="#ffffff" fill-opacity="0.05" stroke-opacity="0.16"/>
+    <rect x="140" y="128" width="90" height="7" rx="3" fill="#ffffff" fill-opacity="0.3" stroke="none"/>
+    <line x1="140" y1="300" x2="362" y2="300" stroke-opacity="0.2"/>
+    <g fill="#8fb3dc" stroke="none" fill-opacity="0.75">
+      <rect x="150" y="240" width="22" height="60" rx="2"/><rect x="186" y="170" width="22" height="130" rx="2"/>
+      <rect x="222" y="232" width="22" height="68" rx="2"/><rect x="258" y="252" width="22" height="48" rx="2"/>
+      <rect x="294" y="214" width="22" height="86" rx="2"/><rect x="330" y="262" width="22" height="38" rx="2"/>
+    </g>
+    <!-- hoje na clínica -->
+    <rect x="388" y="114" width="156" height="128" rx="6" fill="#ffffff" fill-opacity="0.05" stroke-opacity="0.16"/>
+    <rect x="400" y="128" width="72" height="7" rx="3" fill="#ffffff" fill-opacity="0.3" stroke="none"/>
+    <g stroke-opacity="0.12"><line x1="400" y1="170" x2="532" y2="170"/><line x1="400" y1="198" x2="532" y2="198"/><line x1="400" y1="226" x2="532" y2="226"/></g>
+    <g fill="#ffffff" stroke="none">
+      <rect x="400" y="152" width="26" height="8" rx="2" fill-opacity="0.35"/><rect x="432" y="152" width="50" height="8" rx="2" fill-opacity="0.2"/>
+      <rect x="400" y="180" width="26" height="8" rx="2" fill-opacity="0.35"/><rect x="432" y="180" width="42" height="8" rx="2" fill-opacity="0.2"/>
+      <rect x="400" y="208" width="26" height="8" rx="2" fill-opacity="0.35"/><rect x="432" y="208" width="56" height="8" rx="2" fill-opacity="0.2"/>
+    </g>
+    <g stroke="none">
+      <rect x="496" y="150" width="36" height="12" rx="6" fill="#7fd1a0" fill-opacity="0.55"/>
+      <rect x="496" y="178" width="36" height="12" rx="6" fill="#7fd1a0" fill-opacity="0.55"/>
+      <rect x="496" y="206" width="36" height="12" rx="6" fill="#f0c27b" fill-opacity="0.6"/>
+    </g>
+    <!-- linha do NPS -->
+    <rect x="388" y="254" width="156" height="70" rx="6" fill="#ffffff" fill-opacity="0.05" stroke-opacity="0.16"/>
+    <polyline points="402,304 425,290 448,296 471,280 494,286 518,270 530,274" stroke="#8fb3dc" stroke-opacity="0.9" stroke-width="2"/>
+    <g fill="#8fb3dc" stroke="none"><circle cx="402" cy="304" r="3"/><circle cx="448" cy="296" r="3"/><circle cx="494" cy="286" r="3"/><circle cx="530" cy="274" r="3"/></g>
+  </g>
+</svg>

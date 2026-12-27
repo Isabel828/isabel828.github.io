@@ -8,21 +8,21 @@ import {
   mensagemCobranca, mensagemLembrete, mensagemOrcamento, mensagemRetorno, normalizarTelefone, orcamentoVencido, paraCSV,
   pode, proximoId, rankingProcedimentos, retornosPendentes, saldoOrcamento, situacaoPagamento, somarDias,
   telefoneDuplicado, totalOrcamento, validarPaciente, valorPago,
-} from "./logica.js?v=202612270811";
+} from "./logica.js?v=202612270825";
 import {
   TIPOS_MOVIMENTO, ajustarLote, aplicarBaixa, consumoNoPeriodo, custoMateriais, formatarQuantidade, lotesDoPaciente, lotesEmAlerta,
   pacientesDoLote, planejarBaixa, registrarEntrada, situacaoEstoque, validarEntrada, valorEmEstoque,
-} from "./estoque.js?v=202612270811";
+} from "./estoque.js?v=202612270825";
 import {
   ACESSOS_DEMONSTRACAO, autenticar, criarUsuario, normalizarEmail, podeDesativar, problemaNaSenha, registrarAcao, segundosBloqueado,
   trocarSenha, validarUsuario,
-} from "./usuarios.js?v=202612270811";
-import { CONVITE_DEMONSTRACAO, criarDemonstracao } from "./demonstracao.js?v=202612270811";
+} from "./usuarios.js?v=202612270825";
+import { CONVITE_DEMONSTRACAO, criarDemonstracao } from "./demonstracao.js?v=202612270825";
 import {
   CONFIRMACAO, GRUPOS_NPS, calcularNPS, classificarNota, faltasPorConfirmacao, mensagemPesquisa, notaPorProcedimento, npsPorMes,
   pesquisasNoPeriodo, pesquisasPendentes, registrarPesquisa, remarcar, resumoDoDia, situacaoConfirmacao, zonaNPS,
-} from "./satisfacao.js?v=202612270811";
-import { SITUACAO_CONVITE, aceitarConvite, criarClinicaVazia, criarConvite, iniciais, normalizarCodigo, situacaoConvite, validarClinica } from "./clinica.js?v=202612270811";
+} from "./satisfacao.js?v=202612270825";
+import { SITUACAO_CONVITE, aceitarConvite, criarClinicaVazia, criarConvite, iniciais, normalizarCodigo, situacaoConvite, validarClinica } from "./clinica.js?v=202612270825";
 
 const hoje = () => new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);   // Horário de Brasília/Fortaleza
 
