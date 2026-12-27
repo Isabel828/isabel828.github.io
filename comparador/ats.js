@@ -158,3 +158,25 @@ export function resumoReaproveitado(registro, historico) {
 export function separarVagas(texto) {
   return texto.split(/^\s*(?:-{3,}|={3,}|_{3,})\s*$/m).map((v) => v.trim()).filter((v) => v.length >= 40);
 }
+
+/**
+ * Vagas do dia: compara cada vaga com todos os currículos salvos e ordena pela melhor aderência.
+ * A descrição que vem das fontes costuma ser um trecho, então a nota é uma estimativa.
+ */
+export function ranquearVagas(vagas, curriculos, comparador, { ocultas = [], jaComparadas = [] } = {}) {
+  const esconder = new Set(ocultas);
+  const links = new Set(jaComparadas.filter(Boolean));
+  return vagas
+    .filter((v) => !esconder.has(v.id))
+    .map((v) => {
+      const texto = `${v.titulo}\n${v.descricao || ""}`;
+      let melhor = null;
+      for (const cv of curriculos) {
+        const r = comparador.comparar(texto, cv.texto);
+        const nota = r.coberturaObrigatoria ?? r.coberturaDesejavel;
+        if (melhor === null || (nota ?? -1) > (melhor.nota ?? -1)) melhor = { nota, cvId: cv.id, cvNome: cv.nome, faltando: r.obrigatoriosFaltando };
+      }
+      return { ...v, texto, nota: melhor?.nota ?? null, cvId: melhor?.cvId, cvNome: melhor?.cvNome, faltando: melhor?.faltando || [], comparada: links.has(v.link) };
+    })
+    .sort((a, b) => (b.nota ?? -1) - (a.nota ?? -1) || (b.publicada || "").localeCompare(a.publicada || ""));
+}

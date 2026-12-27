@@ -1,0 +1,36 @@
+name: Vagas do dia
+
+on:
+  schedule:
+    - cron: "17 9 * * *"   # todo dia às 6h17 em São Luís
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["comparador/busca-vagas.json", "scripts/buscar_vagas.py"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vagas-do-dia
+  cancel-in-progress: false
+
+jobs:
+  buscar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Buscar vagas
+        env:
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+        run: python scripts/buscar_vagas.py
+      - name: Salvar a lista
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add comparador/vagas-do-dia.json
+          git diff --cached --quiet || (git commit -m "Vagas do dia" && git push)

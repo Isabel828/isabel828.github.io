@@ -1,7 +1,7 @@
 import { Comparador, tituloDaVaga, extrairDados, compararSalario, montarResumo } from "./motor.js";
 import { analisarComIA, escreverComIA, perguntasComIA, MODELOS_PADRAO } from "./ia.js";
 import { montarPdf, MODELOS, CORES, ESTILO_PADRAO } from "./pdf.js";
-import { detectarATS, verificarCurriculoATS, vagasSemelhantes, resumoReaproveitado, separarVagas } from "./ats.js";
+import { detectarATS, verificarCurriculoATS, vagasSemelhantes, resumoReaproveitado, separarVagas, ranquearVagas } from "./ats.js";
 import { nomeDoCurriculo, montarMensagem, montarCarta, perguntasEntrevista, agregarMercado, linksBusca, montarCurriculoAjustado, UFS, TIPOS_CONTRATO } from "./textos.js";
 
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168";
@@ -86,7 +86,7 @@ function mostrar(tela) {
     aba.setAttribute("aria-selected", String(ativa));
   }
   for (const nome of ["comparar", "resultado", "historico", "ajustes"]) $(`tela-${nome}`).hidden = nome !== tela;
-  if (tela === "historico") { desenharBusca(); desenharHistorico(); }
+  if (tela === "historico") { desenharBusca(); desenharHistorico(); desenharVagasDoDia(); }
   if (tela === "ajustes") desenharAjustes();
   if (tela === "comparar") desenharLembretes();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -695,6 +695,79 @@ function desenharHistorico() {
   atualizarContador();
   desenharMercado();
 }
+
+// ---------- vagas do dia ----------
+let vagasDoDia = null;
+let filtroDia = "todas";
+let limiteDia = 10;
+async function carregarVagasDoDia() {
+  if (vagasDoDia) return vagasDoDia;
+  try {
+    const r = await fetch("vagas-do-dia.json", { cache: "no-cache" });
+    vagasDoDia = r.ok ? await r.json() : { vagas: [] };
+  } catch { vagasDoDia = { vagas: [] }; }
+  return vagasDoDia;
+}
+async function desenharVagasDoDia() {
+  const dados = await carregarVagasDoDia();
+  const resumo = $("dia-resumo");
+  const lista = $("dia-lista");
+  lista.replaceChildren();
+  $("dia-filtros").replaceChildren();
+  $("dia-mais").hidden = true;
+  if (!dados.vagas?.length) {
+    $("dia-atualizado").textContent = "";
+    resumo.textContent = "Ainda não há vagas buscadas. O robô do app busca vagas novas todo dia de manhã; elas aparecem aqui.";
+    return;
+  }
+  $("dia-atualizado").textContent = `Atualizado ${new Date(dados.atualizado).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}`;
+  const cvs = curriculos();
+  if (!cvs.length) { resumo.textContent = `${dados.vagas.length} vagas novas. Salve seu currículo em Comparar para ver quais combinam com você.`; return; }
+  const ocultas = ajustes().vagasOcultas || [];
+  const todas = ranquearVagas(dados.vagas, cvs, comparador, { ocultas, jaComparadas: historico().map((h) => h.link) });
+  const filtros = [["todas", "Todas"], ["compativeis", "70% ou mais"], ["remotas", "Remotas"], ["locais", "No Brasil"]];
+  const passa = (v) => filtroDia === "todas" || (filtroDia === "compativeis" ? (v.nota ?? 0) >= 70 : filtroDia === "remotas" ? v.remoto : !v.remoto);
+  for (const [id, nome] of filtros) {
+    const n = todas.filter((v) => id === "todas" || (id === "compativeis" ? (v.nota ?? 0) >= 70 : id === "remotas" ? v.remoto : !v.remoto)).length;
+    const b = el("button", `chip pequeno ${filtroDia === id ? "ativo" : ""}`, `${nome} ${n}`);
+    b.addEventListener("click", () => { filtroDia = id; limiteDia = 10; desenharVagasDoDia(); });
+    $("dia-filtros").append(b);
+  }
+  const visiveis = todas.filter(passa);
+  const boas = todas.filter((v) => (v.nota ?? 0) >= 70).length;
+  resumo.textContent = `${todas.length} vagas de ${dados.fontes?.join(" e ") || "sites de vagas"}, ${boas} com 70% ou mais de aderência. A porcentagem é uma estimativa pelo trecho da vaga: compare para ver a análise completa.`;
+  for (const v of visiveis.slice(0, limiteDia)) {
+    const li = el("li", "vaga-dia");
+    const topo = el("div", "vaga-topo");
+    const texto = el("div");
+    texto.append(el("div", "titulo", v.titulo));
+    const info = el("div", "data", [v.empresa, v.local, v.publicada ? dataCurta(v.publicada) : ""].filter(Boolean).join(" · "));
+    texto.append(info);
+    if (v.faltando.length) texto.append(el("div", "falta-dia", `Falta: ${v.faltando.slice(0, 3).join(", ")}`));
+    if (v.comparada) texto.append(el("span", "mini status-candidatei", "Já comparada"));
+    topo.append(texto, el("span", "nota", pct(v.nota)));
+    const acoes = el("div", "acoes-dia");
+    const ver = el("a", "botao-secundario pequeno", "Ver vaga");
+    ver.href = v.link; ver.target = "_blank"; ver.rel = "noopener";
+    const comparar = el("button", "botao-principal pequeno", "Comparar");
+    comparar.addEventListener("click", () => {
+      const cv = curriculos().find((c) => c.id === v.cvId) || curriculos()[0];
+      const textoVaga = [v.titulo, [v.empresa, v.local].filter(Boolean).join(" · "), v.contrato, "", v.descricao].filter((x) => x !== undefined).join("\n");
+      const reg = novoRegistro(textoVaga, cv, v.link);
+      salvarRegistro(reg);
+      abrirResultado(reg);
+    });
+    const nao = el("button", "link", "Não combina");
+    nao.addEventListener("click", () => { salvarAjustes({ vagasOcultas: [...(ajustes().vagasOcultas || []), v.id].slice(-500) }); desenharVagasDoDia(); });
+    acoes.append(ver, comparar, nao);
+    li.append(topo, acoes, el("p", "fonte-dia", `Fonte: ${v.fonte}`));
+    lista.append(li);
+  }
+  const mais = $("dia-mais");
+  mais.hidden = visiveis.length <= limiteDia;
+  mais.textContent = `Mostrar mais (${visiveis.length - limiteDia})`;
+}
+$("dia-mais").addEventListener("click", () => { limiteDia += 10; desenharVagasDoDia(); });
 
 // ---------- quadro de candidaturas ----------
 let vista = "lista";

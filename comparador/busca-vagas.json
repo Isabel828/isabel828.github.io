@@ -1,0 +1,9 @@
+{
+  "_como_usar": "Termos e locais que o robô busca todo dia. Edite aqui e o robô usa na próxima busca.",
+  "termos": ["estágio em dados", "analista de dados júnior", "dados", "desenvolvedor python"],
+  "locais": ["São Luís", "Maranhão"],
+  "buscar_remoto": true,
+  "dias": 7,
+  "maximo_por_busca": 20,
+  "maximo_total": 200
+}

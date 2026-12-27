@@ -53,10 +53,15 @@ export class Comparador {
     const desejavel = [];
     let destino = obrigatoria;
     for (const linha of normalizar(texto).split(/\r?\n/)) {
-      if (ehTitulo(linha, TITULOS_DESEJAVEIS)) { destino = desejavel; continue; }
-      if (ehTitulo(linha, TITULOS_OBRIGATORIOS)) { destino = obrigatoria; continue; }
-      if (ehTitulo(linha, TITULOS_FIM) || ehTitulo(linha, TITULOS_APRESENTACAO)) { destino = null; continue; }
-      if (destino) destino.push(linha);
+      // "Requisitos: SQL e Python" na mesma linha: o título muda a seção e o resto vale como conteúdo.
+      const i = linha.indexOf(":");
+      const resto = i >= 0 ? linha.slice(i + 1).trim() : "";
+      const cabeca = resto ? linha.slice(0, i) : linha;
+      if (ehTitulo(cabeca, TITULOS_DESEJAVEIS)) destino = desejavel;
+      else if (ehTitulo(cabeca, TITULOS_OBRIGATORIOS)) destino = obrigatoria;
+      else if (ehTitulo(cabeca, TITULOS_FIM) || ehTitulo(cabeca, TITULOS_APRESENTACAO)) destino = null;
+      else { if (destino) destino.push(linha); continue; }
+      if (resto && destino) destino.push(resto);
     }
     return [obrigatoria.join("\n"), desejavel.join("\n")];
   }

@@ -362,3 +362,18 @@ textarea:focus, button:focus-visible, .botao-arquivo:focus-within {
 .seta:disabled { opacity: .3; cursor: default; }
 .mini.status-proposta, .status .chip.ativo.status-proposta { background: #ece6f7; color: #5b3f99; }
 .status .chip.ativo.status-proposta { background: #7c5cbf; border-color: #7c5cbf; color: #fff; }
+
+/* ---------- versão 8: vagas do dia ---------- */
+.cartao-dia { border-color: #c9d9e3; background: linear-gradient(180deg, #f4f8fb, #fff 140px); }
+.vaga-dia { padding: 12px 0; border-top: 1px solid #edf1f4; display: flex; flex-direction: column; gap: 8px; }
+.vaga-dia:first-child { border-top: 0; }
+.vaga-topo { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.vaga-topo .titulo { font-weight: 700; font-size: .93rem; }
+.vaga-topo .nota { flex: none; font-weight: 800; color: var(--petroleo); background: var(--petroleo-claro); border-radius: 10px; padding: 6px 10px; font-size: .9rem; }
+.falta-dia { font-size: .78rem; color: var(--vermelho); margin-top: 3px; }
+.acoes-dia { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cartao a.botao-secundario { text-decoration: none; display: inline-block; text-align: center; }
+.fonte-dia { margin: 0; font-size: .72rem; color: var(--texto-2); }
+#dia-filtros { margin-top: 0; }
+.lista-dia { list-style: none; margin: 8px 0 0; padding: 0; }
+.lista-dia .data { font-size: .78rem; color: var(--texto-2); margin-top: 2px; }
