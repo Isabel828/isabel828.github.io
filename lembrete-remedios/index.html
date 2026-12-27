@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lembrete de Remédios</title>
+<meta name="description" content="Painel da família para cadastrar remédios na BitDogLab e acompanhar as doses.">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo-conteudo">
+    <div>
+      <h1>Lembrete de Remédios</h1>
+      <p class="subtitulo">Painel da família · BitDogLab</p>
+    </div>
+    <div class="situacao" id="situacao">
+      <span class="indicador" id="indicador-conexao">Desconectado</span>
+      <span class="indicador" id="indicador-placa">Placa: sem informação</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="cartao" id="secao-acesso">
+    <h2>Acessar a placa</h2>
+    <p>Informe o código de acesso exibido pelo <code>configurar.py</code> ao configurar a placa.</p>
+    <form id="form-acesso" class="linha-form">
+      <input id="codigo" type="text" placeholder="Ex.: donamaria-3fa9c2e1" autocomplete="off" pattern="[A-Za-z0-9_-]{6,64}" required>
+      <button type="submit" class="primario">Conectar</button>
+      <button type="button" id="botao-demonstracao">Ver demonstração</button>
+    </form>
+    <p class="nota">Sem a placa, a demonstração mostra duas semanas de uso simulado.</p>
+  </section>
+
+  <div id="painel" hidden>
+    <div class="aviso" id="aviso-demonstracao" hidden>Modo demonstração: dados simulados, nada é enviado a uma placa. <button type="button" id="sair-demonstracao" class="link">Sair</button></div>
+
+    <section class="indicadores" id="indicadores"></section>
+
+    <div class="duas-colunas">
+      <section class="cartao">
+        <div class="cabecalho-cartao">
+          <h2>Doses de hoje</h2>
+          <span class="nota" id="atualizado"></span>
+        </div>
+        <ul class="lista-doses" id="doses-hoje"></ul>
+      </section>
+
+      <section class="cartao">
+        <h2>Alertas</h2>
+        <ul class="lista-alertas" id="alertas"></ul>
+      </section>
+    </div>
+
+    <section class="cartao">
+      <div class="cabecalho-cartao">
+        <h2>Remédios e estoque</h2>
+        <button type="button" id="botao-novo" class="primario">Adicionar remédio</button>
+      </div>
+      <table class="tabela">
+        <thead><tr><th>Remédio</th><th>Dose</th><th>Horários</th><th>Estoque</th><th></th></tr></thead>
+        <tbody id="tabela-remedios"></tbody>
+      </table>
+      <form id="form-remedio" class="form-remedio" hidden>
+        <input type="hidden" id="remedio-id">
+        <label>Nome <input id="remedio-nome" maxlength="30" required></label>
+        <label>Dose <input id="remedio-dose" maxlength="20" placeholder="Ex.: 50 mg"></label>
+        <label>Horários <input id="remedio-horarios" placeholder="08:00, 20:00" required></label>
+        <label>Comprimidos em casa <input id="remedio-estoque" type="number" min="0" max="9999" placeholder="Opcional"></label>
+        <div class="acoes">
+          <button type="submit" class="primario">Salvar</button>
+          <button type="button" id="cancelar-remedio">Cancelar</button>
+        </div>
+        <p class="erro" id="erro-remedio"></p>
+      </form>
+      <div class="rodape-cartao">
+        <span class="nota" id="situacao-agenda"></span>
+        <button type="button" id="enviar-agenda" class="primario" disabled>Enviar para a placa</button>
+      </div>
+    </section>
+
+    <section class="cartao">
+      <div class="cabecalho-cartao">
+        <h2>Adesão ao tratamento</h2>
+        <div class="seletor" id="seletor-periodo">
+          <button type="button" data-dias="7" class="ativo">7 dias</button>
+          <button type="button" data-dias="30">30 dias</button>
+        </div>
+      </div>
+      <div class="duas-colunas">
+        <div>
+          <h3>Por remédio</h3>
+          <div id="adesao-remedios"></div>
+        </div>
+        <div>
+          <h3>Por período do dia</h3>
+          <div id="adesao-periodos"></div>
+        </div>
+      </div>
+      <div class="rodape-cartao">
+        <span class="nota">Doses tomadas mais de 15 minutos depois do horário contam como atrasadas.</span>
+        <button type="button" id="botao-relatorio">Relatório para o médico</button>
+      </div>
+    </section>
+
+    <div class="duas-colunas">
+      <section class="cartao">
+        <h2>Mensagem para a placa</h2>
+        <form id="form-mensagem" class="linha-form">
+          <input id="mensagem" maxlength="80" placeholder="Ex.: Mãe, lembre de beber água" required>
+          <button type="submit" class="primario">Enviar</button>
+        </form>
+        <p class="nota" id="situacao-mensagem">A mensagem aparece no display e a placa toca até a pessoa apertar o botão.</p>
+      </section>
+
+      <section class="cartao">
+        <h2>Histórico</h2>
+        <div class="rolagem">
+          <table class="tabela compacta">
+            <thead><tr><th>Data</th><th>Remédio</th><th>Evento</th></tr></thead>
+            <tbody id="tabela-historico"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section id="relatorio" class="relatorio" hidden></section>
+</main>
+
+<footer class="rodape">
+  Projeto autoral de Isabel Conceição Sousa · <a href="https://github.com/Isabel828/lembrete-remedios-bitdoglab">Código no GitHub</a>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
