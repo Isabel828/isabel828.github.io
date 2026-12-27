@@ -5,7 +5,7 @@
 // (regra PVPS: primeiro que vence, primeiro que sai) e guarda em qual paciente cada lote
 // foi usado. Assim é possível responder "quem recebeu o lote X?" em caso de recolhimento.
 
-import { diferencaDias, somarDias } from "./logica.js";
+import { diferencaDias, somarDias } from "./logica.js?v=202612270811";
 
 export const TIPOS_MOVIMENTO = { ENTRADA: "Entrada", SAIDA: "Uso em atendimento", AJUSTE: "Ajuste de inventário", DESCARTE: "Descarte" };
 export const DIAS_AVISO_VALIDADE = 30;
