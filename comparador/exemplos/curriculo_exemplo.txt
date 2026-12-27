@@ -1,0 +1,18 @@
+Maria Exemplo · Analista de Dados
+Pessoa fictícia, usada só para demonstrar o projeto.
+
+Resumo
+Atuo com análise de dados em Python e SQL, construindo painéis no Power BI para a gestão.
+
+Experiência
+Estágio em Dados · Empresa Fictícia (2025 - 2026)
+- Extraí e tratei dados com SQL e pandas
+- Construí dashboards em Power BI com medidas DAX
+- Automatizei relatórios semanais com Python
+
+Projetos
+- Modelo de previsão de churn com scikit-learn
+- Painel de vendas com dados públicos, versionado no GitHub
+
+Competências
+Python, pandas, SQL, Power BI, Excel, Git, machine learning, trabalho em equipe

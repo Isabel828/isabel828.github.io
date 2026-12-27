@@ -1,0 +1,26 @@
+Analista de Dados Júnior
+Empresa fictícia de varejo on-line · Remoto
+
+Sobre a vaga
+Buscamos uma pessoa para acompanhar indicadores de vendas e apoiar o time comercial com análises.
+
+Responsabilidades
+- Construir e manter dashboards de performance comercial
+- Extrair e tratar dados de diferentes fontes
+- Apresentar resultados e recomendações para as áreas de negócio
+
+Requisitos
+- SQL intermediário (joins, CTEs e funções de janela)
+- Python com pandas para tratamento de dados
+- Power BI ou ferramenta similar de visualização
+- Estatística básica
+- Boa comunicação
+
+Diferenciais
+- Experiência com teste A/B e e-commerce
+- Conhecimento em nuvem (GCP ou AWS) e BigQuery
+- Inglês intermediário
+- Git
+
+Benefícios
+- Vale-alimentação e plano de saúde
