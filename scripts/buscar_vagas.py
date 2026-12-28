@@ -503,6 +503,66 @@ def vaga_gupy(item: dict) -> dict:
     }
 
 
+# ---------- InHire: cada empresa tem a sua página <empresa>.inhire.app, servida por uma API pública sem chave ----------
+INHIRE_API = "https://api.inhire.app/job-posts/public/pages"
+MODALIDADE_INHIRE = {"Remote": "Remoto", "Hybrid": "Híbrido", "On-site": "Presencial"}
+
+
+def pegar_inhire(url: str, empresa: str) -> dict:
+    pedido = urllib.request.Request(url, headers={"User-Agent": AGENTE, "Accept": "application/json", "X-Tenant": empresa})
+    with urllib.request.urlopen(pedido, timeout=30) as resposta:
+        return json.loads(resposta.read().decode("utf-8"))
+
+
+def vaga_inhire(empresa: str, resumo: dict, detalhe: dict) -> dict:
+    d = {**resumo, **(detalhe or {})}
+    modalidade = MODALIDADE_INHIRE.get(d.get("workplaceType") or "", "")
+    local = d.get("location") or ""
+    titulo = re.sub(r"\s+", " ", (d.get("displayName") or d.get("name") or "").strip())
+    contrato = d.get("contractType")
+    if isinstance(contrato, list):
+        contrato = ", ".join(c for c in contrato if isinstance(c, str))
+    return {
+        "id": f"inhire-{empresa}-{d.get('jobId')}",
+        "titulo": titulo,
+        "empresa": d.get("tenantName") or (empresa.upper() if len(empresa) <= 4 else empresa.title()),
+        "local": " - ".join(x for x in (local, modalidade) if x) or ("Remoto" if modalidade == "Remoto" else ""),
+        "remoto": modalidade == "Remoto",
+        "descricao": limpar_html(d.get("description") or ""),
+        # Qualquer texto depois do id serve; sem ele a página diz que o link é inválido.
+        "link": f"https://{empresa}.inhire.app/vagas/{d.get('jobId')}/{re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFKD', titulo).encode('ascii', 'ignore').decode().lower()).strip('-') or 'vaga'}",
+        "fonte": "InHire",
+        "publicada": (d.get("publishedAt") or d.get("lastPublishedAt") or "")[:10],
+        "salario": None,
+        "contrato": contrato or "",
+    }
+
+
+def buscar_inhire(cfg: dict) -> list[dict]:
+    ic = cfg.get("inhire", {})
+    if not ic.get("ativo", True):
+        return []
+    vagas = []
+    for empresa in ic.get("empresas", []):
+        try:
+            lista = pegar_inhire(INHIRE_API, empresa).get("jobsPage", [])
+        except Exception as erro:  # noqa: BLE001 - uma empresa fora do ar não pode derrubar as outras
+            print(f"InHire falhou para '{empresa}': {erro}", file=sys.stderr)
+            continue
+        abertas = [j for j in lista if isinstance(j, dict) and j.get("jobId") and j.get("status", "published") == "published"]
+        achadas = []
+        for resumo in abertas[: ic.get("por_empresa", 20)]:
+            try:
+                detalhe = pegar_inhire(f"{INHIRE_API}/{resumo['jobId']}", empresa)
+            except Exception:  # noqa: BLE001 - sem o detalhe, fica só o título e o local
+                detalhe = {}
+            achadas.append(vaga_inhire(empresa, resumo, detalhe))
+            time.sleep(0.5)
+        print(f"InHire: {len(achadas)} vagas de '{empresa}'")
+        vagas += achadas
+    return vagas
+
+
 def buscar_gupy(cfg: dict) -> list[dict]:
     gc = cfg.get("gupy", {})
     if not gc.get("ativo", True):
@@ -720,7 +780,7 @@ def main() -> int:
     if latam:
         fontes.append("Jobicy")
         vagas += latam
-    for nome, buscar in (("Get on Board", buscar_getonboard), ("Gupy", buscar_gupy)):
+    for nome, buscar in (("Get on Board", buscar_getonboard), ("Gupy", buscar_gupy), ("InHire", buscar_inhire)):
         achadas = buscar(cfg)
         if achadas:
             fontes.append(nome)
