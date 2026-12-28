@@ -131,6 +131,13 @@ export function linksBusca(termo, { onde = "remoto", uf = "", cidade = "", contr
     { site: "Indeed", url: `https://br.indeed.com/jobs?q=${q}&l=${encodeURIComponent(onde === "remoto" ? "Remoto" : lugar)}` },
     { site: "Google Vagas", url: `https://www.google.com/search?q=${encodeURIComponent(`vagas ${t}${textoLugar}`)}&ibp=htl;jobs` },
   ];
+  // Sites sem API pública: abre a busca do próprio site ou a busca do Google só dentro dele.
+  const slug = t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const noSite = (dominio) => google(`site:${dominio} ${t}${textoLugar}`);
+  links.push({ site: "InfoJobs", url: noSite("infojobs.com.br") });
+  links.push({ site: "Vagas.com", url: `https://www.vagas.com.br/vagas-de-${slug}` });
+  links.push({ site: "Catho", url: noSite("catho.com.br") });
+  if (onde === "remoto") links.push({ site: "Remotar", url: google(`site:remotar.com.br ${t}`) });
   if (contrato === "Freelance") {
     links.push({ site: "99Freelas", url: `https://www.99freelas.com.br/projects?q=${encodeURIComponent(termo.trim())}` });
     links.push({ site: "Workana", url: `https://www.workana.com/jobs?query=${encodeURIComponent(termo.trim())}&language=pt` });
