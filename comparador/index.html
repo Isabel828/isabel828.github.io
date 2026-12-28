@@ -63,6 +63,28 @@
         <textarea id="curriculo" rows="8" placeholder="Cole aqui o texto do seu currículo"></textarea>
       </div>
 
+      <details class="cartao recolhivel" id="cartao-frases">
+        <summary><h2>Frases de conquista</h2><span class="dica-inline">transforme o que você fez em uma linha forte para o currículo</span></summary>
+        <p class="dica">Responda com o que aconteceu de verdade. O app monta a frase no formato que recrutadores procuram: ação, ferramenta, para quem e resultado.</p>
+        <label class="campo">O que você fez
+          <input type="text" id="frase-acao" placeholder="Ex.: criar um painel de acompanhamento das matrículas">
+        </label>
+        <label class="campo">Com quais ferramentas (opcional)
+          <input type="text" id="frase-ferramentas" placeholder="Ex.: Power BI e Excel">
+        </label>
+        <label class="campo">Para quem ou onde (opcional)
+          <input type="text" id="frase-contexto" placeholder="Ex.: a coordenação do curso">
+        </label>
+        <label class="campo">Qual foi o resultado (com número, se tiver)
+          <input type="text" id="frase-resultado" placeholder="Ex.: reduziu de 3 dias para 2 horas o fechamento do relatório">
+        </label>
+        <div class="botoes">
+          <button class="botao-principal pequeno" id="frase-montar">Montar frase</button>
+          <button class="botao-secundario pequeno" id="frase-ia" hidden>3 versões com IA</button>
+        </div>
+        <ul class="frases" id="frase-saida"></ul>
+      </details>
+
       <button id="analisar" class="botao-principal">Comparar</button>
       <p class="privacidade" id="privacidade">A comparação é feita no seu aparelho. Nenhum texto é enviado para a internet.</p>
     </section>
@@ -122,9 +144,18 @@
         <button class="botao-principal" id="candidatar">Candidatar agora</button>
         <p class="dica" id="candidatar-dica">Baixa o currículo ajustado no seu modelo, abre a vaga e marca "Me candidatei".</p>
         <div class="status" id="status" role="radiogroup" aria-label="Situação da candidatura"></div>
-        <label class="campo">Verificar de novo em
-          <input type="date" id="retorno">
-        </label>
+        <div class="linha-datas">
+          <label class="campo">Inscrições até
+            <input type="date" id="prazo">
+          </label>
+          <label class="campo">Entrevista
+            <input type="datetime-local" id="entrevista">
+          </label>
+          <label class="campo">Cobrar retorno em
+            <input type="date" id="retorno">
+          </label>
+        </div>
+        <button class="link" id="agenda-vaga">Adicionar estas datas à agenda</button>
         <label class="campo">Anotações
           <textarea id="notas" rows="3" placeholder="Ex.: entrevista dia 10 às 14h, falar com Ana do RH"></textarea>
         </label>
@@ -251,6 +282,45 @@
         <ol class="plano" id="mercado-prioridades"></ol>
       </div>
 
+      <div class="cartao" id="cartao-proximos" hidden>
+        <div class="cartao-topo">
+          <h2>Próximas datas</h2>
+          <button class="link" id="agenda-tudo">Adicionar tudo à agenda</button>
+        </div>
+        <ul class="proximos" id="lista-proximos"></ul>
+      </div>
+
+      <div class="cartao" id="cartao-painel" hidden>
+        <h2>Painel da sua busca</h2>
+        <div class="funil" id="painel-funil"></div>
+        <p class="dica" id="painel-taxas"></p>
+        <ul class="conclusoes" id="painel-conclusoes"></ul>
+        <h3 class="subtitulo">Candidaturas por semana</h3>
+        <div class="ritmo" id="painel-ritmo"></div>
+        <div id="painel-grupos"></div>
+      </div>
+
+      <div class="cartao" id="cartao-linkedin">
+        <details class="recolhivel">
+          <summary><h2>Seu perfil do LinkedIn</h2><span class="dica-inline">compare com o que as vagas pedem</span></summary>
+          <p class="dica">Copie do seu perfil e cole aqui. O app só compara o texto: nada é lido nem alterado no LinkedIn, você mesma faz as mudanças lá.</p>
+          <label class="campo">Título (a frase embaixo do seu nome)
+            <input type="text" id="li-titulo" maxlength="400" placeholder="Ex.: Analista de Dados Júnior | Python | SQL | Power BI">
+          </label>
+          <label class="campo">Sobre
+            <textarea id="li-sobre" rows="5" placeholder="Cole o texto da seção Sobre"></textarea>
+          </label>
+          <label class="campo">Competências
+            <textarea id="li-competencias" rows="2" placeholder="Ex.: Python, SQL, Power BI, Excel"></textarea>
+          </label>
+          <div class="botoes">
+            <button class="botao-principal pequeno" id="li-analisar">Comparar com as vagas</button>
+            <button class="botao-secundario pequeno" id="li-ia" hidden>Sugerir título e Sobre com IA</button>
+          </div>
+          <div id="li-resultado"></div>
+        </details>
+      </div>
+
       <div class="resumo-vagas" id="resumo-vagas"></div>
       <div class="linha-ordem">
         <label class="campo">Ordenar
@@ -296,6 +366,13 @@
       </div>
 
       <div class="cartao">
+        <h2>Avisos</h2>
+        <p class="dica">Quando você abre o app, ele avisa sobre prazos de inscrição, entrevistas e retornos para cobrar. Com os avisos do celular ligados, o aviso aparece também na barra de notificações.</p>
+        <label class="lembrar"><input type="checkbox" id="avisos-ativos"> Mostrar avisos do celular</label>
+        <p class="dica" id="avisos-estado"></p>
+      </div>
+
+      <div class="cartao">
         <h2>Currículos salvos</h2>
         <ul id="lista-curriculos" class="historico"></ul>
         <p class="dica" id="curriculos-vazio">Nenhum currículo salvo ainda.</p>
@@ -326,8 +403,11 @@
       <div class="cartao">
         <h2>Cópia de segurança</h2>
         <p class="dica" id="espaco"></p>
-        <p class="dica">Vagas, currículos e ajustes ficam só neste aparelho. Salve uma cópia para não perder ao trocar de celular ou limpar o navegador. A chave da IA não vai na cópia.</p>
+        <p class="dica">Vagas, currículos e ajustes ficam só neste aparelho. A chave da IA não vai na cópia.</p>
+        <p class="dica"><strong>Usar no celular e no computador:</strong> toque em "Enviar cópia" e escolha o Google Drive (ou o WhatsApp para você mesma). No outro aparelho, baixe o arquivo e toque em "Restaurar cópia": o app junta os dois e fica com a versão mais nova de cada vaga e currículo.</p>
+        <p class="dica" id="ultima-copia"></p>
         <div class="botoes">
+          <button class="botao-principal" id="enviar-copia">Enviar cópia</button>
           <button class="botao-secundario" id="exportar">Salvar cópia</button>
           <label class="botao-secundario botao-label">
             <input type="file" id="importar" accept="application/json,.json">
