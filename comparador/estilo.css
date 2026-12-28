@@ -638,3 +638,31 @@ body.com-folha { overflow: hidden; }
 .frases li { flex-direction: column; align-items: stretch; }
 .frase-acoes { display: flex; gap: 12px; align-items: center; }
 .frase-destino { margin-top: 10px; }
+
+/* ---------- boas-vindas do primeiro acesso ---------- */
+.boas-vindas { position: fixed; inset: 0; z-index: 70; background: var(--petroleo); display: flex; justify-content: center; align-items: stretch; overflow: auto; }
+.bv-caixa {
+  background: var(--fundo); color: var(--texto); width: 100%; max-width: 560px; min-height: 100%;
+  display: flex; flex-direction: column; padding: calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));
+}
+@media (min-width: 720px) { .boas-vindas { align-items: center; padding: 24px; } .bv-caixa { min-height: auto; border-radius: 22px; padding: 24px 28px; } }
+.bv-topo { display: flex; justify-content: space-between; align-items: center; }
+.bv-pontos { display: flex; gap: 6px; }
+.bv-pontos span { width: 28px; height: 6px; border-radius: 3px; background: var(--trilho); }
+.bv-pontos span.feito { background: var(--laranja); }
+.bv-corpo { flex: 1; display: grid; align-content: start; gap: 14px; padding: 28px 0 20px; }
+.bv-corpo h1 { margin: 0; font-size: 1.6rem; line-height: 1.2; color: var(--petroleo-texto); }
+.bv-corpo > p { margin: 0; font-size: 1rem; }
+.bv-sub { margin: 10px 0 0; font-size: 1.05rem; }
+.bv-corpo input, .bv-corpo select, .bv-corpo textarea { width: 100%; }
+.escolhas { display: flex; flex-wrap: wrap; gap: 8px; }
+.escolha {
+  display: grid; gap: 2px; text-align: left; font: inherit; cursor: pointer;
+  border: 2px solid var(--borda); background: var(--superficie); color: var(--texto); border-radius: 14px; padding: 10px 14px;
+}
+.escolha strong { font-size: .95rem; }
+.escolha span { font-size: .8rem; color: var(--texto-2); }
+.escolha.ativa { border-color: var(--petroleo-texto); background: var(--petroleo-claro); }
+.bv-arquivo { display: inline-flex; justify-content: center; cursor: pointer; }
+.bv-rodape { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.bv-rodape .botao-principal { min-width: 50%; }

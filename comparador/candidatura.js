@@ -218,3 +218,36 @@ export function inserirNaSecao(texto, secao, frase) {
   linhas.splice(pos, 0, item);
   return linhas.join("\n");
 }
+
+// ---------- perfil do primeiro acesso ----------
+
+export const AREAS = {
+  "Dados e BI": "analista de dados",
+  Desenvolvimento: "desenvolvedor",
+  "Suporte e TI": "suporte técnico",
+  Administrativo: "assistente administrativo",
+  "Atendimento e vendas": "atendente",
+  Educação: "professor",
+  Engenharia: "engenheiro",
+  Marketing: "marketing",
+};
+export const NIVEIS_PERFIL = ["Jovem aprendiz", "Estágio", "Trainee", "Júnior", "Pleno", "Sênior"];
+const CONTRATO_DO_NIVEL = { "Jovem aprendiz": "Jovem aprendiz", Estágio: "Estágio", Trainee: "Trainee" };
+
+/** Busca inicial a partir do perfil: termo, onde procurar e tipo de oportunidade. */
+export function buscaDoPerfil(perfil) {
+  const base = (perfil.areaOutra?.trim() || AREAS[perfil.area] || "").toLowerCase();
+  const nivel = perfil.nivel || "";
+  let termo = base;
+  if (nivel === "Estágio") termo = base ? `estágio ${base.replace(/^(analista|assistente|desenvolvedor|engenheiro|professor|atendente) (de |em )?/, "")}` : "estágio";
+  else if (nivel === "Jovem aprendiz") termo = base ? `jovem aprendiz ${base.replace(/^(analista|assistente|desenvolvedor|engenheiro|professor|atendente) (de |em )?/, "")}`.trim() : "jovem aprendiz";
+  else if (nivel === "Trainee") termo = base ? `trainee ${base}` : "trainee";
+  else if (["Júnior", "Pleno", "Sênior"].includes(nivel) && base) termo = `${base} ${nivel.toLowerCase()}`;
+  return {
+    termo: termo.replace(/\s+/g, " ").trim(),
+    onde: perfil.modalidade === "remoto" ? "remoto" : "local",
+    uf: perfil.uf || "",
+    cidade: perfil.cidade || "",
+    contrato: CONTRATO_DO_NIVEL[nivel] || "",
+  };
+}
