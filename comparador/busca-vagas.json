@@ -56,6 +56,30 @@
     {
       "tipo": "Vagas em São Luís",
       "busca": "estágio São Luís inscrições abertas"
+    },
+    {
+      "tipo": "Estágio",
+      "busca": "IEL Maranhão vagas de estágio"
+    },
+    {
+      "tipo": "Estágio",
+      "busca": "CIEE São Luís vagas de estágio"
+    },
+    {
+      "tipo": "Estágio",
+      "busca": "Super Estágios Maranhão vagas"
+    },
+    {
+      "tipo": "Jovem aprendiz",
+      "busca": "jovem aprendiz São Luís Senac Senai Sesc inscrições"
+    },
+    {
+      "tipo": "Processo seletivo",
+      "busca": "Senac Maranhão processo seletivo"
+    },
+    {
+      "tipo": "Processo seletivo",
+      "busca": "Senai Sesi Maranhão processo seletivo"
     }
   ],
   "dias_editais": 21,

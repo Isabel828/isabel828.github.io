@@ -46,6 +46,15 @@ const SISTEMAS = [
   { nome: "99Freelas", dominios: ["99freelas.com.br"], texto: null, dicas: ["Em freelance, a proposta pesa mais que o currículo: cite um projeto parecido do seu portfólio e o prazo."] },
   { nome: "Workana", dominios: ["workana.com"], texto: null, dicas: ["Em freelance, a proposta pesa mais que o currículo: cite um projeto parecido do seu portfólio e o prazo."] },
   { nome: "CIEE", dominios: ["ciee.org.br"], texto: /\bciee\b/, dicas: ["Mantenha o cadastro do CIEE atualizado, com curso, semestre e horário disponível."] },
+  { nome: "IEL", dominios: ["ielcarreiras.com.br", "carreiras.iel.org.br", "iel.org.br"], texto: /\biel\b|euvaldo lodi/, dicas: [
+    "No IEL Carreiras, o cadastro do estudante (curso, período, turno e cidade) é o que a equipe usa para indicar você às empresas: mantenha atualizado.",
+    "Cada vaga tem um código: use-o para se candidatar ou falar com o IEL.",
+  ] },
+  { nome: "Super Estágios", dominios: ["superestagios.com.br"], texto: /super ?estagios/, dicas: [
+    "Na Super Estágios, cadastro incompleto costuma ser eliminado: preencha curso, semestre, horário e endereço.",
+    "Em estágios de órgãos públicos, a seleção costuma ter prova online: confira o edital da vaga.",
+  ] },
+  { nome: "Senac", dominios: ["senac.br"], texto: null, dicas: ["Os processos seletivos do Senac saem em edital no site do Senac do seu estado: confira requisitos, prazos e etapas lá."] },
 ];
 
 /**
@@ -62,6 +71,8 @@ const CONTAS = {
   "Vagas.com": { entrar: "https://www.vagas.com.br/", criar: "https://www.vagas.com.br/", passo: "Na página do Vagas.com, toque em \"Entrar\" ou em \"Cadastre seu currículo\"." },
   "Sólides": { entrar: "https://vagas.solides.com.br/", criar: "https://vagas.solides.com.br/", passo: "As vagas da Sólides pedem um cadastro rápido na própria página da vaga." },
   InHire: { entrar: null, criar: null, passo: "Na InHire não precisa criar conta: abra a vaga, toque em se candidatar e preencha o formulário com o seu PDF. Fique de olho no e-mail, porque a próxima etapa costuma ser uma entrevista por WhatsApp em áudio." },
+  IEL: { entrar: "https://www.ielcarreiras.com.br/", criar: "https://www.ielcarreiras.com.br/", passo: "No IEL Carreiras, entre ou faça o cadastro de estudante com curso, período, turno e cidade. Depois, candidate-se pelo código da vaga." },
+  "Super Estágios": { entrar: "https://www.superestagios.com.br/", criar: "https://www.superestagios.com.br/", passo: "Na Super Estágios, entre ou faça o cadastro de estudante completo (curso, semestre, horário e endereço): cadastro incompleto é eliminado." },
   CIEE: { entrar: "https://portal.ciee.org.br/", criar: "https://portal.ciee.org.br/", passo: "No portal do CIEE, entre ou faça o cadastro de estudante com curso, semestre e horário." },
   "99Freelas": { entrar: "https://www.99freelas.com.br/login", criar: "https://www.99freelas.com.br/register", passo: "Entre como freelancer e envie a proposta pelo próprio projeto." },
   Workana: { entrar: "https://www.workana.com/login", criar: "https://www.workana.com/signup", passo: "Entre como freelancer e envie a proposta pelo próprio projeto." },

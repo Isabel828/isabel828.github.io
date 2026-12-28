@@ -147,8 +147,19 @@ export function linksBusca(termo, { onde = "remoto", uf = "", cidade = "", contr
     links.push({ site: "99Freelas", url: `https://www.99freelas.com.br/projects?q=${encodeURIComponent(termo.trim())}` });
     links.push({ site: "Workana", url: `https://www.workana.com/jobs?query=${encodeURIComponent(termo.trim())}&language=pt` });
   }
+  // Agentes de estágio e aprendizagem: cada um tem a própria base de vagas e o cadastro do estudante vale para todas.
   if (contrato === "Estágio" || contrato === "Jovem aprendiz") {
     links.push({ site: "CIEE", url: "https://portal.ciee.org.br/quero-uma-vaga/" });
+  }
+  if (contrato === "Estágio") {
+    links.push({ site: "IEL Carreiras", url: "https://www.ielcarreiras.com.br/" });
+    links.push({ site: "Super Estágios", url: "https://www.superestagios.com.br/" });
+    links.push({ site: "Nube", url: "https://www.nube.com.br/" });
+  }
+  if (contrato === "Jovem aprendiz") {
+    const regiao = estado || "";
+    links.push({ site: "Senac", url: google(`jovem aprendiz Senac ${regiao} inscrições`.trim()) });
+    links.push({ site: "Senai e Sesc", url: google(`jovem aprendiz (Senai OR Sesc OR Sesi) ${regiao} inscrições`.trim()) });
   }
   return links;
 }
@@ -169,6 +180,8 @@ export function linksEditais(termo, { onde = "brasil", uf = "", cidade = "", con
     { site: "Google Notícias", url: noticias(base) },
   ];
   if (contrato === "Concurso público" || contrato === "Processo seletivo") links.push({ site: "PCI Concursos", url: "https://www.pciconcursos.com.br/" });
+  // Senac, Senai, Sesc, Sesi e IEL (o Sistema S) contratam por processo seletivo próprio, com edital no site de cada um.
+  if (contrato === "Processo seletivo") links.push({ site: "Senac, Senai, Sesc e IEL", url: google(`processo seletivo (Senac OR Senai OR Sesc OR Sesi OR IEL) ${lugar} ${ano}`.replace(/\s+/g, " ")) });
   if (contrato === "Mestrado ou doutorado") links.push({ site: "Editais em PDF", url: google(`${base} filetype:pdf`) });
   if (contrato === "Bolsa") links.push({ site: "Chamadas CNPq", url: google(`chamada pública CNPq bolsa ${termo} ${ano}`) });
   return links;
