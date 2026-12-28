@@ -1,7 +1,9 @@
 // Tendência do mercado (histórico do robô), termos de busca do robô, perfil do LinkedIn e frases de conquista.
-import { $, el, avisar, copiar, ajustes, salvarAjustes, reservaIA, historico, curriculos, cvSelecionado } from "./base.js";
+import { $, el, avisar, copiar, ajustes, salvarAjustes, reservaIA, historico, curriculos, cvSelecionado, temIA } from "./base.js";
+import { inserirNaSecao } from "./candidatura.js";
+import { normalizar } from "./motor.js";
 import { sugerirTermos, tendenciaMercado, analisarLinkedin, montarFrase } from "./extras.js";
-import { agregarMercado } from "./textos.js";
+import { agregarMercado, separarSecoes } from "./textos.js";
 import { linkedinComIA, frasesComIA } from "./ia.js";
 
 let obterComparador = () => null;
@@ -137,14 +139,38 @@ $("li-ia").addEventListener("click", async (e) => {
 
 // ---------- frases de conquista ----------
 const camposFrase = () => ({ acao: $("frase-acao").value, ferramentas: $("frase-ferramentas").value, contexto: $("frase-contexto").value, resultado: $("frase-resultado").value });
+
+/** Seções do currículo onde uma frase de conquista faz sentido; as que não existem entram no fim. */
+function preencherSecoes() {
+  const { secoes } = separarSecoes($("curriculo").value || "");
+  const nomes = secoes.map((x) => x.titulo).filter((t) => t && !/^(resumo|perfil|objetivo|sobre|compet|habilid|idiomas|contato|formac|educac)/i.test(normalizar(t)));
+  for (const padrao of ["Experiência", "Projetos"]) if (!nomes.some((n) => normalizar(n).startsWith(normalizar(padrao).slice(0, 6)))) nomes.push(padrao);
+  const sel = $("frase-secao");
+  sel.replaceChildren(...nomes.map((n) => { const o = el("option", null, n); o.value = n; return o; }));
+}
+
 function mostrarFrases(frases, origem) {
   const ul = $("frase-saida");
   ul.replaceChildren();
+  preencherSecoes();
+  $("frase-destino").hidden = !frases.length;
   for (const f of frases) {
     const li = el("li");
+    const texto = el("span", null, f);
+    const acoes = el("div", "frase-acoes");
+    const usar = el("button", "botao-principal pequeno", "Usar esta");
+    usar.addEventListener("click", () => {
+      const cv = $("curriculo");
+      if (!cv.value.trim()) { avisar("Cole ou envie o currículo primeiro"); return; }
+      cv.value = inserirNaSecao(cv.value, $("frase-secao").value, f);
+      cv.dispatchEvent(new Event("change"));
+      avisar(`Frase colocada em ${$("frase-secao").value}. Confira no texto do currículo.`);
+      usar.textContent = "Colocada"; usar.disabled = true;
+    });
     const b = el("button", "link", "Copiar");
-    b.addEventListener("click", () => copiar(`• ${f}`, "Frase copiada. Cole na experiência certa do currículo."));
-    li.append(el("span", null, f), b);
+    b.addEventListener("click", () => copiar(`- ${f}`, "Frase copiada"));
+    acoes.append(usar, b);
+    li.append(texto, acoes);
     ul.append(li);
   }
   if (origem) ul.append(el("li", "dica", origem));
@@ -152,15 +178,19 @@ function mostrarFrases(frases, origem) {
 $("frase-montar").addEventListener("click", () => {
   const f = montarFrase(camposFrase());
   if (!f) { avisar("Escreva o que você fez"); $("frase-acao").focus(); return; }
-  mostrarFrases([f], camposFrase().resultado.trim() ? "" : "Dica: um resultado, mesmo pequeno, deixa a frase muito mais forte.");
+  mostrarFrases([f], camposFrase().resultado.trim() ? "Quer outras versões? Toque em Melhorar com IA." : "Dica: um resultado, mesmo pequeno, deixa a frase muito mais forte.");
 });
 $("frase-ia").addEventListener("click", async (e) => {
   const c = camposFrase();
-  if (!c.acao.trim()) { avisar("Escreva o que você fez"); return; }
+  if (!c.acao.trim()) { avisar("Escreva o que você fez"); $("frase-acao").focus(); return; }
+  if (!temIA()) {
+    mostrarFrases(montarFrase(c) ? [montarFrase(c)] : [], "Para receber versões melhoradas pela IA, ligue a IA em Ajustes com uma chave gratuita (Gemini, Groq ou OpenRouter). Enquanto isso, use a frase montada pelo app.");
+    return;
+  }
   const a = ajustes();
   const fatos = `O que fiz: ${c.acao}\nFerramentas: ${c.ferramentas}\nPara quem ou onde: ${c.contexto}\nResultado: ${c.resultado}`;
   e.target.disabled = true; e.target.textContent = "Escrevendo...";
-  try { mostrarFrases(await frasesComIA({ provedor: a.provedor, reserva: reservaIA(a), chave: a.chave, modelo: a.modelo, fatos }), "Frases da IA, conferidas: nenhuma tem número que você não escreveu."); }
+  try { mostrarFrases(await frasesComIA({ provedor: a.provedor, reserva: reservaIA(a), chave: a.chave, modelo: a.modelo, fatos }), "Versões da IA, conferidas: nenhuma tem número que você não escreveu."); }
   catch (erro) { avisar(erro instanceof TypeError ? "Sem conexão com a IA" : erro.message); }
-  finally { e.target.disabled = false; e.target.textContent = "3 versões com IA"; }
+  finally { e.target.disabled = false; e.target.textContent = "Melhorar com IA"; }
 });

@@ -1,11 +1,12 @@
 import { K, STATUS, $, guardar, ajustes, reservaIA, salvarAjustes, curriculos, historico, salvarRegistro, avisar, el, pct, real, hoje, dataCurta, notaDe, copiar, cvSelecionado, temIA } from "./base.js";
 import { desenharTendencia, desenharTermos, iniciarPerfil } from "./perfil.js";
 import { abrirSimulado } from "./simulado.js";
+import { abrirCandidatura, abrirAjusteIA } from "./assistente.js";
 import { diagnosticar, MINIMO, DIAS_SEM_RESPOSTA } from "./diagnostico.js";
 import { Comparador, tituloDaVaga, extrairDados, compararSalario, montarResumo } from "./motor.js";
 import { analisarComIA, escreverComIA, perguntasComIA, avaliarRespostaComIA, traduzirCurriculoComIA, MODELOS_PADRAO } from "./ia.js";
 import { fonteDe, lembretesDe, quandoFalta, gerarICS, eventosDe, painelDaBusca, avaliarResposta, juntarListas, somarDias, competenciasEmIngles, diasSemAtualizar } from "./extras.js";
-import { PERGUNTAS_FORMULARIO, respostasModelo, preencherResposta, empresaDaVaga, faixaSalarial, textoPretensao, mensagemAcompanhamento, mensagemAgradecimento, revisarTexto, idiomaDaVaga } from "./candidatura.js";
+import { PERGUNTAS_FORMULARIO, respostasModelo, preencherResposta, empresaDaVaga, faixaSalarial, textoPretensao, mensagemAcompanhamento, mensagemAgradecimento, revisarTexto, idiomaDaVaga, inserirNaSecao } from "./candidatura.js";
 import { sinaisDeGolpe, extrairCnpj, cnpjValido, consultarCnpj } from "./confianca.js";
 import { montarPdf, MODELOS, CORES, ESTILO_PADRAO } from "./pdf.js";
 import { detectarATS, verificarCurriculoATS, vagasSemelhantes, resumoReaproveitado, separarVagas, ranquearVagas } from "./ats.js";
@@ -424,33 +425,52 @@ function resumoPadrao(reg) {
   return { texto: reg.ia?.resumo || montarResumo(reg.resultado, comparador, reg.titulo) || "", origem: null };
 }
 
-async function candidatar(reg) {
-  if (reg.link) window.open(reg.link, "_blank", "noopener");
-  const botao = $("candidatar");
-  botao.disabled = true; botao.textContent = "Preparando o currículo...";
-  try {
-    const cv = textoDoCv(reg);
-    const pronto = curriculoParaPdf(reg, cv, null);
-    await gerarPdf(pronto.estrutura, reg.titulo, modeloAtual(), pronto.extra);
-    marcarDoc(reg, "curriculo");
-    if (reg.status === "salva") {
-      reg.status = "candidatei";
-      reg.statusData = hoje();
-      reg.candidatouEm = hoje();
-      if (!reg.retorno) { const d = new Date(); d.setDate(d.getDate() + 7); reg.retorno = d.toISOString().slice(0, 10); }
-      salvarRegistro(reg);
-    }
-    desenharCandidatura(reg);
-    atualizarContador();
-    avisar(reg.link ? "Currículo baixado. Anexe na vaga que abriu." : "Currículo baixado. Cole o link da vaga para ela abrir junto da próxima vez.");
-  } catch (erro) {
-    console.error(erro);
-    avisar(navigator.onLine ? "Não consegui gerar o PDF" : "Sem internet, o gerador de PDF só funciona se já foi usado antes");
-  } finally {
-    botao.disabled = false; botao.textContent = "Candidatar agora";
-  }
+const notaDoResultado = (r) => Math.round(r?.coberturaObrigatoria ?? r?.coberturaDesejavel ?? 0);
+function marcarCandidatei(reg) {
+  if (reg.status && reg.status !== "salva") return;
+  reg.status = "candidatei";
+  reg.statusData = hoje();
+  reg.candidatouEm = reg.candidatouEm || hoje();
+  if (!reg.retorno) { const d = new Date(); d.setDate(d.getDate() + 7); reg.retorno = d.toISOString().slice(0, 10); }
+  salvarRegistro(reg);
+  atualizarContador();
 }
-$("candidatar").addEventListener("click", () => atual && candidatar(atual));
+/** Respostas do formulário já preenchidas para a vaga (as quatro que mais aparecem). */
+function respostasDaVaga(reg) {
+  const cv = textoDoCv(reg);
+  const modelos = respostasModelo({ cvTexto: cv, competencias: [...reg.resultado.obrigatoriosAtendidos, ...reg.resultado.desejaveisAtendidos, ...reg.resultado.outrasDoCurriculo] });
+  const salvas = ajustes().respostas || {};
+  const faixa = faixaSalarial(reg.titulo, historico().map((h) => ({ titulo: h.titulo, salario: h.dados?.salario })));
+  const dadosVaga = { cargo: reg.titulo, empresa: reg.empresa ?? empresaDaVaga(reg.vaga), pretensao: textoPretensao(faixa, ajustes().referencia, real) };
+  return PERGUNTAS_FORMULARIO.filter((q) => ["sobre", "porque", "pretensao", "inicio"].includes(q.id))
+    .map((q) => ({ pergunta: q.pergunta, texto: preencherResposta(salvas[q.id] ?? modelos[q.id], dadosVaga) }));
+}
+function depsAssistente(reg) {
+  const cv = textoDoCv(reg);
+  return {
+    cv,
+    comparador,
+    nota: (r) => notaDoResultado(r.resultado),
+    notaCom: (r, texto) => notaDoResultado(comparador.comparar(r.vaga, texto)),
+    baixarPdf: async (r) => {
+      const pronto = curriculoParaPdf(r, cv, null);
+      await gerarPdf(pronto.estrutura, r.titulo, modeloAtual(), pronto.extra);
+      marcarDoc(r, "curriculo");
+      avisar("PDF baixado. Anexe na vaga.");
+    },
+    abrirFerramenta: (tipo) => { abrirFerramenta(tipo); $("painel-ferramenta").scrollIntoView({ behavior: "smooth", block: "start" }); },
+    respostas: respostasDaVaga,
+    mensagem: (r) => r.textos?.mensagem ?? montarMensagem({ titulo: r.titulo, nome: nomeDoCurriculo(cv), resultado: r.resultado, comparador }),
+    marcarCandidatei,
+    irParaAjustes: () => { mostrar("ajustes"); $("ia-ativa")?.scrollIntoView({ block: "center" }); },
+    aoMudarLink: (r) => { $("abrir-link").hidden = !r.link; if (r.link) $("abrir-link").href = r.link; },
+    aoFechar: () => { if (atual) { desenharCandidatura(atual); desenharMensagensCandidatura(atual); } },
+  };
+}
+$("candidatar").addEventListener("click", () => atual && abrirCandidatura(atual, depsAssistente(atual)));
+$("barra-candidatar").addEventListener("click", () => atual && abrirCandidatura(atual, depsAssistente(atual)));
+$("barra-ajustar").addEventListener("click", () => atual && abrirAjusteIA(atual, depsAssistente(atual)));
+
 
 function desenharCandidatura(registro) {
   const caixa = $("status");
@@ -701,7 +721,6 @@ function desenharLembretes() {
   const n = pendentes().length;
   const faixa = $("faixa-lembretes");
   faixa.hidden = n === 0;
-  $("frase-ia").hidden = !temIA();
   const u = urgentes();
   const prazos = u.filter((l) => l.tipo === "prazo").length;
   const entrevistas = u.filter((l) => l.tipo === "entrevista").length;
@@ -867,6 +886,8 @@ function desenharPainel() {
   }
 }
 
+const listaComE = (itens) => (itens.length <= 1 ? itens.join("") : `${itens.slice(0, -1).join(", ")} e ${itens.at(-1)}`);
+
 // ---------- por que não me chamaram ----------
 function barrasTaxa(grupos) {
   const caixa = el("div", "barras-taxa");
@@ -995,11 +1016,14 @@ async function desenharVagasDoDia() {
   const visiveis = todas.filter(passa);
   const boas = todas.filter((v) => (v.nota ?? 0) >= 70).length;
   marcarVistas(todas);
-  resumo.textContent = `${todas.length} vagas de ${dados.fontes?.join(" e ") || "sites de vagas"}, ${boas} com 70% ou mais de aderência. A porcentagem é uma estimativa pelo trecho da vaga: compare para ver a análise completa.`;
+  resumo.textContent = `${todas.length} vagas de ${listaComE(dados.fontes || []) || "sites de vagas"}, ${boas} com 70% ou mais de aderência. A porcentagem é uma estimativa pelo trecho da vaga: compare para ver a análise completa.`;
   for (const v of visiveis.slice(0, limiteDia)) {
     const li = el("li", "vaga-dia");
     const topo = el("div", "vaga-topo");
-    const texto = el("div");
+    const texto = el("div", "vaga-texto");
+    const mono = el("span", "monograma", (v.empresa || v.fonte || "?").trim().charAt(0).toUpperCase());
+    mono.setAttribute("aria-hidden", "true");
+    topo.append(mono);
     texto.append(el("div", "titulo", v.titulo));
     const info = el("div", "data", [v.empresa, v.local, v.publicada ? dataCurta(v.publicada) : ""].filter(Boolean).join(" · "));
     texto.append(info);
@@ -1281,7 +1305,9 @@ function curriculoParaPdf(reg, cv, resumo) {
     const r = resumo ?? reg.textos?.[chaveResumoIdioma(idioma)] ?? t.resumo;
     return { estrutura: competenciasEmIngles(montarCurriculoAjustado({ texto: t.texto, resumo: r, resultado: reg.resultado, comparador }), t.competencias), extra: { idioma }, ingles: true };
   }
-  return { estrutura: montarCurriculoAjustado({ texto: cv, resumo: resumo ?? resumoPadrao(reg).texto, resultado: reg.resultado, comparador }), extra: {}, ingles: false };
+  const ia = reg.usarCvIA && reg.cvIA && reg.cvIA.base === cv ? reg.cvIA : null;
+  const resumoIA = ia?.resumo && reg.textos?.resumoPdf === undefined ? ia.resumo : null;
+  return { estrutura: montarCurriculoAjustado({ texto: ia ? ia.texto : cv, resumo: resumo ?? resumoIA ?? resumoPadrao(reg).texto, resultado: reg.resultado, comparador }), extra: {}, ingles: false };
 }
 let ferramentaAberta = null;
 function textoDoCv(registro) {

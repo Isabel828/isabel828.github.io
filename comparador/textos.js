@@ -138,6 +138,11 @@ export function linksBusca(termo, { onde = "remoto", uf = "", cidade = "", contr
   links.push({ site: "Vagas.com", url: `https://www.vagas.com.br/vagas-de-${slug}` });
   links.push({ site: "Catho", url: noSite("catho.com.br") });
   if (onde === "remoto") links.push({ site: "Remotar", url: google(`site:remotar.com.br ${t}`) });
+  // Sites fortes em vagas locais (lojas, comércio, serviços), úteis para quem procura na própria cidade.
+  if (onde === "local" && (cidade.trim() || estado)) {
+    links.push({ site: "Empregos.com.br", url: noSite(`empregos.com.br ${cidade.trim() || estado}`) });
+    links.push({ site: "OLX Vagas", url: uf ? `https://www.olx.com.br/vagas-de-emprego/estado-${uf.toLowerCase()}?q=${encodeURIComponent(termo.trim())}` : noSite("olx.com.br/vagas-de-emprego") });
+  }
   if (contrato === "Freelance") {
     links.push({ site: "99Freelas", url: `https://www.99freelas.com.br/projects?q=${encodeURIComponent(termo.trim())}` });
     links.push({ site: "Workana", url: `https://www.workana.com/jobs?query=${encodeURIComponent(termo.trim())}&language=pt` });

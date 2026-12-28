@@ -25,10 +25,10 @@
       <button id="instalar" class="botao-claro" hidden>Instalar</button>
     </div>
     <nav class="abas" role="tablist">
-      <button role="tab" class="aba ativa" data-tela="comparar" aria-selected="true">Comparar</button>
-      <button role="tab" class="aba" data-tela="resultado" aria-selected="false" disabled>Resultado</button>
-      <button role="tab" class="aba" data-tela="historico" aria-selected="false">Vagas <span id="contador-vagas" class="contador" hidden></span></button>
-      <button role="tab" class="aba" data-tela="ajustes" aria-selected="false">Ajustes</button>
+      <button role="tab" class="aba ativa" data-tela="comparar" aria-selected="true"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h10M4 10h7M4 15h10M4 20h6"/><path d="M17 8v12M14 17l3 3 3-3"/></svg><span>Comparar</span></button>
+      <button role="tab" class="aba" data-tela="resultado" aria-selected="false" disabled><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8h-8z"/></svg><span>Resultado</span></button>
+      <button role="tab" class="aba" data-tela="historico" aria-selected="false"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg><span>Vagas</span> <span id="contador-vagas" class="contador" hidden></span></button>
+      <button role="tab" class="aba" data-tela="ajustes" aria-selected="false"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Ajustes</span></button>
     </nav>
   </header>
 
@@ -87,9 +87,15 @@
         </label>
         <div class="botoes">
           <button class="botao-principal pequeno" id="frase-montar">Montar frase</button>
-          <button class="botao-secundario pequeno" id="frase-ia" hidden>3 versões com IA</button>
+          <button class="botao-secundario pequeno" id="frase-ia">Melhorar com IA</button>
         </div>
         <ul class="frases" id="frase-saida"></ul>
+        <div class="frase-destino" id="frase-destino" hidden>
+          <label class="campo">Colocar no currículo, na seção
+            <select id="frase-secao"></select>
+          </label>
+          <p class="dica">Escolha a frase acima tocando em "Usar esta" e ela entra no fim da seção, no texto do seu currículo.</p>
+        </div>
       </details>
 
       <button id="analisar" class="botao-principal">Comparar</button>
@@ -148,8 +154,8 @@
           <h2>Candidatura</h2>
           <a class="link" id="abrir-link" target="_blank" rel="noopener" hidden>Abrir vaga</a>
         </div>
-        <button class="botao-principal" id="candidatar">Candidatar agora</button>
-        <p class="dica" id="candidatar-dica">Baixa o currículo ajustado no seu modelo, abre a vaga e marca "Me candidatei".</p>
+        <button class="botao-principal" id="candidatar">Candidatar-se passo a passo</button>
+        <p class="dica" id="candidatar-dica">Currículo, link da vaga, conta na plataforma, respostas do formulário e mensagem ao recrutador, em ordem.</p>
         <div class="status" id="status" role="radiogroup" aria-label="Situação da candidatura"></div>
         <div class="linha-datas">
           <label class="campo">Inscrições até
@@ -240,6 +246,11 @@
       </div>
 
       <button id="nova" class="botao-secundario">Comparar outra vaga</button>
+
+      <div class="barra-acoes" role="group" aria-label="Ações da vaga">
+        <button class="botao-secundario" id="barra-ajustar">Ajustar com IA</button>
+        <button class="botao-principal" id="barra-candidatar">Candidatar-se</button>
+      </div>
     </section>
 
     <!-- Vagas -->

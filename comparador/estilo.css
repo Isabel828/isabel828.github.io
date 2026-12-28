@@ -77,9 +77,12 @@ html[data-tema="escuro"] {
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+/* Lato já vem com o app (é a mesma fonte do currículo em PDF): funciona sem internet. */
+@font-face { font-family: "Lato"; src: url("fontes/Lato-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Lato"; src: url("fontes/Lato-Bold.ttf") format("truetype"); font-weight: 600 800; font-display: swap; }
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "Lato", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: var(--fundo);
   color: var(--texto);
   line-height: 1.45;
@@ -545,3 +548,93 @@ a:focus-visible, .chip:focus-visible, .ferramenta:focus-visible, summary:focus-v
 .detalhes-diag { margin-top: 14px; }
 .detalhes-diag > summary { cursor: pointer; font-weight: 600; color: var(--petroleo-texto); }
 .linha-taxa .m-nome { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
+
+
+/* ---------- navegação com ícones; no celular, barra embaixo como nos apps de vagas ---------- */
+.aba { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.aba .icone { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+@media (max-width: 719px) {
+  .topo { padding-bottom: 12px; }
+  .abas {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0; gap: 0;
+    background: var(--cartao); border-top: 1px solid var(--borda);
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 16px rgba(16, 32, 42, .08);
+  }
+  .aba { flex-direction: column; gap: 2px; color: var(--texto-2); font-size: .72rem; padding: 6px 2px 4px; border-bottom: 0; border-top: 3px solid transparent; }
+  .aba .icone { width: 22px; height: 22px; }
+  .aba.ativa { color: var(--petroleo-texto); border-top-color: var(--laranja); border-bottom: 0; }
+  .aba .contador { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; }
+  main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  #tela-resultado { padding-bottom: 72px; }
+}
+
+/* ---------- barra de ações da vaga ---------- */
+.barra-acoes {
+  position: sticky; bottom: 12px; z-index: 15;
+  display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px;
+  background: var(--cartao); border: 1px solid var(--borda); border-radius: 16px;
+  padding: 10px; box-shadow: 0 8px 24px rgba(16, 32, 42, .16);
+}
+.barra-acoes button { margin: 0; }
+@media (max-width: 719px) { .barra-acoes { bottom: calc(70px + env(safe-area-inset-bottom)); } }
+
+/* ---------- folha da candidatura e do ajuste com IA ---------- */
+body.com-folha { overflow: hidden; }
+.folha-fundo { position: fixed; inset: 0; z-index: 60; background: rgba(10, 25, 33, .55); display: flex; align-items: flex-end; justify-content: center; }
+.folha {
+  background: var(--fundo); color: var(--texto); width: 100%; max-width: 640px; max-height: 94vh;
+  border-radius: 20px 20px 0 0; display: flex; flex-direction: column; overflow: hidden;
+}
+@media (min-width: 720px) { .folha-fundo { align-items: center; } .folha { border-radius: 20px; max-height: 88vh; } }
+.folha-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px 12px; background: var(--petroleo); color: #fff; }
+.folha-topo h2 { margin: 0; font-size: 1.02rem; line-height: 1.3; }
+.folha-topo .link { color: #fff; }
+.folha-corpo { padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); overflow: auto; display: grid; gap: 14px; }
+.folha-corpo textarea, .folha-corpo input { width: 100%; }
+.progresso-candidatura { display: grid; gap: 6px; font-size: .84rem; font-weight: 700; color: var(--petroleo-texto); }
+.progresso-candidatura .barra { height: 8px; }
+
+/* As etapas são uma sequência de verdade: linha vertical ligando os círculos, verde quando feito. */
+.etapas { list-style: none; margin: 0; padding: 0; display: grid; }
+.etapa { position: relative; padding: 0 0 18px 46px; }
+.etapa::before { content: ""; position: absolute; left: 15px; top: 34px; bottom: 0; width: 2px; background: var(--borda); }
+.etapa:last-child::before { display: none; }
+.etapa.feita::before { background: var(--verde); }
+.etapa-topo { display: flex; align-items: center; gap: 12px; margin-left: -46px; min-height: 32px; }
+.etapa-topo h3 { margin: 0; font-size: 1rem; }
+.etapa-check {
+  width: 32px; height: 32px; flex: none; border-radius: 50%; border: 2px solid var(--borda); background: var(--cartao);
+  color: #fff; font-weight: 800; font-size: .95rem; cursor: pointer; display: grid; place-items: center; padding: 0;
+}
+.etapa.feita .etapa-check { background: var(--verde); border-color: var(--verde); }
+.etapa:not(.feita) .etapa-check { counter-increment: etapa; }
+.etapa:not(.feita) .etapa-check::after { content: counter(etapa); color: var(--texto-2); font-size: .85rem; }
+.etapas { counter-reset: etapa; }
+.etapa.feita { counter-increment: etapa; }
+.etapa-corpo { display: grid; gap: 10px; padding-top: 6px; font-size: .92rem; }
+.etapa-corpo p { margin: 0; }
+.etapa-corpo a.botao-principal, .etapa-corpo a.botao-secundario { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.etapa.feita .etapa-corpo > p:first-child { color: var(--texto-2); }
+.respostas-rapidas { display: grid; gap: 8px; }
+.resposta-rapida {
+  text-align: left; display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--borda); background: var(--superficie); color: var(--texto); font: inherit;
+}
+.resposta-rapida strong { font-size: .86rem; }
+.resposta-rapida span { font-size: .8rem; color: var(--texto-2); }
+.antes-depois { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.antes-depois .numero:last-child strong { color: var(--verde-texto); }
+
+/* ---------- vagas do dia com a inicial da empresa ---------- */
+.vaga-topo { align-items: flex-start; }
+.vaga-texto { flex: 1; min-width: 0; }
+.monograma {
+  flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--petroleo-claro); color: var(--petroleo-texto); font-weight: 800; font-size: 1.05rem;
+}
+
+/* ---------- frases de conquista ---------- */
+.frases li { flex-direction: column; align-items: stretch; }
+.frase-acoes { display: flex; gap: 12px; align-items: center; }
+.frase-destino { margin-top: 10px; }

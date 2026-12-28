@@ -337,3 +337,41 @@ ${curriculo}`,
   if (!v) throw new Error("A tradução veio fora do formato ou com dados que não estão no currículo. Tente de novo.");
   return v;
 }
+
+export function validarAjuste(bruto, curriculo) {
+  const d = lerJSON(bruto);
+  if (!d || typeof d !== "object" || typeof d.curriculo !== "string") return null;
+  const texto = d.curriculo.trim();
+  if (texto.length < curriculo.length * 0.6 || texto.length > curriculo.length * 1.6 + 300) return null;
+  if (numeros(texto).some((n) => !new Set(numeros(curriculo)).has(n))) return null;
+  const resumo = typeof d.resumo === "string" && semNumeroInventado(d.resumo, curriculo) ? d.resumo.trim().slice(0, 900) : "";
+  return { texto, resumo, mudancas: listaCurta(d.mudancas, 220, 8) };
+}
+
+/**
+ * Currículo reescrito para a vaga, só com o que já está nele: destaca o que a vaga pede e a pessoa tem,
+ * usa as palavras da vaga e reordena os itens. Nunca acrescenta experiência, ferramenta ou número.
+ */
+export async function ajustarCurriculoComIA({ provedor, reserva, chave, modelo, curriculo, vaga, atendidos, faltando }) {
+  const texto = await chamarIA({
+    provedor, reserva, chave, modelo,
+    texto: `Você é especialista em currículos e sistemas de recrutamento (ATS). Ajuste o currículo abaixo para a vaga, em português do Brasil, em primeira pessoa no passado nas experiências. Regras obrigatórias:
+- Use SOMENTE fatos que já estão no currículo. Nunca invente experiência, empresa, cargo, curso, ferramenta, número ou resultado.
+- Destaque o que a vaga pede e o currículo já mostra (${atendidos.join(", ") || "nada"}), usando as mesmas palavras da vaga.
+- NÃO coloque o que falta (${faltando.join(", ") || "nada"}): a pessoa ainda não tem.
+- Reescreva os itens de experiência e projetos começando por verbo de ação, mais claros e diretos; coloque primeiro os itens mais ligados à vaga.
+- Mantenha nome, contatos, datas, empresas e os títulos das seções como estão, um por linha. Use "- " no começo dos itens.
+- Escreva também um resumo profissional de 2 a 3 frases para esta vaga.
+- Liste em "mudancas" o que você mudou, em frases curtas.
+Responda só com JSON: {"resumo": "...", "curriculo": "texto completo do currículo ajustado", "mudancas": ["..."]}
+
+VAGA:
+${anonimizar(vaga)}
+
+CURRÍCULO:
+${anonimizar(curriculo)}`,
+  });
+  const v = validarAjuste(texto, anonimizar(curriculo));
+  if (!v) throw new Error("O ajuste da IA veio fora do formato ou com dados que não estão no seu currículo. Tente de novo.");
+  return v;
+}
