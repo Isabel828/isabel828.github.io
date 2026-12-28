@@ -2,6 +2,7 @@ import { K, STATUS, $, guardar, ajustes, reservaIA, salvarAjustes, curriculos, h
 import { desenharTendencia, desenharTermos, iniciarPerfil } from "./perfil.js";
 import { abrirSimulado } from "./simulado.js";
 import { abrirCandidatura, abrirAjusteIA } from "./assistente.js";
+import { abrirBoasVindas } from "./boasvindas.js";
 import { diagnosticar, MINIMO, DIAS_SEM_RESPOSTA } from "./diagnostico.js";
 import { Comparador, tituloDaVaga, extrairDados, compararSalario, montarResumo } from "./motor.js";
 import { analisarComIA, escreverComIA, perguntasComIA, avaliarRespostaComIA, traduzirCurriculoComIA, MODELOS_PADRAO } from "./ia.js";
@@ -194,6 +195,27 @@ function lerCompartilhado() {
   aviso.hidden = false;
   history.replaceState(null, "", location.pathname);
 }
+
+// ---------- primeiro acesso ----------
+function abrirPrimeiroAcesso() {
+  abrirBoasVindas({
+    ufs: UFS,
+    lerArquivo: (f) => (f.type === "text/plain" || f.name.endsWith(".txt") ? f.text() : textoDoPdf(f)),
+    salvarCurriculo: (texto, nome) => { $("curriculo").value = texto; $("cv-nome").value = nome.slice(0, 40); salvarCurriculoAtual(); },
+    aoTerminar: () => { saudar(); desenharBusca(); desenharPerfil(); mostrar("comparar"); avisarVagasNovas(); },
+  });
+}
+function saudar() {
+  const nome = ajustes().perfil?.nome;
+  document.querySelector(".topo .sub").textContent = nome ? `Olá, ${nome}. Compare, ajuste o currículo e acompanhe suas candidaturas` : "Compare, ajuste o currículo e acompanhe suas candidaturas";
+}
+function desenharPerfil() {
+  const p = ajustes().perfil;
+  const partes = p && !p.pulou ? [p.nome, p.area === "Outra" ? p.areaOutra : p.area, p.nivel, { remoto: "remoto", presencial: "presencial", "os-dois": "remoto ou presencial" }[p.modalidade], [p.cidade, p.uf].filter(Boolean).join("-")].filter(Boolean) : [];
+  $("perfil-resumo").textContent = partes.length ? partes.join(", ") : "Você ainda não preencheu o perfil. Com ele, a busca e as Vagas do dia já vêm ajustadas para você.";
+  $("editar-perfil").textContent = partes.length ? "Editar perfil" : "Preencher perfil";
+}
+$("editar-perfil").addEventListener("click", abrirPrimeiroAcesso);
 
 /** Atalhos do ícone do app (segurar o ícone no Android): ?tela=historico abre direto em Vagas. */
 function abrirAtalho() {
@@ -1778,6 +1800,7 @@ function desenharAjustes() {
   }
   desenharEstilo($("estilo-ajustes"));
   $("tema").value = a.tema || "";
+  desenharPerfil();
   $("avisos-ativos").checked = Boolean(a.avisos) && "Notification" in window && Notification.permission === "granted";
   $("avisos-estado").textContent = !("Notification" in window) ? "Este navegador não mostra avisos. Os lembretes continuam aparecendo dentro do app."
     : Notification.permission === "denied" ? "Os avisos estão bloqueados para este site. Libere nas configurações do navegador." : "";
@@ -1975,6 +1998,8 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
   selecionarCv(id);
   lerCompartilhado();
   abrirAtalho();
+  saudar();
+  if (!ajustes().perfil && !curriculos().length && !historico().length && !$("vaga").value.trim()) abrirPrimeiroAcesso();
   desenharBusca();
   aplicarTema(ajustes().tema || "");
   desenharLembretes();
