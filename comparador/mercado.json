@@ -1,8 +1,8 @@
 {
- "atualizado": "2026-12-28T19:53+00:00",
+ "atualizado": "2026-12-28T20:08+00:00",
  "meses": {
   "2026-12": {
-   "total": 165,
+   "total": 167,
    "ids": [
     "getonboard-aba-case-coordinator-crewbloom-remote",
     "getonboard-adobe-commerce-admin-support-with-ai-enablement-improving-remote",
@@ -86,6 +86,7 @@
     "jooble--3994692973852680849",
     "jooble--4119646792328844362",
     "jooble--4342759582491342852",
+    "jooble--441581793316060275",
     "jooble--4424702813256340885",
     "jooble--4501156378083512318",
     "jooble--4570692864101286813",
@@ -95,6 +96,7 @@
     "jooble--5091901216156298430",
     "jooble--5150480971258117048",
     "jooble--5201577476122372167",
+    "jooble--5372653868393158641",
     "jooble--5394958443629424996",
     "jooble--5489033981870617428",
     "jooble--5507056351654035752",
@@ -452,19 +454,19 @@
     "Espanhol": 1
    },
    "fontes": {
-    "Jooble": 89,
+    "Jooble": 91,
     "Jobicy": 16,
     "Get on Board": 48,
     "GitHub": 2,
     "Remotive": 10
    },
    "modalidades": {
-    "Presencial": 21,
+    "Presencial": 22,
     "Remoto": 63
    },
    "tipos": {
-    "Emprego": 154,
-    "Trainee": 11
+    "Emprego": 155,
+    "Trainee": 12
    },
    "remotas": 76
   }
