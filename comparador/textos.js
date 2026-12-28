@@ -102,6 +102,12 @@ export const UFS = {
   RS: "Rio Grande do Sul", RO: "Rondônia", RR: "Roraima", SC: "Santa Catarina", SP: "São Paulo", SE: "Sergipe", TO: "Tocantins",
 };
 export const TIPOS_CONTRATO = ["CLT", "PJ", "Freelance", "Jovem aprendiz", "Estágio", "Trainee"];
+export const TIPOS_OPORTUNIDADE = ["CLT", "PJ", "Freelance", "Estágio", "Trainee", "Jovem aprendiz", "Concurso público", "Processo seletivo", "Mestrado ou doutorado", "Bolsa"];
+export const ESCOLARIDADES_BUSCA = { "": "Qualquer", medio: "Ensino médio", tecnico: "Técnico", superior: "Superior", especializacao: "Especialização" };
+const TERMO_ESCOLARIDADE = { medio: "nível médio", tecnico: "nível técnico", superior: "nível superior", especializacao: "especialização" };
+const EDITAIS = ["Concurso público", "Processo seletivo", "Mestrado ou doutorado", "Bolsa"];
+const google = (q) => `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+const noticias = (q) => `https://news.google.com/search?q=${encodeURIComponent(q)}&hl=pt-BR&gl=BR&ceid=BR:pt-419`;
 // Filtro de tipo de vaga do LinkedIn (f_JT): F tempo integral, C contrato, I estágio, T temporário.
 const LINKEDIN_JT = { CLT: "F", PJ: "C", Freelance: "C", "Estágio": "I" };
 
@@ -109,7 +115,9 @@ const LINKEDIN_JT = { CLT: "F", PJ: "C", Freelance: "C", "Estágio": "I" };
  * Endereços de busca já preenchidos nos sites de vagas.
  * onde: "remoto", "brasil" ou "local" (com uf e, se quiser, cidade). contrato: um de TIPOS_CONTRATO ou vazio.
  */
-export function linksBusca(termo, { onde = "remoto", uf = "", cidade = "", contrato = "" } = {}) {
+export function linksBusca(termo, { onde = "remoto", uf = "", cidade = "", contrato = "", escolaridade = "", ano = new Date().getFullYear() } = {}) {
+  if (EDITAIS.includes(contrato)) return linksEditais(termo, { onde, uf, cidade, contrato, escolaridade, ano });
+  if (TERMO_ESCOLARIDADE[escolaridade]) termo = `${termo} ${TERMO_ESCOLARIDADE[escolaridade]}`;
   const extra = contrato && !(contrato === "CLT" || contrato === "PJ") ? ` ${contrato.toLowerCase()}` : contrato ? ` ${contrato}` : "";
   const t = `${termo.trim()}${extra}`;
   const q = encodeURIComponent(t);
@@ -130,6 +138,27 @@ export function linksBusca(termo, { onde = "remoto", uf = "", cidade = "", contr
   if (contrato === "Estágio" || contrato === "Jovem aprendiz") {
     links.push({ site: "CIEE", url: "https://portal.ciee.org.br/quero-uma-vaga/" });
   }
+  return links;
+}
+
+/** Concursos, seletivos, mestrado e bolsas saem em editais: busca no Google, no Google Notícias e em sites de editais. */
+export function linksEditais(termo, { onde = "brasil", uf = "", cidade = "", contrato, escolaridade = "", ano = new Date().getFullYear() } = {}) {
+  const lugar = onde === "local" ? (cidade.trim() || UFS[uf] || "") : "";
+  const nivel = TERMO_ESCOLARIDADE[escolaridade] ? ` ${TERMO_ESCOLARIDADE[escolaridade]}` : "";
+  const online = onde === "remoto" ? " online" : "";
+  const base = {
+    "Concurso público": `concurso público ${termo}${nivel} ${lugar} inscrições abertas ${ano}`,
+    "Processo seletivo": `processo seletivo simplificado ${termo}${nivel} ${lugar} inscrições abertas ${ano}`,
+    "Mestrado ou doutorado": `seleção mestrado ${termo}${online} ${lugar} edital inscrições abertas ${ano}`,
+    Bolsa: `chamada bolsa ${termo}${online} ${lugar} inscrições abertas ${ano}`,
+  }[contrato].replace(/\s+/g, " ").trim();
+  const links = [
+    { site: "Google", url: google(base) },
+    { site: "Google Notícias", url: noticias(base) },
+  ];
+  if (contrato === "Concurso público" || contrato === "Processo seletivo") links.push({ site: "PCI Concursos", url: "https://www.pciconcursos.com.br/" });
+  if (contrato === "Mestrado ou doutorado") links.push({ site: "Editais em PDF", url: google(`${base} filetype:pdf`) });
+  if (contrato === "Bolsa") links.push({ site: "Chamadas CNPq", url: google(`chamada pública CNPq bolsa ${termo} ${ano}`) });
   return links;
 }
 

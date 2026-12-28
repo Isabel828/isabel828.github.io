@@ -1,6 +1,8 @@
 import { Comparador, tituloDaVaga, extrairDados, compararSalario, montarResumo } from "./motor.js";
 import { analisarComIA, escreverComIA, perguntasComIA, MODELOS_PADRAO } from "./ia.js";
-import { nomeDoCurriculo, montarMensagem, montarCarta, perguntasEntrevista, agregarMercado, linksBusca, montarCurriculoAjustado, UFS, TIPOS_CONTRATO } from "./textos.js";
+import { montarPdf, MODELOS, CORES, ESTILO_PADRAO } from "./pdf.js";
+import { detectarATS, verificarCurriculoATS, vagasSemelhantes, resumoReaproveitado, separarVagas, ranquearVagas } from "./ats.js";
+import { nomeDoCurriculo, montarMensagem, montarCarta, perguntasEntrevista, agregarMercado, linksBusca, montarCurriculoAjustado, UFS, TIPOS_OPORTUNIDADE, ESCOLARIDADES_BUSCA } from "./textos.js";
 
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168";
 const JSPDF = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
@@ -9,6 +11,7 @@ const STATUS = [
   { id: "salva", nome: "Salva" },
   { id: "candidatei", nome: "Me candidatei" },
   { id: "entrevista", nome: "Entrevista" },
+  { id: "proposta", nome: "Proposta" },
   { id: "aprovada", nome: "Aprovada" },
   { id: "recusada", nome: "Recusada" },
 ];
@@ -17,6 +20,8 @@ const $ = (id) => document.getElementById(id);
 let comparador;
 let atual = null; // registro da vaga aberta no Resultado
 let filtro = "todas";
+let ordem = "recentes";
+const MODELO_ANTIGO = { classico: "moderno", compacto: "minimalista" };
 
 // ---------- armazenamento local ----------
 const guardar = {
@@ -46,7 +51,7 @@ function salvarRegistro(registro) {
   const lista = historico();
   const i = lista.findIndex((h) => h.id === registro.id);
   if (i >= 0) lista[i] = registro; else lista.unshift(registro);
-  guardar.gravar(K.historico, lista.slice(0, 80));
+  if (!guardar.gravar(K.historico, lista)) avisar("O espaço do aparelho acabou. Salve uma cópia em Ajustes e apague vagas antigas.");
 }
 
 function avisar(texto) {
@@ -81,7 +86,7 @@ function mostrar(tela) {
     aba.setAttribute("aria-selected", String(ativa));
   }
   for (const nome of ["comparar", "resultado", "historico", "ajustes"]) $(`tela-${nome}`).hidden = nome !== tela;
-  if (tela === "historico") { desenharBusca(); desenharHistorico(); }
+  if (tela === "historico") { desenharBusca(); desenharHistorico(); desenharVagasDoDia(); }
   if (tela === "ajustes") desenharAjustes();
   if (tela === "comparar") desenharLembretes();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -233,18 +238,14 @@ function compararTodos(vaga, idEscolhido) {
   return curriculos().map((cv) => ({ id: cv.id, nome: cv.nome, r: comparador.comparar(vaga, cv.texto), escolhido: cv.id === idEscolhido }));
 }
 
-$("analisar").addEventListener("click", () => {
-  const vaga = $("vaga").value.trim();
-  if (vaga.length < 40) { avisar("Cole o texto completo da vaga"); $("vaga").focus(); return; }
-  const cv = salvarCurriculoAtual();
-  if (!cv) { avisar("Envie ou cole o seu currículo"); $("curriculo").focus(); return; }
+function novoRegistro(vaga, cv, link = "") {
   const anterior = historico().find((h) => h.vaga === vaga);
-  const registro = {
-    id: anterior?.id || Date.now(),
+  return {
+    id: anterior?.id || Date.now() + Math.floor(Math.random() * 1000),
     titulo: tituloDaVaga(vaga),
     data: anterior?.data || new Date().toISOString(),
     vaga,
-    link: $("link").value.trim() || anterior?.link || "",
+    link: link || anterior?.link || "",
     cvId: cv.id,
     cvNome: cv.nome,
     resultado: comparador.comparar(vaga, cv.texto),
@@ -253,8 +254,32 @@ $("analisar").addEventListener("click", () => {
     statusData: anterior?.statusData || hoje(),
     retorno: anterior?.retorno || "",
     notas: anterior?.notas || "",
+    textos: anterior?.textos,
+    respostas: anterior?.respostas,
     ia: null,
   };
+}
+
+$("analisar").addEventListener("click", () => {
+  const vagas = separarVagas($("vaga").value);
+  if (vagas.length > 1) {
+    const cvLote = salvarCurriculoAtual();
+    if (!cvLote) { avisar("Envie ou cole o seu currículo"); $("curriculo").focus(); return; }
+    // Várias vagas: cada uma vira um registro, e a lista abre pelas mais compatíveis.
+    const registros = vagas.map((v) => novoRegistro(v, cvLote));
+    const ids = new Set(registros.map((r) => r.id));
+    guardar.gravar(K.historico, [...registros, ...historico().filter((h) => !ids.has(h.id) && !vagas.includes(h.vaga))]);
+    $("vaga").value = "";
+    ordem = "compativeis"; filtro = "todas";
+    avisar(`${vagas.length} vagas comparadas`);
+    mostrar("historico");
+    return;
+  }
+  const vaga = $("vaga").value.trim();
+  if (vaga.length < 40) { avisar("Cole o texto completo da vaga"); $("vaga").focus(); return; }
+  const cv = salvarCurriculoAtual();
+  if (!cv) { avisar("Envie ou cole o seu currículo"); $("curriculo").focus(); return; }
+  const registro = novoRegistro(vaga, cv, $("link").value.trim());
   salvarRegistro(registro);
   abrirResultado(registro);
   const a = ajustes();
@@ -304,6 +329,8 @@ function desenharDados(registro) {
     }
   } else bloco("Salário", "Não informado", "fraco");
   bloco("Contrato", d.contratos?.length ? d.contratos.join(" / ") : "Não informado", d.contratos?.length ? "" : "fraco");
+  bloco("Escolaridade", d.escolaridade?.length ? d.escolaridade.join(" / ") : "Não informada", d.escolaridade?.length ? "" : "fraco");
+  if (d.tipo && d.tipo !== "Emprego") bloco("Tipo", d.tipo, "bom");
   if (d.cargaHoraria) bloco("Carga horária", d.cargaHoraria);
   const alerta = $("dados-alerta");
   const dicas = [];
@@ -312,6 +339,91 @@ function desenharDados(registro) {
   alerta.textContent = dicas.join(" ");
   alerta.hidden = dicas.length === 0;
 }
+
+function desenharATS(registro) {
+  const ats = detectarATS(registro.link, registro.vaga);
+  const nome = $("ats-nome");
+  nome.textContent = ats.nome ? ats.nome : "Sistema não identificado";
+  nome.classList.toggle("fraco", !ats.nome);
+  $("ats-dicas-titulo").textContent = ats.nome ? `Dicas para a ${ats.nome === "LinkedIn" || ats.nome === "Gupy" ? "" : "plataforma "}${ats.nome}` : "Dicas para sistemas de recrutamento";
+  $("ats-dicas").replaceChildren(...ats.dicas.map((d) => el("li", null, d)));
+  const check = verificarCurriculoATS(textoDoCv(registro), registro.resultado);
+  const anel = $("ats-anel");
+  anel.style.setProperty("--p", check.nota);
+  anel.style.setProperty("--cor", check.nota >= 80 ? "#2f7d57" : check.nota >= 60 ? "#d9822b" : "#b4452f");
+  $("ats-nota").textContent = check.nota;
+  const falhas = check.itens.filter((i) => !i.ok).length;
+  $("ats-resumo").textContent = falhas === 0
+    ? "Seu currículo está pronto para ser lido por sistemas de recrutamento."
+    : `${falhas === 1 ? "1 ponto" : `${falhas} pontos`} para ajustar no currículo antes de se candidatar.${ats.nome ? "" : " Cole o link da vaga para o app identificar o sistema."}`;
+  const ul = $("ats-itens");
+  ul.replaceChildren();
+  for (const i of [...check.itens.filter((x) => !x.ok), ...check.itens.filter((x) => x.ok)]) {
+    const li = el("li", i.ok ? "ok" : "falta");
+    li.append(el("span", `marcador ${i.ok ? "ok" : "falta"}`, i.ok ? "✓" : "!"));
+    const corpo = el("div");
+    corpo.append(el("strong", null, i.titulo), el("p", null, i.detalhe));
+    li.append(corpo);
+    ul.append(li);
+  }
+}
+
+function desenharSemelhantes(registro) {
+  const lista = vagasSemelhantes(registro, historico()).slice(0, 5);
+  $("cartao-semelhantes").hidden = lista.length === 0;
+  const ul = $("lista-semelhantes");
+  ul.replaceChildren();
+  for (const { registro: h, semelhanca } of lista) {
+    const li = el("li");
+    const b = el("button");
+    const texto = el("div");
+    const status = STATUS.find((x) => x.id === (h.status || "salva"));
+    const linha2 = el("div", "data");
+    linha2.append(el("span", `mini status-${status.id}`, status.nome), ` ${Math.round(semelhanca * 100)}% parecida`);
+    texto.append(el("div", "titulo", h.titulo), linha2);
+    b.append(texto, el("span", "nota", pct(notaDe(h.resultado))));
+    b.addEventListener("click", () => abrirResultado(h));
+    li.append(b);
+    ul.append(li);
+  }
+}
+
+function modeloAtual() {
+  const m = ajustes().modelo_cv || "moderno";
+  return MODELO_ANTIGO[m] || m;
+}
+function resumoPadrao(reg) {
+  if (reg.textos?.resumoPdf != null) return { texto: reg.textos.resumoPdf, origem: null };
+  const reaproveitado = resumoReaproveitado(reg, historico());
+  if (reaproveitado) return { texto: reaproveitado.texto, origem: `Resumo reaproveitado da vaga "${reaproveitado.de}" (${Math.round(reaproveitado.semelhanca * 100)}% parecida).` };
+  return { texto: reg.ia?.resumo || montarResumo(reg.resultado, comparador, reg.titulo) || "", origem: null };
+}
+
+async function candidatar(reg) {
+  if (reg.link) window.open(reg.link, "_blank", "noopener");
+  const botao = $("candidatar");
+  botao.disabled = true; botao.textContent = "Preparando o currículo...";
+  try {
+    const cv = textoDoCv(reg);
+    await gerarPdf(montarCurriculoAjustado({ texto: cv, resumo: resumoPadrao(reg).texto, resultado: reg.resultado, comparador }), reg.titulo, modeloAtual());
+    marcarDoc(reg, "curriculo");
+    if (reg.status === "salva") {
+      reg.status = "candidatei";
+      reg.statusData = hoje();
+      if (!reg.retorno) { const d = new Date(); d.setDate(d.getDate() + 7); reg.retorno = d.toISOString().slice(0, 10); }
+      salvarRegistro(reg);
+    }
+    desenharCandidatura(reg);
+    atualizarContador();
+    avisar(reg.link ? "Currículo baixado. Anexe na vaga que abriu." : "Currículo baixado. Cole o link da vaga para ela abrir junto da próxima vez.");
+  } catch (erro) {
+    console.error(erro);
+    avisar(navigator.onLine ? "Não consegui gerar o PDF" : "Sem internet, o gerador de PDF só funciona se já foi usado antes");
+  } finally {
+    botao.disabled = false; botao.textContent = "Candidatar agora";
+  }
+}
+$("candidatar").addEventListener("click", () => atual && candidatar(atual));
 
 function desenharCandidatura(registro) {
   const caixa = $("status");
@@ -397,7 +509,9 @@ function abrirResultado(registro) {
   aviso.textContent = "Não reconheci competências nesse texto. Confira se colou a descrição completa da vaga, com a parte de requisitos.";
 
   desenharDados(registro);
+  desenharATS(registro);
   desenharCandidatura(registro);
+  desenharSemelhantes(registro);
   desenharCvs(registro);
 
   itens($("lista-obr"), r.obrigatoriosAtendidos, r.obrigatoriosFaltando, r.evidencias);
@@ -520,6 +634,18 @@ function desenharLembretes() {
   faixa.textContent = n === 1 ? "1 candidatura para verificar hoje. Toque para ver." : `${n} candidaturas para verificar hoje. Toque para ver.`;
   atualizarContador();
 }
+$("ordem").addEventListener("change", () => { ordem = $("ordem").value; desenharHistorico(); });
+$("atualizar-vagas").addEventListener("click", () => {
+  const cvs = curriculos();
+  if (!cvs.length) { avisar("Salve um currículo primeiro"); return; }
+  const lista = historico().map((h) => {
+    const cv = cvs.find((c) => c.id === h.cvId) || cvs[0];
+    return { ...h, cvId: cv.id, cvNome: cv.nome, resultado: comparador.comparar(h.vaga, cv.texto), dados: extrairDados(h.vaga) };
+  });
+  guardar.gravar(K.historico, lista);
+  desenharHistorico();
+  avisar(`${lista.length} vagas comparadas de novo com seus currículos atuais`);
+});
 $("faixa-lembretes").addEventListener("click", () => { filtro = "verificar"; mostrar("historico"); });
 
 function desenharHistorico() {
@@ -527,7 +653,7 @@ function desenharHistorico() {
   const contagem = Object.fromEntries(STATUS.map((s) => [s.id, lista.filter((h) => (h.status || "salva") === s.id).length]));
   const resumo = $("resumo-vagas");
   resumo.replaceChildren();
-  for (const [rotulo, valor] of [["Comparadas", lista.length], ["Candidaturas", contagem.candidatei + contagem.entrevista + contagem.aprovada + contagem.recusada], ["Entrevistas", contagem.entrevista + contagem.aprovada]]) {
+  for (const [rotulo, valor] of [["Comparadas", lista.length], ["Candidaturas", contagem.candidatei + contagem.entrevista + contagem.proposta + contagem.aprovada + contagem.recusada], ["Entrevistas", contagem.entrevista + contagem.proposta + contagem.aprovada]]) {
     const b = el("div", "numero");
     b.append(el("strong", null, String(valor)), el("span", null, rotulo));
     resumo.append(b);
@@ -535,9 +661,10 @@ function desenharHistorico() {
 
   const filtros = $("filtros");
   filtros.replaceChildren();
-  const opcoes = [{ id: "todas", nome: "Todas" }, { id: "verificar", nome: "Verificar" }, ...STATUS];
+  const compativel = (h) => (notaDe(h.resultado) ?? 0) >= 70;
+  const opcoes = [{ id: "todas", nome: "Todas" }, { id: "compativeis", nome: "Compatíveis" }, { id: "verificar", nome: "Verificar" }, ...STATUS];
   for (const f of opcoes) {
-    const n = f.id === "todas" ? lista.length : f.id === "verificar" ? pendentes().length : contagem[f.id];
+    const n = f.id === "todas" ? lista.length : f.id === "compativeis" ? lista.filter(compativel).length : f.id === "verificar" ? pendentes().length : contagem[f.id];
     if (f.id !== "todas" && !n) continue;
     const b = el("button", `chip ${filtro === f.id ? "ativo" : ""}`, `${f.nome} ${n}`);
     b.addEventListener("click", () => { filtro = f.id; desenharHistorico(); });
@@ -545,7 +672,9 @@ function desenharHistorico() {
   }
 
   const ids = new Set(pendentes().map((h) => h.id));
-  const visiveis = lista.filter((h) => filtro === "todas" || (filtro === "verificar" ? ids.has(h.id) : (h.status || "salva") === filtro));
+  $("ordem").value = ordem;
+  const visiveis = lista.filter((h) => filtro === "todas" || (filtro === "compativeis" ? compativel(h) : filtro === "verificar" ? ids.has(h.id) : (h.status || "salva") === filtro));
+  if (ordem === "compativeis") visiveis.sort((a, b) => (notaDe(b.resultado) ?? -1) - (notaDe(a.resultado) ?? -1));
   const ul = $("historico");
   ul.replaceChildren();
   $("historico-vazio").hidden = visiveis.length > 0;
@@ -558,18 +687,174 @@ function desenharHistorico() {
     linha2.append(el("span", `mini status-${status.id}`, status.nome), ` ${dataCurta(h.data)}`);
     if (h.dados?.modalidade) linha2.append(` · ${h.dados.modalidade}`);
     if (ids.has(h.id)) linha2.append(el("span", "verificar", " · verificar hoje"));
-    texto.append(el("div", "titulo", h.titulo), linha2);
+    texto.append(el("div", "titulo", h.titulo), linha2, selosDocs(h));
     b.append(texto, el("span", "nota", pct(notaDe(h.resultado))));
     b.addEventListener("click", () => abrirResultado(h));
     li.append(b);
     ul.append(li);
   }
+  desenharQuadro(visiveis);
   atualizarContador();
   desenharMercado();
 }
 
+// ---------- vagas do dia ----------
+let vagasDoDia = null;
+let filtroDia = "todas";
+let limiteDia = 10;
+async function carregarVagasDoDia() {
+  if (vagasDoDia) return vagasDoDia;
+  try {
+    const r = await fetch("vagas-do-dia.json", { cache: "no-cache" });
+    vagasDoDia = r.ok ? await r.json() : { vagas: [] };
+  } catch { vagasDoDia = { vagas: [] }; }
+  return vagasDoDia;
+}
+async function desenharVagasDoDia() {
+  const dados = await carregarVagasDoDia();
+  const resumo = $("dia-resumo");
+  const lista = $("dia-lista");
+  lista.replaceChildren();
+  $("dia-filtros").replaceChildren();
+  $("dia-mais").hidden = true;
+  if (!dados.vagas?.length && !dados.editais?.length) {
+    $("dia-atualizado").textContent = "";
+    resumo.textContent = "Ainda não há vagas buscadas. O robô do app busca vagas novas todo dia de manhã; elas aparecem aqui.";
+    return;
+  }
+  $("dia-atualizado").textContent = `Atualizado ${new Date(dados.atualizado).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}`;
+  const cvs = curriculos();
+  if (!cvs.length) { resumo.textContent = `${dados.vagas.length} vagas novas. Salve seu currículo em Comparar para ver quais combinam com você.`; return; }
+  const ocultas = ajustes().vagasOcultas || [];
+  const todas = ranquearVagas(dados.vagas, cvs, comparador, { ocultas, jaComparadas: historico().map((h) => h.link) });
+  const filtros = [["todas", "Todas"], ["compativeis", "70% ou mais"], ["remotas", "Remotas"], ["locais", "No Brasil"]];
+  const editais = (dados.editais || []).filter((e) => !ocultas.includes(e.id));
+  const passa = (v) => filtroDia === "todas" || (filtroDia === "compativeis" ? (v.nota ?? 0) >= 70 : filtroDia === "remotas" ? v.remoto : !v.remoto);
+  for (const [id, nome] of filtros) {
+    const n = todas.filter((v) => id === "todas" || (id === "compativeis" ? (v.nota ?? 0) >= 70 : id === "remotas" ? v.remoto : !v.remoto)).length;
+    const b = el("button", `chip pequeno ${filtroDia === id ? "ativo" : ""}`, `${nome} ${n}`);
+    b.addEventListener("click", () => { filtroDia = id; limiteDia = 10; desenharVagasDoDia(); });
+    $("dia-filtros").append(b);
+  }
+  if (editais.length) {
+    const b = el("button", `chip pequeno ${filtroDia === "editais" ? "ativo" : ""}`, `Editais e seleções ${editais.length}`);
+    b.addEventListener("click", () => { filtroDia = "editais"; limiteDia = 10; desenharVagasDoDia(); });
+    $("dia-filtros").append(b);
+  }
+  if (filtroDia === "editais") { desenharEditais(editais); return; }
+  const visiveis = todas.filter(passa);
+  const boas = todas.filter((v) => (v.nota ?? 0) >= 70).length;
+  resumo.textContent = `${todas.length} vagas de ${dados.fontes?.join(" e ") || "sites de vagas"}, ${boas} com 70% ou mais de aderência. A porcentagem é uma estimativa pelo trecho da vaga: compare para ver a análise completa.`;
+  for (const v of visiveis.slice(0, limiteDia)) {
+    const li = el("li", "vaga-dia");
+    const topo = el("div", "vaga-topo");
+    const texto = el("div");
+    texto.append(el("div", "titulo", v.titulo));
+    const info = el("div", "data", [v.empresa, v.local, v.publicada ? dataCurta(v.publicada) : ""].filter(Boolean).join(" · "));
+    texto.append(info);
+    if (v.faltando.length) texto.append(el("div", "falta-dia", `Falta: ${v.faltando.slice(0, 3).join(", ")}`));
+    if (v.comparada) texto.append(el("span", "mini status-candidatei", "Já comparada"));
+    topo.append(texto, el("span", "nota", pct(v.nota)));
+    const acoes = el("div", "acoes-dia");
+    const ver = el("a", "botao-secundario pequeno", "Ver vaga");
+    ver.href = v.link; ver.target = "_blank"; ver.rel = "noopener";
+    const comparar = el("button", "botao-principal pequeno", "Comparar");
+    comparar.addEventListener("click", () => {
+      const cv = curriculos().find((c) => c.id === v.cvId) || curriculos()[0];
+      const textoVaga = [v.titulo, [v.empresa, v.local].filter(Boolean).join(" · "), v.contrato, "", v.descricao].filter((x) => x !== undefined).join("\n");
+      const reg = novoRegistro(textoVaga, cv, v.link);
+      salvarRegistro(reg);
+      abrirResultado(reg);
+    });
+    const nao = el("button", "link", "Não combina");
+    nao.addEventListener("click", () => { salvarAjustes({ vagasOcultas: [...(ajustes().vagasOcultas || []), v.id].slice(-500) }); desenharVagasDoDia(); });
+    acoes.append(ver, comparar, nao);
+    li.append(topo, acoes, el("p", "fonte-dia", `Fonte: ${v.fonte}`));
+    lista.append(li);
+  }
+  const mais = $("dia-mais");
+  mais.hidden = visiveis.length <= limiteDia;
+  mais.textContent = `Mostrar mais (${visiveis.length - limiteDia})`;
+}
+function desenharEditais(editais) {
+  const lista = $("dia-lista");
+  $("dia-resumo").textContent = `${editais.length} notícias recentes de concursos, seletivos, mestrado, especialização e bolsas. Abra para ler o edital e conferir prazos e requisitos.`;
+  const salvos = new Set(historico().map((h) => h.link));
+  for (const e of editais.slice(0, limiteDia)) {
+    const li = el("li", "vaga-dia");
+    const topo = el("div", "vaga-topo");
+    const texto = el("div");
+    texto.append(el("span", "mini status-proposta", e.tipo), el("div", "titulo", e.titulo), el("div", "data", [e.fonte, e.publicada ? dataCurta(e.publicada) : ""].filter(Boolean).join(" · ")));
+    topo.append(texto);
+    const acoes = el("div", "acoes-dia");
+    const abrir = el("a", "botao-secundario pequeno", "Abrir");
+    abrir.href = e.link; abrir.target = "_blank"; abrir.rel = "noopener";
+    const salvar = el("button", "botao-principal pequeno", salvos.has(e.link) ? "Salvo no quadro" : "Salvar no quadro");
+    salvar.disabled = salvos.has(e.link);
+    salvar.addEventListener("click", () => {
+      const cv = curriculos()[0];
+      if (!cv) { avisar("Salve um currículo primeiro"); return; }
+      const reg = novoRegistro(`${e.titulo}\n${e.tipo}\nFonte: ${e.fonte}`, cv, e.link);
+      salvarRegistro(reg);
+      avisar("Salvo no quadro. Cole o texto do edital em Comparar para ver os requisitos.");
+      desenharVagasDoDia();
+    });
+    const nao = el("button", "link", "Não interessa");
+    nao.addEventListener("click", () => { salvarAjustes({ vagasOcultas: [...(ajustes().vagasOcultas || []), e.id].slice(-500) }); desenharVagasDoDia(); });
+    acoes.append(abrir, salvar, nao);
+    li.append(topo, acoes);
+    lista.append(li);
+  }
+  const mais = $("dia-mais");
+  mais.hidden = editais.length <= limiteDia;
+  mais.textContent = `Mostrar mais (${editais.length - limiteDia})`;
+}
+$("dia-mais").addEventListener("click", () => { limiteDia += 10; desenharVagasDoDia(); });
+
+// ---------- quadro de candidaturas ----------
+let vista = "lista";
+function desenharQuadro(visiveis) {
+  $("historico").hidden = vista !== "lista";
+  const quadro = $("quadro");
+  quadro.hidden = vista !== "quadro";
+  document.querySelectorAll("[data-vista]").forEach((b) => b.classList.toggle("ativo", b.dataset.vista === vista));
+  if (vista !== "quadro") return;
+  quadro.replaceChildren();
+  STATUS.forEach((s, i) => {
+    const coluna = el("section", `coluna status-${s.id}`);
+    const doStatus = visiveis.filter((h) => (h.status || "salva") === s.id);
+    const topo = el("header");
+    topo.append(el("strong", null, s.nome), el("span", "contagem", String(doStatus.length)));
+    coluna.append(topo);
+    if (!doStatus.length) coluna.append(el("p", "vazio", "Nenhuma vaga"));
+    for (const h of doStatus) {
+      const cartao = el("article", "cartao-vaga");
+      const abrir = el("button", "abrir");
+      abrir.append(el("span", "titulo", h.titulo), el("span", "nota", pct(notaDe(h.resultado))));
+      abrir.addEventListener("click", () => abrirResultado(h));
+      const mover = el("div", "mover");
+      const passo = (delta, rotulo) => {
+        const destino = STATUS[i + delta];
+        const b = el("button", "seta", rotulo);
+        b.disabled = !destino;
+        b.setAttribute("aria-label", destino ? `Mover para ${destino.nome}` : "");
+        b.addEventListener("click", () => {
+          h.status = destino.id; h.statusData = hoje();
+          salvarRegistro(h); desenharHistorico();
+        });
+        return b;
+      };
+      mover.append(passo(-1, "‹"), selosDocs(h), passo(1, "›"));
+      cartao.append(abrir, mover);
+      coluna.append(cartao);
+    }
+    quadro.append(coluna);
+  });
+}
+document.querySelectorAll("[data-vista]").forEach((b) => b.addEventListener("click", () => { vista = b.dataset.vista; desenharHistorico(); }));
+
 // ---------- buscar vagas ----------
-function buscaSalva() { return { termo: "", onde: "remoto", uf: "MA", cidade: "", contrato: "", ...(ajustes().busca || {}) }; }
+function buscaSalva() { return { termo: "", onde: "remoto", uf: "MA", cidade: "", contrato: "", escolaridade: "", ...(ajustes().busca || {}) }; }
 function desenharBusca() {
   const b = buscaSalva();
   $("busca-termo").value = b.termo;
@@ -581,7 +866,10 @@ function desenharBusca() {
   $("busca-lugar").hidden = b.onde !== "local";
   const contratos = $("busca-contrato");
   contratos.replaceChildren();
-  for (const c of ["", ...TIPOS_CONTRATO]) {
+  const esc = $("busca-escolaridade");
+  if (!esc.options.length) for (const [v, n] of Object.entries(ESCOLARIDADES_BUSCA)) esc.append(new Option(n, v));
+  esc.value = b.escolaridade;
+  for (const c of ["", ...TIPOS_OPORTUNIDADE]) {
     const chip = el("button", `chip pequeno ${b.contrato === c ? "ativo" : ""}`, c || "Qualquer");
     chip.setAttribute("role", "radio");
     chip.setAttribute("aria-checked", String(b.contrato === c));
@@ -605,7 +893,7 @@ function desenharBusca() {
   desenharSites();
 }
 function salvarBusca() {
-  salvarAjustes({ busca: { ...buscaSalva(), termo: $("busca-termo").value, onde: $("busca-onde").value, uf: $("busca-uf").value, cidade: $("busca-cidade").value } });
+  salvarAjustes({ busca: { ...buscaSalva(), termo: $("busca-termo").value, onde: $("busca-onde").value, uf: $("busca-uf").value, cidade: $("busca-cidade").value, escolaridade: $("busca-escolaridade").value } });
   $("busca-lugar").hidden = $("busca-onde").value !== "local";
   desenharSites();
 }
@@ -621,7 +909,7 @@ function desenharSites() {
   }
 }
 ["busca-termo", "busca-cidade"].forEach((id) => $(id).addEventListener("input", salvarBusca));
-["busca-onde", "busca-uf"].forEach((id) => $(id).addEventListener("change", salvarBusca));
+["busca-onde", "busca-uf", "busca-escolaridade"].forEach((id) => $(id).addEventListener("change", salvarBusca));
 
 // ---------- o que o mercado pede ----------
 function desenharMercado() {
@@ -672,6 +960,18 @@ document.querySelectorAll(".ferramenta").forEach((b) => b.addEventListener("clic
   abrirFerramenta(b.dataset.ferramenta);
 }));
 const temIA = () => { const a = ajustes(); return a.iaAtiva && a.chave; };
+function marcarDoc(registro, tipo) {
+  registro.docs = { ...(registro.docs || {}), [tipo]: hoje() };
+  salvarRegistro(registro);
+}
+function selosDocs(h) {
+  const caixa = el("span", "docs");
+  for (const [tipo, nome] of [["curriculo", "Currículo"], ["carta", "Carta"], ["mensagem", "Mensagem"]]) {
+    if (tipo === "mensagem" && !h.docs?.mensagem) continue;
+    caixa.append(el("span", `doc ${h.docs?.[tipo] ? "pronto" : ""}`, `${h.docs?.[tipo] ? "✓" : "○"} ${nome}`));
+  }
+  return caixa;
+}
 function guardarTexto(registro, chave, valor) {
   registro.textos = { ...(registro.textos || {}), [chave]: valor };
   salvarRegistro(registro);
@@ -692,19 +992,40 @@ function abrirFerramenta(tipo) {
   const botao = (texto, classe, acao) => { const b = el("button", classe, texto); b.addEventListener("click", acao); botoes.append(b); return b; };
 
   if (tipo === "pdf") {
-    const padrao = reg.ia?.resumo || montarResumo(reg.resultado, comparador, reg.titulo) || "";
+    const padrao = resumoPadrao(reg);
+    const escolha = el("div", "galeria");
+    for (const m of MODELOS) {
+      const c = el("button", `cartao-modelo ${modeloAtual() === m.id ? "ativo" : ""}`);
+      const img = el("img"); img.src = `modelos/${m.id}.png`; img.alt = `Modelo ${m.nome}`; img.loading = "lazy";
+      c.append(img, el("span", null, m.nome));
+      c.addEventListener("click", () => { salvarAjustes({ modelo_cv: m.id }); abrirFerramenta("pdf"); });
+      escolha.append(c);
+    }
+    painel.append(el("p", "rotulo-campo", "Modelo (fica salvo para os próximos)"), escolha);
+    const caixaPrevia = el("div", "previa");
+    const atualizarPrevia = () => previa(caixaPrevia, montarCurriculoAjustado({ texto: cv, resumo: reg.textos?.resumoPdf ?? padrao.texto, resultado: reg.resultado, comparador }), modeloAtual());
+    const estilo = el("details", "estilo-painel");
+    estilo.append(el("summary", null, "Cor, fonte, espaçamento e foto"));
+    const caixaEstilo = el("div");
+    desenharEstilo(caixaEstilo, atualizarPrevia);
+    estilo.append(caixaEstilo);
+    painel.append(estilo);
     const campo = el("label", "campo", "Resumo profissional que vai no topo do PDF");
     const area = el("textarea");
     area.rows = 5;
-    area.value = reg.textos?.resumoPdf ?? padrao;
+    area.value = padrao.texto;
     area.addEventListener("change", () => guardarTexto(reg, "resumoPdf", area.value));
     campo.append(area);
+    if (padrao.origem) campo.append(el("span", "origem", padrao.origem));
     const estrutura = montarCurriculoAjustado({ texto: cv, resumo: "", resultado: reg.resultado, comparador });
+    area.addEventListener("change", atualizarPrevia);
     painel.append(campo, el("p", "dica", "As competências pedidas pela vaga que você tem vêm primeiro. Experiência, formação e projetos ficam como estão no seu currículo."));
+    painel.append(caixaPrevia);
+    atualizarPrevia();
     if (estrutura.semTitulos) painel.append(el("p", "aviso", "Não encontrei títulos de seção no seu currículo (como Experiência ou Formação). O PDF vai ter o texto na ordem original."));
     botao("Gerar PDF", "botao-principal pequeno", async (e) => {
       e.target.disabled = true; e.target.textContent = "Gerando...";
-      try { await gerarPdf(montarCurriculoAjustado({ texto: cv, resumo: area.value, resultado: reg.resultado, comparador }), reg.titulo); avisar("PDF pronto"); }
+      try { await gerarPdf(montarCurriculoAjustado({ texto: cv, resumo: area.value, resultado: reg.resultado, comparador }), reg.titulo, modeloAtual()); marcarDoc(reg, "curriculo"); avisar("PDF pronto"); }
       catch (erro) { console.error(erro); avisar(navigator.onLine ? "Não consegui gerar o PDF" : "Sem internet, o gerador de PDF só funciona se já foi usado antes"); }
       finally { e.target.disabled = false; e.target.textContent = "Gerar PDF"; }
     });
@@ -719,7 +1040,7 @@ function abrirFerramenta(tipo) {
     area.value = reg.textos?.[tipo] ?? modelo();
     area.addEventListener("change", () => guardarTexto(reg, tipo, area.value));
     painel.append(area);
-    botao("Copiar", "botao-principal pequeno", () => copiar(area.value, "Texto copiado"));
+    botao("Copiar", "botao-principal pequeno", () => { copiar(area.value, "Texto copiado"); marcarDoc(reg, tipo); });
     if (temIA()) {
       botao("Escrever com IA", "botao-secundario pequeno", async (e) => {
         const a = ajustes();
@@ -776,44 +1097,146 @@ async function carregarJsPDF() {
   return window.jspdf.jsPDF;
 }
 
-/** Currículo em PDF no mesmo estilo dos outros: nome em destaque, títulos em azul-petróleo. */
-async function gerarPdf(cv, tituloVaga) {
+const fontesCarregadas = {};
+async function lerFonte(arquivo) {
+  if (!fontesCarregadas[arquivo]) {
+    const bytes = new Uint8Array(await (await fetch(`fontes/${arquivo}`)).arrayBuffer());
+    let binario = "";
+    for (let k = 0; k < bytes.length; k += 0x8000) binario += String.fromCharCode(...bytes.subarray(k, k + 0x8000));
+    fontesCarregadas[arquivo] = btoa(binario);
+  }
+  return fontesCarregadas[arquivo];
+}
+
+function estiloAtual() { return { ...ESTILO_PADRAO, ...(ajustes().estilo || {}) }; }
+function salvarEstilo(mudancas) { salvarAjustes({ estilo: { ...estiloAtual(), ...mudancas } }); }
+
+/** Recorta a foto em quadrado, deixa redonda e reduz para 400 px. */
+async function prepararFoto(arquivo) {
+  const imagem = await createImageBitmap(arquivo);
+  const lado = Math.min(imagem.width, imagem.height);
+  const tela = document.createElement("canvas");
+  tela.width = tela.height = 400;
+  const ctx = tela.getContext("2d");
+  ctx.beginPath(); ctx.arc(200, 200, 200, 0, Math.PI * 2); ctx.clip();
+  ctx.drawImage(imagem, (imagem.width - lado) / 2, (imagem.height - lado) / 2, lado, lado, 0, 0, 400, 400);
+  return tela.toDataURL("image/png");
+}
+
+/** Controles de estilo do currículo. aoMudar é chamado depois de cada mudança salva. */
+function desenharEstilo(caixa, aoMudar) {
+  const e = estiloAtual();
+  caixa.replaceChildren();
+  const mudar = (m) => { salvarEstilo(m); aoMudar?.(); };
+
+  caixa.append(el("p", "rotulo-campo", "Cor de destaque"));
+  const cores = el("div", "cores");
+  for (const c of CORES) {
+    const b = el("button", `cor ${e.cor.toLowerCase() === c.hex ? "ativo" : ""}`);
+    b.style.background = c.hex; b.title = c.nome; b.setAttribute("aria-label", c.nome);
+    b.addEventListener("click", () => { mudar({ cor: c.hex }); desenharEstilo(caixa, aoMudar); });
+    cores.append(b);
+  }
+  const livre = el("label", `cor livre ${CORES.some((c) => c.hex === e.cor.toLowerCase()) ? "" : "ativo"}`);
+  livre.title = "Escolher outra cor";
+  const seletor = el("input"); seletor.type = "color"; seletor.value = e.cor;
+  seletor.addEventListener("change", () => { mudar({ cor: seletor.value }); desenharEstilo(caixa, aoMudar); });
+  livre.append(seletor, el("span", null, "+"));
+  cores.append(livre);
+  caixa.append(cores);
+
+  const linha = (rotulo, controle) => { const l = el("label", "campo", rotulo); l.append(controle); caixa.append(l); };
+  const escolha = (valor, opcoes, chave) => {
+    const s = el("select");
+    for (const [v, n] of opcoes) s.append(new Option(n, v));
+    s.value = valor;
+    s.addEventListener("change", () => mudar({ [chave]: s.value }));
+    return s;
+  };
+  linha("Fonte", escolha(e.fonte, [["lato", "Lato (moderna)"], ["misto", "Títulos serifados e texto em Lato"], ["crimson", "Crimson Text (clássica)"]], "fonte"));
+  const deslizar = (rotulo, chave, min, max) => {
+    const l = el("label", "campo deslizante");
+    const topo = el("span", "rotulo-linha");
+    const valor = el("span", "valor", `${Math.round(e[chave] * 100)}%`);
+    topo.append(rotulo, valor);
+    const r = el("input"); r.type = "range"; r.min = min; r.max = max; r.step = 0.05; r.value = e[chave];
+    r.addEventListener("input", () => { valor.textContent = `${Math.round(r.value * 100)}%`; });
+    r.addEventListener("change", () => mudar({ [chave]: Number(r.value) }));
+    l.append(topo, r);
+    caixa.append(l);
+  };
+  deslizar("Tamanho do texto", "tamanho", 0.85, 1.15);
+  deslizar("Espaço entre seções", "espSecoes", 0.5, 1.6);
+  deslizar("Espaço entre linhas", "espLinhas", 0.85, 1.3);
+  deslizar("Margem da página", "margem", 0.7, 1.4);
+
+  caixa.append(el("p", "rotulo-campo", "Alinhamento"));
+  const alin = el("div", "seletor");
+  for (const [v, n] of [[false, "À esquerda"], [true, "Justificado"]]) {
+    const b = el("button", `chip pequeno ${e.justificado === v ? "ativo" : ""}`, n);
+    b.addEventListener("click", () => { mudar({ justificado: v }); desenharEstilo(caixa, aoMudar); });
+    alin.append(b);
+  }
+  caixa.append(alin);
+  linha("Títulos das seções", escolha(e.idioma, [["pt", "Em português"], ["en", "Em inglês (o texto continua como está)"]], "idioma"));
+
+  caixa.append(el("p", "rotulo-campo", "Foto (opcional)"));
+  const fotoLinha = el("div", "foto-linha");
+  if (e.foto) { const img = el("img", "foto-mini"); img.src = e.foto; img.alt = "Sua foto"; fotoLinha.append(img); }
+  const enviar = el("label", "botao-arquivo", e.foto ? "Trocar foto" : "Enviar foto");
+  const arquivo = el("input"); arquivo.type = "file"; arquivo.accept = "image/*";
+  arquivo.addEventListener("change", async () => {
+    const f = arquivo.files[0];
+    if (!f) return;
+    try { mudar({ foto: await prepararFoto(f) }); desenharEstilo(caixa, aoMudar); avisar("Foto salva neste aparelho"); }
+    catch { avisar("Não consegui abrir essa imagem"); }
+  });
+  enviar.append(arquivo);
+  fotoLinha.append(enviar);
+  if (e.foto) {
+    const tirar = el("button", "link perigo", "Remover");
+    tirar.addEventListener("click", () => { mudar({ foto: null }); desenharEstilo(caixa, aoMudar); });
+    fotoLinha.append(tirar);
+  }
+  caixa.append(fotoLinha);
+  if (e.foto) deslizar("Tamanho da foto", "tamanhoFoto", 0.7, 1.3);
+  caixa.append(el("p", "dica", "No Brasil a foto é opcional. O modelo ATS simples nunca usa foto, e muitos sistemas ignoram imagens."));
+
+  const redefinir = el("button", "link", "Voltar ao estilo padrão");
+  redefinir.addEventListener("click", () => { salvarAjustes({ estilo: { ...ESTILO_PADRAO, foto: estiloAtual().foto } }); desenharEstilo(caixa, aoMudar); aoMudar?.(); });
+  caixa.append(redefinir);
+}
+
+/** Desenha a primeira página do PDF numa imagem, para ver antes de baixar. */
+async function previa(alvo, cv, modelo) {
+  alvo.replaceChildren(el("p", "carregando", "Montando a prévia..."));
+  try {
+    const JsPDF = await carregarJsPDF();
+    const doc = await montarPdf(JsPDF, cv, modelo, lerFonte, estiloAtual());
+    const pdfjs = await import(`${PDFJS}/pdf.min.mjs`);
+    pdfjs.GlobalWorkerOptions.workerSrc = `${PDFJS}/pdf.worker.min.mjs`;
+    const pdf = await pdfjs.getDocument({ data: doc.output("arraybuffer") }).promise;
+    const pagina = await pdf.getPage(1);
+    const largura = Math.min(alvo.clientWidth || 340, 520);
+    const vp = pagina.getViewport({ scale: 1 });
+    const escala = (largura / vp.width) * (window.devicePixelRatio || 1);
+    const viewport = pagina.getViewport({ scale: escala });
+    const tela = document.createElement("canvas");
+    tela.width = viewport.width; tela.height = viewport.height;
+    tela.style.width = `${largura}px`;
+    await pagina.render({ canvasContext: tela.getContext("2d"), viewport }).promise;
+    const rodape = el("p", "dica", pdf.numPages > 1 ? `Página 1 de ${pdf.numPages}.` : "1 página.");
+    alvo.replaceChildren(tela, rodape);
+  } catch (erro) {
+    console.error(erro);
+    alvo.replaceChildren(el("p", "erro", navigator.onLine ? "Não consegui montar a prévia." : "Sem internet, a prévia só funciona se já foi usada antes."));
+  }
+}
+
+/** Currículo em PDF no modelo escolhido (ver pdf.js). */
+async function gerarPdf(cv, tituloVaga, modelo = "moderno") {
   const JsPDF = await carregarJsPDF();
-  const doc = new JsPDF({ unit: "mm", format: "a4" });
-  const M = 18, L = 210 - 2 * M, FIM = 282;
-  const PETROLEO = [31, 78, 99], TEXTO = [29, 42, 51], CINZA = [91, 107, 118];
-  let y = 22;
-  const espaco = (alt) => { if (y + alt > FIM) { doc.addPage(); y = 20; } };
-  doc.setFont("helvetica", "bold"); doc.setFontSize(20); doc.setTextColor(...PETROLEO);
-  doc.text(cv.nome, M, y); y += 7;
-  if (cv.subtitulo) { doc.setFontSize(11.5); doc.text(cv.subtitulo, M, y); y += 6; }
-  if (cv.contatos.length) {
-    doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(...CINZA);
-    for (const l of doc.splitTextToSize(cv.contatos.join("  ·  "), L)) { doc.text(l, M, y); y += 4.2; }
-  }
-  y += 1.5;
-  doc.setDrawColor(...PETROLEO); doc.setLineWidth(0.7); doc.line(M, y, M + L, y); y += 7;
-  for (const s of cv.secoes) {
-    espaco(16);
-    doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(...PETROLEO);
-    doc.text(s.titulo.toUpperCase(), M, y); y += 1.8;
-    doc.setDrawColor(200, 214, 222); doc.setLineWidth(0.3); doc.line(M, y, M + L, y); y += 5;
-    doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(...TEXTO);
-    for (const linha of s.linhas) {
-      const item = /^[-•*–]\s*/.test(linha);
-      const texto = linha.replace(/^[-•*–]\s*/, "");
-      const recuo = item ? 4 : 0;
-      const partes = doc.splitTextToSize(texto, L - recuo);
-      for (let i = 0; i < partes.length; i++) {
-        espaco(5);
-        if (item && i === 0) doc.text("•", M + 0.5, y);
-        doc.text(partes[i], M + recuo, y);
-        y += 4.7;
-      }
-      y += 0.8;
-    }
-    y += 3.5;
-  }
+  const doc = await montarPdf(JsPDF, cv, modelo, lerFonte, estiloAtual());
   const limpar = (t) => t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40);
   doc.save(`Curriculo_${limpar(cv.nome)}_${limpar(tituloVaga)}.pdf`);
 }
@@ -828,6 +1251,21 @@ function desenharAjustes() {
   $("ia-modelo").value = a.modelo;
   desenharProvedor(a.provedor);
 
+  const modelos = $("modelos");
+  modelos.replaceChildren();
+  for (const m of MODELOS) {
+    const b = el("button", `modelo ${modeloAtual() === m.id ? "ativo" : ""}`);
+    const mini = el("img", "miniatura-img"); mini.src = `modelos/${m.id}.png`; mini.alt = `Modelo ${m.nome}`; mini.loading = "lazy";
+    const txt = el("span", "modelo-texto");
+    txt.append(el("strong", null, m.nome), el("span", null, m.descricao), el("span", `leitura leitura-${m.ats === "bom" ? "bom" : "otimo"}`, `Leitura por ATS: ${m.ats}`));
+    b.append(mini, txt);
+    b.addEventListener("click", () => { salvarAjustes({ modelo_cv: m.id }); desenharAjustes(); avisar(`Modelo ${m.nome} salvo`); });
+    modelos.append(b);
+  }
+  desenharEstilo($("estilo-ajustes"));
+  let bytes = 0;
+  try { for (const k of Object.values(K)) bytes += (localStorage.getItem(k) || "").length * 2; } catch { /* ignore */ }
+  $("espaco").textContent = `Espaço usado: ${(bytes / 1024 / 1024).toFixed(2).replace(".", ",")} MB, com ${historico().length} vagas salvas. Não há limite de vagas no app; o navegador costuma liberar cerca de 5 MB, o que dá para milhares de vagas.`;
   const ul = $("lista-curriculos");
   ul.replaceChildren();
   const lista = curriculos();

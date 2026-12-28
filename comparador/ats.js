@@ -1,0 +1,182 @@
+// Especialista em currículo: identifica o sistema de recrutamento (ATS) da vaga,
+// confere se o currículo está fácil de ler por esses sistemas e liga vagas parecidas.
+import { normalizar } from "./motor.js";
+import { separarSecoes } from "./textos.js";
+
+const DICAS_GERAIS = [
+  "Use uma coluna só, sem tabelas, ícones ou imagens: o sistema lê o texto de cima para baixo.",
+  "Use títulos comuns: Resumo, Experiência, Formação, Competências, Projetos.",
+  "Escreva as competências com as mesmas palavras da vaga (por exemplo, \"Power BI\", e não só \"BI\").",
+  "Envie em PDF com texto selecionável, não um PDF escaneado ou uma foto.",
+];
+
+const SISTEMAS = [
+  { nome: "Gupy", dominios: ["gupy.io"], texto: /\bgupy\b/, dicas: [
+    "Na Gupy, além do arquivo, conta o que está preenchido no seu perfil da plataforma: use as mesmas palavras do currículo nas experiências e competências do perfil.",
+    "Responda as perguntas da vaga com atenção: algumas são eliminatórias.",
+    "Muitas vagas têm testes depois da inscrição (como perfil comportamental ou lógica). Reserve um tempo para fazer com calma.",
+  ] },
+  { nome: "LinkedIn", dominios: ["linkedin.com", "lnkd.in"], texto: /candidatura simplificada|easy apply/, dicas: [
+    "Na candidatura simplificada, o recrutador costuma ver o seu perfil antes do arquivo: deixe o título e as competências do perfil com as palavras da vaga.",
+    "Confira as perguntas de triagem (anos de experiência, cidade, pretensão) antes de enviar.",
+  ] },
+  { nome: "Sólides", dominios: ["solides.com.br", "solides.jobs"], texto: /\bsolides\b/, dicas: [
+    "Complete o cadastro na plataforma: as empresas filtram também pelos dados preenchidos lá.",
+  ] },
+  { nome: "Pandapé", dominios: ["pandape"], texto: /\bpandape\b/, dicas: ["Complete o cadastro na plataforma: as empresas filtram também pelos dados preenchidos lá."] },
+  { nome: "InfoJobs", dominios: ["infojobs.com.br"], texto: /\binfojobs\b/, dicas: ["Mantenha o currículo do site atualizado: muitas empresas buscam direto na base do InfoJobs."] },
+  { nome: "Vagas.com", dominios: ["vagas.com.br"], texto: /vagas\.com/, dicas: ["Mantenha o currículo do site atualizado: muitas empresas buscam direto na base do Vagas.com."] },
+  { nome: "Catho", dominios: ["catho.com.br"], texto: /\bcatho\b/, dicas: ["Mantenha o currículo do site atualizado: muitas empresas buscam direto na base da Catho."] },
+  { nome: "Indeed", dominios: ["indeed.com"], texto: null, dicas: ["Confira se o currículo do seu perfil Indeed é a versão mais recente antes de se candidatar."] },
+  { nome: "Workday", dominios: ["myworkdayjobs.com", "workday.com"], texto: /\bworkday\b/, dicas: [
+    "O Workday preenche os campos a partir do arquivo: confira cada campo depois do envio, principalmente datas e cargos.",
+    "Se a vaga estiver em inglês, use um currículo em inglês.",
+  ] },
+  { nome: "Greenhouse", dominios: ["greenhouse.io"], texto: /\bgreenhouse\b/, dicas: ["Se a vaga estiver em inglês, use um currículo em inglês, com os títulos das seções em inglês."] },
+  { nome: "Lever", dominios: ["lever.co"], texto: null, dicas: ["Se a vaga estiver em inglês, use um currículo em inglês, com os títulos das seções em inglês."] },
+  { nome: "SAP SuccessFactors", dominios: ["successfactors", "sapsf"], texto: /successfactors/, dicas: ["O sistema preenche os campos a partir do arquivo: confira cada campo depois do envio."] },
+  { nome: "Oracle Taleo", dominios: ["taleo.net", "oraclecloud.com"], texto: /\btaleo\b/, dicas: ["O sistema preenche os campos a partir do arquivo: confira cada campo depois do envio."] },
+  { nome: "Recrutei", dominios: ["recrutei.com.br"], texto: /\brecrutei\b/, dicas: [] },
+  { nome: "Abler", dominios: ["abler.com.br"], texto: /\babler\b/, dicas: [] },
+  { nome: "99Freelas", dominios: ["99freelas.com.br"], texto: null, dicas: ["Em freelance, a proposta pesa mais que o currículo: cite um projeto parecido do seu portfólio e o prazo."] },
+  { nome: "Workana", dominios: ["workana.com"], texto: null, dicas: ["Em freelance, a proposta pesa mais que o currículo: cite um projeto parecido do seu portfólio e o prazo."] },
+  { nome: "CIEE", dominios: ["ciee.org.br"], texto: /\bciee\b/, dicas: ["Mantenha o cadastro do CIEE atualizado, com curso, semestre e horário disponível."] },
+];
+
+/** Descobre o sistema de recrutamento pelo link da vaga e, se não houver link, pelo texto. */
+export function detectarATS(link = "", texto = "") {
+  let host = "";
+  try { host = new URL(link).hostname.toLowerCase(); } catch { /* sem link */ }
+  let achado = host ? SISTEMAS.find((s) => s.dominios.some((d) => host.includes(d))) : null;
+  let fonte = achado ? "link" : null;
+  if (!achado) {
+    const alvo = normalizar(texto);
+    achado = SISTEMAS.find((s) => s.texto && s.texto.test(alvo));
+    if (achado) fonte = "texto";
+  }
+  return {
+    nome: achado?.nome || null,
+    fonte,
+    dicas: [...(achado?.dicas || []), ...DICAS_GERAIS],
+  };
+}
+
+const EMAIL = /[\w.+-]+@[\w-]+\.[\w.]+/;
+const TELEFONE = /(?:\+?55\s?)?\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}\b/;
+const PERFIL = /linkedin\.com|github\.com|portfolio|portfólio|behance|\.github\.io/i;
+const SIMBOLOS = /[\u2605\u2606\u25cf\u25aa\u25a0\u2714\u2716\u2794\u27a4\u{1F300}-\u{1FAFF}]/gu;
+
+/**
+ * Checagem do currículo para sistemas de recrutamento: cada item diz o que está certo
+ * ou o que ajustar. A nota é a parte dos itens que passaram.
+ */
+export function verificarCurriculoATS(texto, resultado = null) {
+  const { secoes } = separarSecoes(texto);
+  const titulos = secoes.map((s) => normalizar(s.titulo));
+  const tem = (re) => titulos.some((t) => re.test(t));
+  const palavras = texto.split(/\s+/).filter(Boolean).length;
+  const itens = [];
+  const item = (ok, titulo, detalhe) => itens.push({ ok, titulo, detalhe });
+
+  item(texto.trim().length >= 300, "Texto legível", texto.trim().length >= 300
+    ? "O app conseguiu ler o texto do currículo, como um sistema de recrutamento faria."
+    : "Pouco texto encontrado. Se o PDF for uma imagem ou foto, o sistema não lê: gere o PDF a partir do Word ou do Google Docs.");
+  item(EMAIL.test(texto) && TELEFONE.test(texto), "E-mail e telefone", EMAIL.test(texto) && TELEFONE.test(texto)
+    ? "Os dois estão no texto."
+    : `Falta ${!EMAIL.test(texto) ? "o e-mail" : ""}${!EMAIL.test(texto) && !TELEFONE.test(texto) ? " e " : ""}${!TELEFONE.test(texto) ? "o telefone" : ""} no texto. Coloque no topo, como texto (não dentro de ícone ou imagem).`);
+  item(PERFIL.test(texto), "LinkedIn, GitHub ou portfólio", PERFIL.test(texto)
+    ? "Tem link para o seu perfil ou portfólio."
+    : "Coloque o link do LinkedIn e, se tiver, do GitHub ou portfólio, para o recrutador ver seus projetos.");
+  item(tem(/^(resumo|perfil|objetivo|sobre)/), "Resumo profissional", tem(/^(resumo|perfil|objetivo|sobre)/)
+    ? "Tem um resumo no começo."
+    : "Comece com 3 ou 4 linhas de resumo, com o cargo que você busca e as principais competências da vaga.");
+  const secoesPadrao = [["Experiência", /^experiencia/], ["Formação", /^(formacao|educacao)/], ["Competências", /^(competencias|habilidades|conhecimentos)/]];
+  const faltando = secoesPadrao.filter(([, re]) => !tem(re)).map(([n]) => n);
+  item(faltando.length === 0, "Títulos das seções", faltando.length === 0
+    ? "Experiência, Formação e Competências estão com títulos que os sistemas reconhecem."
+    : `Não encontrei ${faltando.join(", ")}. Use esses títulos exatos, em uma linha própria.`);
+  const anos = texto.match(/\b(19|20)\d{2}\b/g) || [];
+  item(anos.length >= 2, "Datas das experiências", anos.length >= 2
+    ? "As experiências têm datas."
+    : "Coloque mês e ano de início e fim em cada experiência (por exemplo, 01/2026 a 07/2026).");
+  const numeros = (texto.match(/\b\d+(?:[.,]\d+)?\s?(?:%|mil|h\b|horas|pessoas|mulheres|homens|alun[oa]s|participantes|usu[aá]ri[oa]s|clientes|empresas|projetos|registros|relat[oó]rios|pain[eé]is|dashboards?|vezes)|r\$\s?\d/gi) || []).length;
+  item(numeros >= 2, "Resultados com números", numeros >= 2
+    ? `Encontrei ${numeros} resultados com números. Isso chama a atenção de quem lê.`
+    : "Mostre resultados com números: quantas pessoas, quanto tempo economizou, quantos painéis, qual porcentagem.");
+  const tamanhoOk = palavras >= 250 && palavras <= 1100;
+  item(tamanhoOk, "Tamanho", tamanhoOk
+    ? `${palavras} palavras, um bom tamanho (1 a 2 páginas).`
+    : palavras < 250 ? `${palavras} palavras: está curto. Detalhe experiências e projetos.` : `${palavras} palavras: está longo. Corte o que não tem relação com as vagas que você busca.`);
+  const simbolos = (texto.match(SIMBOLOS) || []).length;
+  const barras = (texto.match(/\|/g) || []).length;
+  const limpo = simbolos <= 3 && barras <= 8;
+  item(limpo, "Formatação simples", limpo
+    ? "Sem ícones nem tabelas que atrapalhem a leitura."
+    : "Encontrei ícones ou divisões em colunas. Troque por texto simples, em uma coluna.");
+  if (resultado && resultado.coberturaObrigatoria !== null) {
+    const ok = resultado.coberturaObrigatoria >= 70;
+    item(ok, "Palavras-chave da vaga", ok
+      ? `O currículo tem ${String(resultado.coberturaObrigatoria).replace(".", ",")}% das competências obrigatórias da vaga.`
+      : `Só ${String(resultado.coberturaObrigatoria).replace(".", ",")}% das competências obrigatórias aparecem. Se você tem as que faltam (${resultado.obrigatoriosFaltando.slice(0, 3).join(", ")}), escreva com essas palavras.`);
+  }
+  const nota = Math.round((100 * itens.filter((i) => i.ok).length) / itens.length);
+  return { nota, itens };
+}
+
+// ---------- vagas parecidas ----------
+
+const VAZIAS = new Set(["de", "da", "do", "das", "dos", "e", "em", "para", "com", "a", "o", "jr", "junior", "pleno", "senior", "sr", "vaga", "i", "ii", "iii", "remoto", "hibrido", "presencial"]);
+const palavrasDoTitulo = (t) => new Set(normalizar(t).split(/[^a-z0-9]+/).filter((p) => p.length > 1 && !VAZIAS.has(p)));
+function jaccard(a, b) {
+  if (!a.size && !b.size) return 0;
+  let comum = 0;
+  for (const x of a) if (b.has(x)) comum += 1;
+  return comum / (a.size + b.size - comum);
+}
+const requisitos = (r) => new Set([...r.obrigatoriosAtendidos, ...r.obrigatoriosFaltando, ...r.desejaveisAtendidos, ...r.desejaveisFaltando]);
+
+/** Semelhança entre duas vagas (0 a 1): 70% pelos requisitos, 30% pelo título. */
+export function semelhanca(a, b) {
+  return Math.round((0.7 * jaccard(requisitos(a.resultado), requisitos(b.resultado)) + 0.3 * jaccard(palavrasDoTitulo(a.titulo), palavrasDoTitulo(b.titulo))) * 100) / 100;
+}
+
+export function vagasSemelhantes(registro, historico, minimo = 0.45) {
+  return historico
+    .filter((h) => h.id !== registro.id && h.vaga !== registro.vaga)
+    .map((h) => ({ registro: h, semelhanca: semelhanca(registro, h) }))
+    .filter((x) => x.semelhanca >= minimo)
+    .sort((x, y) => y.semelhanca - x.semelhanca);
+}
+
+/** Resumo já ajustado numa vaga parecida, para não escrever de novo. */
+export function resumoReaproveitado(registro, historico) {
+  const parecida = vagasSemelhantes(registro, historico, 0.5).find((x) => x.registro.textos?.resumoPdf?.trim());
+  return parecida ? { texto: parecida.registro.textos.resumoPdf, de: parecida.registro.titulo, semelhanca: parecida.semelhanca } : null;
+}
+
+/** Separa várias vagas coladas juntas, divididas por uma linha com --- (ou ===). */
+export function separarVagas(texto) {
+  return texto.split(/^\s*(?:-{3,}|={3,}|_{3,})\s*$/m).map((v) => v.trim()).filter((v) => v.length >= 40);
+}
+
+/**
+ * Vagas do dia: compara cada vaga com todos os currículos salvos e ordena pela melhor aderência.
+ * A descrição que vem das fontes costuma ser um trecho, então a nota é uma estimativa.
+ */
+export function ranquearVagas(vagas, curriculos, comparador, { ocultas = [], jaComparadas = [] } = {}) {
+  const esconder = new Set(ocultas);
+  const links = new Set(jaComparadas.filter(Boolean));
+  return vagas
+    .filter((v) => !esconder.has(v.id))
+    .map((v) => {
+      const texto = `${v.titulo}\n${v.descricao || ""}`;
+      let melhor = null;
+      for (const cv of curriculos) {
+        const r = comparador.comparar(texto, cv.texto);
+        const nota = r.coberturaObrigatoria ?? r.coberturaDesejavel;
+        if (melhor === null || (nota ?? -1) > (melhor.nota ?? -1)) melhor = { nota, cvId: cv.id, cvNome: cv.nome, faltando: r.obrigatoriosFaltando };
+      }
+      return { ...v, texto, nota: melhor?.nota ?? null, cvId: melhor?.cvId, cvNome: melhor?.cvNome, faltando: melhor?.faltando || [], comparada: links.has(v.link) };
+    })
+    .sort((a, b) => (b.nota ?? -1) - (a.nota ?? -1) || (b.publicada || "").localeCompare(a.publicada || ""));
+}

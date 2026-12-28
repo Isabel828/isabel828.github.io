@@ -493,5 +493,833 @@
   ],
   "estudo": "Contar um caso de problema real que você resolveu, com o resultado.",
   "exemplo": "Identifiquei a causa de um problema nos dados e propus a correção."
+ },
+ {
+  "nome": "Rotinas administrativas",
+  "area": "Administração e finanças",
+  "padroes": [
+   "rotinas administrativas",
+   "apoio administrativo",
+   "assistente administrativ",
+   "auxiliar administrativ"
+  ],
+  "estudo": "Organizar documentos, agenda e planilhas de controle de um setor.",
+  "exemplo": "Executei rotinas administrativas de controle de documentos e agenda do setor."
+ },
+ {
+  "nome": "Contas a pagar e a receber",
+  "area": "Administração e finanças",
+  "padroes": [
+   "contas a pagar",
+   "contas a receber"
+  ],
+  "estudo": "Fluxo de pagamentos e recebimentos, vencimentos e baixa de títulos.",
+  "exemplo": "Controlei contas a pagar e a receber, acompanhando vencimentos e baixas."
+ },
+ {
+  "nome": "Faturamento",
+  "area": "Administração e finanças",
+  "padroes": [
+   "\\bfaturamento\\b"
+  ],
+  "estudo": "Emissão de faturas, conferência de pedidos e acompanhamento de recebíveis.",
+  "exemplo": "Atuei no faturamento, conferindo pedidos e emitindo faturas."
+ },
+ {
+  "nome": "Conciliação bancária",
+  "area": "Administração e finanças",
+  "padroes": [
+   "conciliacao bancaria",
+   "conciliacoes bancarias"
+  ],
+  "estudo": "Comparar extrato bancário com os lançamentos do sistema.",
+  "exemplo": "Fiz a conciliação bancária mensal, identificando divergências."
+ },
+ {
+  "nome": "Fluxo de caixa",
+  "area": "Administração e finanças",
+  "padroes": [
+   "fluxo de caixa"
+  ],
+  "estudo": "Montar um fluxo de caixa mensal com entradas, saídas e saldo.",
+  "exemplo": "Montei e acompanhei o fluxo de caixa mensal."
+ },
+ {
+  "nome": "Notas fiscais",
+  "area": "Administração e finanças",
+  "padroes": [
+   "notas? fisca(?:l|is)",
+   "\\bnf-?e\\b"
+  ],
+  "estudo": "Emissão e conferência de notas fiscais eletrônicas.",
+  "exemplo": "Emiti e conferi notas fiscais eletrônicas."
+ },
+ {
+  "nome": "ERP (SAP, TOTVS)",
+  "area": "Administração e finanças",
+  "padroes": [
+   "\\berp\\b",
+   "\\bsap\\b",
+   "\\btotvs\\b",
+   "protheus"
+  ],
+  "estudo": "Conhecer os módulos de um ERP (compras, financeiro, estoque).",
+  "exemplo": "Usei o ERP TOTVS nos módulos financeiro e de compras."
+ },
+ {
+  "nome": "Recepção e atendimento telefônico",
+  "area": "Administração e finanças",
+  "padroes": [
+   "recepcionista",
+   "atendimento telefonico",
+   "recepcao de (?:clientes|visitantes|pacientes)"
+  ],
+  "estudo": "Acolher visitantes, atender ligações e organizar a agenda.",
+  "exemplo": "Fiz a recepção de clientes e o atendimento telefônico."
+ },
+ {
+  "nome": "Licitações",
+  "area": "Administração e finanças",
+  "padroes": [
+   "licitac",
+   "\\bpregao\\b",
+   "lei 14\\.?133"
+  ],
+  "estudo": "Etapas da licitação e a Lei 14.133/2021.",
+  "exemplo": "Acompanhei processos de licitação, da cotação ao contrato."
+ },
+ {
+  "nome": "Lançamentos contábeis",
+  "area": "Contabilidade",
+  "padroes": [
+   "lancamentos contabeis",
+   "escrituracao contabil",
+   "rotinas contabeis",
+   "auxiliar contabil",
+   "assistente contabil"
+  ],
+  "estudo": "Partidas dobradas, plano de contas e fechamento mensal.",
+  "exemplo": "Fiz lançamentos contábeis e apoiei o fechamento mensal."
+ },
+ {
+  "nome": "Obrigações fiscais (SPED)",
+  "area": "Contabilidade",
+  "padroes": [
+   "\\bsped\\b",
+   "obrigacoes acessorias",
+   "apuracao de impostos",
+   "\\bicms\\b",
+   "\\bdctf",
+   "simples nacional"
+  ],
+  "estudo": "Apuração de impostos e entrega das obrigações acessórias.",
+  "exemplo": "Apurei impostos e entreguei obrigações acessórias (SPED)."
+ },
+ {
+  "nome": "Demonstrações contábeis",
+  "area": "Contabilidade",
+  "padroes": [
+   "balanco patrimonial",
+   "\\bdre\\b",
+   "demonstracoes contabeis",
+   "demonstracoes financeiras"
+  ],
+  "estudo": "Ler e montar balanço patrimonial e DRE.",
+  "exemplo": "Elaborei a DRE e o balanço patrimonial de clientes."
+ },
+ {
+  "nome": "Recrutamento e seleção",
+  "area": "Recursos humanos",
+  "padroes": [
+   "recrutamento e selecao",
+   "\\br&s\\b",
+   "triagem de curriculos",
+   "entrevistas de selecao"
+  ],
+  "estudo": "Etapas de um processo seletivo, da divulgação à entrevista.",
+  "exemplo": "Conduzi triagem de currículos e entrevistas de seleção."
+ },
+ {
+  "nome": "Departamento pessoal",
+  "area": "Recursos humanos",
+  "padroes": [
+   "departamento pessoal",
+   "admissao e demissao",
+   "admissoes e desligamentos",
+   "rotinas de dp\\b"
+  ],
+  "estudo": "Admissão, férias, rescisão e controle de ponto.",
+  "exemplo": "Atuei em rotinas de departamento pessoal: admissões, férias e ponto."
+ },
+ {
+  "nome": "Folha de pagamento",
+  "area": "Recursos humanos",
+  "padroes": [
+   "folha de pagamento"
+  ],
+  "estudo": "Cálculo de folha: proventos, descontos, INSS e FGTS.",
+  "exemplo": "Processei a folha de pagamento mensal."
+ },
+ {
+  "nome": "eSocial",
+  "area": "Recursos humanos",
+  "padroes": [
+   "e-?social"
+  ],
+  "estudo": "Eventos do eSocial e prazos de envio.",
+  "exemplo": "Enviei os eventos do eSocial dentro dos prazos."
+ },
+ {
+  "nome": "Treinamento e desenvolvimento",
+  "area": "Recursos humanos",
+  "padroes": [
+   "treinamento e desenvolvimento",
+   "\\bt&d\\b",
+   "levantamento de necessidades de treinamento"
+  ],
+  "estudo": "Planejar um treinamento: objetivo, conteúdo e avaliação.",
+  "exemplo": "Organizei treinamentos e avaliei os resultados com os participantes."
+ },
+ {
+  "nome": "Atendimento ao cliente",
+  "area": "Vendas e atendimento",
+  "padroes": [
+   "atendimento ao (?:cliente|publico)",
+   "\\bsac\\b",
+   "experiencia do cliente",
+   "sucesso do cliente"
+  ],
+  "estudo": "Técnicas de atendimento, escuta e resolução de reclamações.",
+  "exemplo": "Atendi clientes presencialmente e por telefone, resolvendo solicitações."
+ },
+ {
+  "nome": "Vendas",
+  "area": "Vendas e atendimento",
+  "padroes": [
+   "experiencia (?:com|em) vendas",
+   "vendas consultivas",
+   "vendas (?:externas|internas|b2b|b2c)",
+   "metas de vendas",
+   "\\bvendedor",
+   "consultor(?:a)? de vendas",
+   "representante comercial"
+  ],
+  "estudo": "Funil de vendas, abordagem e fechamento.",
+  "exemplo": "Bati metas de vendas no atendimento a clientes."
+ },
+ {
+  "nome": "Prospecção de clientes",
+  "area": "Vendas e atendimento",
+  "padroes": [
+   "prospeccao",
+   "prospectar",
+   "geracao de leads"
+  ],
+  "estudo": "Encontrar e abordar novos clientes.",
+  "exemplo": "Prospectei novos clientes por telefone e redes sociais."
+ },
+ {
+  "nome": "Negociação",
+  "area": "Vendas e atendimento",
+  "padroes": [
+   "negociacao",
+   "negociar"
+  ],
+  "estudo": "Preparar uma negociação: objetivo, limites e alternativas.",
+  "exemplo": "Negociei prazos e condições com clientes e fornecedores."
+ },
+ {
+  "nome": "CRM",
+  "area": "Vendas e atendimento",
+  "padroes": [
+   "\\bcrm\\b",
+   "salesforce",
+   "hubspot",
+   "pipedrive",
+   "rd station"
+  ],
+  "estudo": "Registrar oportunidades e acompanhar o funil num CRM.",
+  "exemplo": "Registrei e acompanhei oportunidades no CRM."
+ },
+ {
+  "nome": "Operação de caixa",
+  "area": "Vendas e atendimento",
+  "padroes": [
+   "operador(?:a)? de caixa",
+   "operacao de caixa",
+   "fechamento de caixa"
+  ],
+  "estudo": "Abertura e fechamento de caixa, troco e meios de pagamento.",
+  "exemplo": "Operei o caixa e fiz o fechamento diário sem diferenças."
+ },
+ {
+  "nome": "Telemarketing",
+  "area": "Vendas e atendimento",
+  "padroes": [
+   "telemarketing",
+   "call ?center",
+   "teleatendimento"
+  ],
+  "estudo": "Roteiro de ligação e registro de atendimentos.",
+  "exemplo": "Atuei no teleatendimento, seguindo roteiro e registrando chamados."
+ },
+ {
+  "nome": "Controle de estoque",
+  "area": "Logística",
+  "padroes": [
+   "controle de estoque",
+   "gestao de estoque",
+   "\\binventario"
+  ],
+  "estudo": "Entradas, saídas, inventário e curva ABC.",
+  "exemplo": "Controlei o estoque e participei dos inventários."
+ },
+ {
+  "nome": "Almoxarifado",
+  "area": "Logística",
+  "padroes": [
+   "almoxarifado",
+   "almoxarife"
+  ],
+  "estudo": "Recebimento, armazenagem e distribuição de materiais.",
+  "exemplo": "Organizei o almoxarifado e a distribuição de materiais."
+ },
+ {
+  "nome": "Expedição e recebimento",
+  "area": "Logística",
+  "padroes": [
+   "expedicao",
+   "recebimento de mercadorias",
+   "conferencia de mercadorias"
+  ],
+  "estudo": "Conferência de notas e mercadorias na entrada e na saída.",
+  "exemplo": "Conferi o recebimento e a expedição de mercadorias."
+ },
+ {
+  "nome": "Compras",
+  "area": "Logística",
+  "padroes": [
+   "setor de compras",
+   "\\bcomprador",
+   "cotac(?:ao|oes) de precos",
+   "pedidos de compra"
+  ],
+  "estudo": "Cotação, escolha de fornecedor e pedido de compra.",
+  "exemplo": "Fiz cotações de preços e pedidos de compra."
+ },
+ {
+  "nome": "Empilhadeira",
+  "area": "Logística",
+  "padroes": [
+   "empilhadeira"
+  ],
+  "estudo": "Curso de operador de empilhadeira (NR-11).",
+  "exemplo": "Opero empilhadeira, com curso de NR-11."
+ },
+ {
+  "nome": "Redes sociais",
+  "area": "Marketing",
+  "padroes": [
+   "redes sociais",
+   "social media",
+   "midias sociais"
+  ],
+  "estudo": "Calendário de posts e métricas de alcance e engajamento.",
+  "exemplo": "Gerenciei as redes sociais com calendário de posts e métricas."
+ },
+ {
+  "nome": "Tráfego pago",
+  "area": "Marketing",
+  "padroes": [
+   "trafego pago",
+   "meta ads",
+   "google ads",
+   "facebook ads",
+   "anuncios pagos"
+  ],
+  "estudo": "Criar uma campanha simples no Meta Ads ou Google Ads.",
+  "exemplo": "Criei campanhas de tráfego pago e acompanhei o custo por resultado."
+ },
+ {
+  "nome": "SEO",
+  "area": "Marketing",
+  "padroes": [
+   "\\bseo\\b"
+  ],
+  "estudo": "Palavras-chave, títulos e otimização de páginas.",
+  "exemplo": "Otimizei páginas para SEO, aumentando o tráfego orgânico."
+ },
+ {
+  "nome": "Design gráfico",
+  "area": "Marketing",
+  "padroes": [
+   "\\bcanva\\b",
+   "photoshop",
+   "illustrator",
+   "design grafico",
+   "\\bfigma\\b"
+  ],
+  "estudo": "Montar peças no Canva ou Figma seguindo uma identidade visual.",
+  "exemplo": "Criei peças gráficas no Canva e no Figma."
+ },
+ {
+  "nome": "Produção de conteúdo",
+  "area": "Marketing",
+  "padroes": [
+   "producao de conteudo",
+   "copywriting",
+   "redacao publicitaria",
+   "criacao de conteudo"
+  ],
+  "estudo": "Escrever textos para redes, blog e e-mail com objetivo claro.",
+  "exemplo": "Produzi conteúdo para redes sociais e blog."
+ },
+ {
+  "nome": "Atendimento ao paciente",
+  "area": "Saúde",
+  "padroes": [
+   "atendimento ao paciente",
+   "assistencia ao paciente",
+   "cuidados de enfermagem",
+   "acolhimento"
+  ],
+  "estudo": "Acolhimento, sinais vitais e humanização do atendimento.",
+  "exemplo": "Fiz o acolhimento e a assistência aos pacientes."
+ },
+ {
+  "nome": "Enfermagem",
+  "area": "Saúde",
+  "padroes": [
+   "tecnic[oa] (?:de|em) enfermagem",
+   "enfermeir[oa]",
+   "auxiliar de enfermagem"
+  ],
+  "estudo": "Rotinas de enfermagem e procedimentos básicos.",
+  "exemplo": "Atuei como técnica de enfermagem em rotinas de assistência."
+ },
+ {
+  "nome": "Biossegurança",
+  "area": "Saúde",
+  "padroes": [
+   "biosseguranca"
+  ],
+  "estudo": "Normas de biossegurança e uso de EPIs.",
+  "exemplo": "Segui as normas de biossegurança no atendimento."
+ },
+ {
+  "nome": "Prontuário eletrônico",
+  "area": "Saúde",
+  "padroes": [
+   "prontuario"
+  ],
+  "estudo": "Registro correto de atendimentos no prontuário.",
+  "exemplo": "Registrei os atendimentos no prontuário eletrônico."
+ },
+ {
+  "nome": "Primeiros socorros",
+  "area": "Saúde",
+  "padroes": [
+   "primeiros socorros",
+   "suporte basico de vida",
+   "\\bbls\\b"
+  ],
+  "estudo": "Curso de primeiros socorros ou suporte básico de vida.",
+  "exemplo": "Tenho curso de primeiros socorros."
+ },
+ {
+  "nome": "Farmácia",
+  "area": "Saúde",
+  "padroes": [
+   "dispensacao",
+   "atendente de farmacia",
+   "balconista de farmacia",
+   "drogaria"
+  ],
+  "estudo": "Dispensação de medicamentos e atendimento no balcão.",
+  "exemplo": "Atuei no atendimento e na dispensação de medicamentos."
+ },
+ {
+  "nome": "Planejamento de aulas",
+  "area": "Educação",
+  "padroes": [
+   "planejamento (?:de|das) aulas",
+   "planos? de aula",
+   "planejamento pedagogico",
+   "sequencia didatica"
+  ],
+  "estudo": "Montar um plano de aula com objetivo, atividade e avaliação.",
+  "exemplo": "Planejei aulas com objetivos e avaliações alinhados à turma."
+ },
+ {
+  "nome": "Docência",
+  "area": "Educação",
+  "padroes": [
+   "docencia",
+   "licenciatura",
+   "regencia de (?:classe|sala)",
+   "\\bprofessor(?:a)?\\b",
+   "monitoria"
+  ],
+  "estudo": "Experiência em sala: estágio de docência ou monitoria.",
+  "exemplo": "Ministrei aulas e oficinas para turmas de iniciantes."
+ },
+ {
+  "nome": "BNCC",
+  "area": "Educação",
+  "padroes": [
+   "\\bbncc\\b"
+  ],
+  "estudo": "Competências e habilidades da BNCC na sua área.",
+  "exemplo": "Planejei atividades alinhadas à BNCC."
+ },
+ {
+  "nome": "Educação inclusiva",
+  "area": "Educação",
+  "padroes": [
+   "educacao inclusiva",
+   "educacao especial",
+   "\\baee\\b",
+   "neurodivergen",
+   "\\btea\\b"
+  ],
+  "estudo": "Adaptação de atividades e atendimento educacional especializado.",
+  "exemplo": "Adaptei atividades para estudantes com necessidades específicas."
+ },
+ {
+  "nome": "Libras",
+  "area": "Educação",
+  "padroes": [
+   "\\blibras\\b"
+  ],
+  "estudo": "Curso básico de Libras.",
+  "exemplo": "Tenho curso de Libras."
+ },
+ {
+  "nome": "Ensino a distância (EAD)",
+  "area": "Educação",
+  "padroes": [
+   "\\bead\\b",
+   "ensino a distancia",
+   "moodle",
+   "google classroom",
+   "ambiente virtual de aprendizagem"
+  ],
+  "estudo": "Usar um ambiente virtual como Moodle ou Google Classroom.",
+  "exemplo": "Conduzi atividades no Moodle e no Google Classroom."
+ },
+ {
+  "nome": "AutoCAD e desenho técnico",
+  "area": "Engenharia e técnico",
+  "padroes": [
+   "autocad",
+   "\\bcad\\b",
+   "\\brevit\\b",
+   "solidworks",
+   "desenho tecnico"
+  ],
+  "estudo": "Desenho técnico 2D no AutoCAD.",
+  "exemplo": "Elaborei desenhos técnicos no AutoCAD."
+ },
+ {
+  "nome": "NR-10",
+  "area": "Engenharia e técnico",
+  "padroes": [
+   "\\bnr[- ]?10\\b"
+  ],
+  "estudo": "Curso de NR-10 (segurança em eletricidade).",
+  "exemplo": "Tenho curso de NR-10."
+ },
+ {
+  "nome": "NR-35",
+  "area": "Engenharia e técnico",
+  "padroes": [
+   "\\bnr[- ]?35\\b"
+  ],
+  "estudo": "Curso de NR-35 (trabalho em altura).",
+  "exemplo": "Tenho curso de NR-35."
+ },
+ {
+  "nome": "Normas regulamentadoras",
+  "area": "Engenharia e técnico",
+  "padroes": [
+   "normas regulamentadoras",
+   "\\bnr[- ]?(?!10\\b|35\\b)\\d{1,2}\\b"
+  ],
+  "estudo": "As NRs mais comuns na sua área (NR-6, NR-12, NR-33).",
+  "exemplo": "Sigo as normas regulamentadoras de segurança da área."
+ },
+ {
+  "nome": "Manutenção",
+  "area": "Engenharia e técnico",
+  "padroes": [
+   "manutencao (?:preventiva|corretiva|preditiva|industrial|eletrica|mecanica|predial)"
+  ],
+  "estudo": "Plano de manutenção preventiva e registro de ordens de serviço.",
+  "exemplo": "Realizei manutenção preventiva e corretiva, registrando as ordens de serviço."
+ },
+ {
+  "nome": "Leitura de projetos",
+  "area": "Engenharia e técnico",
+  "padroes": [
+   "leitura (?:e interpretacao )?de (?:projetos|desenhos|plantas|diagramas)",
+   "interpretacao de projetos"
+  ],
+  "estudo": "Ler plantas e diagramas da sua área.",
+  "exemplo": "Li e interpretei projetos e diagramas elétricos."
+ },
+ {
+  "nome": "Instalações elétricas",
+  "area": "Engenharia e técnico",
+  "padroes": [
+   "instalacoes eletricas",
+   "eletrotecnica",
+   "eletricista",
+   "comandos eletricos"
+  ],
+  "estudo": "Instalações elétricas e comandos elétricos básicos.",
+  "exemplo": "Executei instalações e comandos elétricos."
+ },
+ {
+  "nome": "Segurança do trabalho",
+  "area": "Engenharia e técnico",
+  "padroes": [
+   "seguranca do trabalho",
+   "\\bepis?\\b",
+   "\\bsesmt\\b",
+   "\\bcipa\\b"
+  ],
+  "estudo": "Uso de EPIs, análise de risco e CIPA.",
+  "exemplo": "Apliquei normas de segurança do trabalho e uso de EPIs."
+ },
+ {
+  "nome": "Eletrônica e sistemas embarcados",
+  "area": "Engenharia e técnico",
+  "padroes": [
+   "microcontrolador",
+   "\\barduino\\b",
+   "\\besp32\\b",
+   "raspberry",
+   "sistemas? embarcados?",
+   "\\bfpga\\b",
+   "\\bvhdl\\b",
+   "verilog",
+   "\\biot\\b",
+   "internet das coisas"
+  ],
+  "estudo": "Um projeto com microcontrolador lendo sensores.",
+  "exemplo": "Desenvolvi projetos com microcontroladores e sensores (IoT)."
+ },
+ {
+  "nome": "Gestão da qualidade",
+  "area": "Engenharia e técnico",
+  "padroes": [
+   "iso 9001",
+   "gestao da qualidade",
+   "controle de qualidade",
+   "\\b5s\\b",
+   "\\blean\\b",
+   "melhoria continua"
+  ],
+  "estudo": "Ferramentas da qualidade: 5S, PDCA e ISO 9001.",
+  "exemplo": "Apliquei 5S e controle de qualidade no processo."
+ },
+ {
+  "nome": "Peticionamento",
+  "area": "Jurídico",
+  "padroes": [
+   "peticionamento",
+   "peticoes",
+   "elaboracao de pecas"
+  ],
+  "estudo": "Estrutura de petições e prazos processuais.",
+  "exemplo": "Elaborei petições e acompanhei prazos processuais."
+ },
+ {
+  "nome": "Processo eletrônico (PJe)",
+  "area": "Jurídico",
+  "padroes": [
+   "\\bpje\\b",
+   "\\besaj\\b",
+   "\\beproc\\b",
+   "projudi",
+   "processo eletronico"
+  ],
+  "estudo": "Uso do PJe e outros sistemas de processo eletrônico.",
+  "exemplo": "Protocolei e acompanhei processos no PJe."
+ },
+ {
+  "nome": "Contratos",
+  "area": "Jurídico",
+  "padroes": [
+   "elaboracao de contratos",
+   "analise de contratos",
+   "gestao de contratos",
+   "revisao de contratos"
+  ],
+  "estudo": "Cláusulas essenciais e revisão de contratos.",
+  "exemplo": "Analisei e revisei contratos."
+ },
+ {
+  "nome": "Pesquisa científica",
+  "area": "Pesquisa acadêmica",
+  "padroes": [
+   "pesquisa cientifica",
+   "iniciacao cientifica",
+   "metodologia (?:cientifica|de pesquisa)",
+   "\\bpibic\\b",
+   "\\bpibiti\\b",
+   "artigos? cientific",
+   "publicac(?:ao|oes) cientific"
+  ],
+  "estudo": "Metodologia científica e escrita de artigo.",
+  "exemplo": "Participei de iniciação científica e escrevi artigo científico."
+ },
+ {
+  "nome": "Currículo Lattes",
+  "area": "Pesquisa acadêmica",
+  "padroes": [
+   "\\blattes\\b"
+  ],
+  "estudo": "Manter o currículo Lattes atualizado.",
+  "exemplo": "Meu currículo Lattes está atualizado com projetos e publicações."
+ },
+ {
+  "nome": "Projeto de pesquisa",
+  "area": "Pesquisa acadêmica",
+  "padroes": [
+   "projeto de pesquisa",
+   "pre-?projeto",
+   "anteprojeto"
+  ],
+  "estudo": "Escrever um pré-projeto: problema, objetivo, método e cronograma.",
+  "exemplo": "Escrevi o pré-projeto de pesquisa com problema, objetivos e método."
+ },
+ {
+  "nome": "Bolsa de pesquisa ou extensão",
+  "area": "Pesquisa acadêmica",
+  "padroes": [
+   "bolsista",
+   "bolsa de (?:pesquisa|extensao|iniciacao)",
+   "projeto de extensao",
+   "\\bcnpq\\b",
+   "\\bcapes\\b",
+   "\\bfapema\\b"
+  ],
+  "estudo": "Projetos de pesquisa ou extensão da universidade.",
+  "exemplo": "Atuei como bolsista em projeto de pesquisa."
+ },
+ {
+  "nome": "Registro em conselho profissional",
+  "area": "Requisitos gerais",
+  "padroes": [
+   "registro (?:ativo )?(?:no|em) (?:conselho|crea|crm|coren|crc|oab|crf)",
+   "\\bcoren\\b",
+   "\\bcrea\\b",
+   "\\bcrf\\b",
+   "\\bcrefito\\b",
+   "\\bcrn\\b",
+   "\\bcrc\\b",
+   "\\boab\\b",
+   "\\bcrp\\b"
+  ],
+  "estudo": "Verificar se a profissão exige registro no conselho.",
+  "exemplo": "Tenho registro ativo no conselho profissional."
+ },
+ {
+  "nome": "CNH",
+  "area": "Requisitos gerais",
+  "padroes": [
+   "\\bcnh\\b",
+   "carteira (?:nacional )?de habilitacao"
+  ],
+  "estudo": "Ter a carteira de habilitação na categoria pedida.",
+  "exemplo": "Tenho CNH categoria B."
+ },
+ {
+  "nome": "Disponibilidade para viagens",
+  "area": "Requisitos gerais",
+  "padroes": [
+   "disponibilidade para viag",
+   "viagens frequentes"
+  ],
+  "estudo": "Confirmar se você pode viajar a trabalho.",
+  "exemplo": "Tenho disponibilidade para viagens."
+ },
+ {
+  "nome": "Liderança",
+  "area": "Requisitos gerais",
+  "padroes": [
+   "lideranca",
+   "gestao de equipes?",
+   "coordenacao de equipes?",
+   "lider(?:ar)? (?:a )?equipe"
+  ],
+  "estudo": "Contar um caso em que você coordenou pessoas.",
+  "exemplo": "Coordenei equipe em projeto, distribuindo tarefas e acompanhando prazos."
+ },
+ {
+  "nome": "Proatividade",
+  "area": "Requisitos gerais",
+  "padroes": [
+   "proativ",
+   "\\biniciativa\\b"
+  ],
+  "estudo": "Exemplo de algo que você melhorou sem ninguém pedir.",
+  "exemplo": "Propus e implantei uma melhoria no processo por iniciativa própria."
+ },
+ {
+  "nome": "Organização",
+  "area": "Requisitos gerais",
+  "padroes": [
+   "organizad[oa]",
+   "senso de organizacao",
+   "gestao do tempo",
+   "cumprimento de prazos"
+  ],
+  "estudo": "Mostrar como você organiza tarefas e prazos.",
+  "exemplo": "Organizei as tarefas e prazos da equipe em quadro de acompanhamento."
+ },
+ {
+  "nome": "Espanhol",
+  "area": "Requisitos gerais",
+  "padroes": [
+   "espanhol"
+  ],
+  "estudo": "Espanhol para leitura e conversação básica.",
+  "exemplo": "Espanhol intermediário."
+ },
+ {
+  "nome": "Informática básica",
+  "area": "Requisitos gerais",
+  "padroes": [
+   "informatica basica",
+   "conhecimentos? (?:basicos? )?(?:em|de) informatica",
+   "nocoes de informatica"
+  ],
+  "estudo": "Uso de computador, e-mail, editor de texto e planilha.",
+  "exemplo": "Tenho domínio de informática: editor de texto, planilhas e e-mail."
+ },
+ {
+  "nome": "Google Workspace",
+  "area": "Requisitos gerais",
+  "padroes": [
+   "google workspace",
+   "google (?:planilhas|sheets|docs|drive)"
+  ],
+  "estudo": "Planilhas, documentos e drive compartilhados do Google.",
+  "exemplo": "Uso Google Planilhas e Docs no trabalho em equipe."
+ },
+ {
+  "nome": "Comunicação escrita",
+  "area": "Requisitos gerais",
+  "padroes": [
+   "comunicacao escrita",
+   "boa escrita",
+   "\\bredacao\\b",
+   "lingua portuguesa",
+   "escrita clara"
+  ],
+  "estudo": "Escrever e-mails e relatórios claros e sem erros.",
+  "exemplo": "Redigi relatórios e e-mails para clientes e gestão."
  }
 ]

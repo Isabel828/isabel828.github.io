@@ -53,10 +53,15 @@ export class Comparador {
     const desejavel = [];
     let destino = obrigatoria;
     for (const linha of normalizar(texto).split(/\r?\n/)) {
-      if (ehTitulo(linha, TITULOS_DESEJAVEIS)) { destino = desejavel; continue; }
-      if (ehTitulo(linha, TITULOS_OBRIGATORIOS)) { destino = obrigatoria; continue; }
-      if (ehTitulo(linha, TITULOS_FIM) || ehTitulo(linha, TITULOS_APRESENTACAO)) { destino = null; continue; }
-      if (destino) destino.push(linha);
+      // "Requisitos: SQL e Python" na mesma linha: o título muda a seção e o resto vale como conteúdo.
+      const i = linha.indexOf(":");
+      const resto = i >= 0 ? linha.slice(i + 1).trim() : "";
+      const cabeca = resto ? linha.slice(0, i) : linha;
+      if (ehTitulo(cabeca, TITULOS_DESEJAVEIS)) destino = desejavel;
+      else if (ehTitulo(cabeca, TITULOS_OBRIGATORIOS)) destino = obrigatoria;
+      else if (ehTitulo(cabeca, TITULOS_FIM) || ehTitulo(cabeca, TITULOS_APRESENTACAO)) destino = null;
+      else { if (destino) destino.push(linha); continue; }
+      if (resto && destino) destino.push(resto);
     }
     return [obrigatoria.join("\n"), desejavel.join("\n")];
   }
@@ -141,6 +146,25 @@ const CONTRATOS = [
   ["Trainee", /\btrainee\b/],
   ["Temporário", /\btemporari[oa]\b/],
 ];
+const ESCOLARIDADES = [
+  ["Ensino fundamental", /ensino fundamental/],
+  ["Ensino médio", /ensino medio|nivel medio|segundo grau/],
+  ["Técnico", /\b(?:curso |nivel |formacao )?tecnic[oa] (?:em|de|completo|concluido)|nivel tecnico|ensino tecnico/],
+  ["Superior em andamento", /(?:superior|graduacao|faculdade|bacharelado|licenciatura|tecnologo)\s*(?:em\s*)?(?:andamento|cursando|incompleto)|cursando (?:ensino superior|graduacao|o \d|a partir do|\d)|estudantes? de (?:graduacao|ensino superior)|regularmente matriculad/],
+  ["Superior completo", /(?:superior|graduacao|bacharelado|licenciatura|tecnologo)\s*completo|graduad[oa] em|formacao superior|ensino superior completo|nivel superior/],
+  ["Especialização", /especializacao|pos-?graduacao|\bmba\b|lato sensu/],
+  ["Mestrado", /\bmestrado\b|\bmestre\b/],
+  ["Doutorado", /\bdoutorado\b|\bdoutor(?:a)?\b|\bphd\b/],
+];
+const OPORTUNIDADES = [
+  ["Concurso público", /concurso publico|edital (?:n|de abertura)|banca organizadora|\bconcurso\b.*\bedital\b|\bedital\b.*\bconcurso\b/],
+  ["Processo seletivo simplificado", /processo seletivo simplificado|seletivo simplificado|\bpss\b|contratacao temporaria/],
+  ["Mestrado ou doutorado", /programa de pos-?graduacao|selecao (?:de|para) (?:mestrado|doutorado)|processo seletivo (?:de|para)? ?(?:o )?(?:curso de )?(?:mestrado|doutorado)|ingresso no (?:mestrado|doutorado)|stricto sensu/],
+  ["Bolsa", /bolsa (?:de|para) (?:pesquisa|estudo|iniciacao|extensao|mestrado|doutorado)|\bbolsista\b|\bdti\b|\bpibic\b/],
+  ["Jovem aprendiz", /\baprendiz\b/],
+  ["Estágio", /\bestagi(?:o|ari[oa]s?)\b/],
+  ["Trainee", /\btrainee\b/],
+];
 const BENEFICIO = /\bvale\b|auxilio|alimentacao|refeicao|transporte|gympass|wellhub|plano de saude|seguro|\bplr\b|\bbonus\b|premiacao|ajuda de custo/;
 const SALARIO = /salario|remuneracao|\bbolsa\b|faixa salarial|\bsalary\b|\bcompensation\b|\bpagamento\b/;
 
@@ -152,7 +176,7 @@ function numeroBR(texto) {
 /** Lê do texto da vaga a modalidade, o nível, a faixa salarial e a carga horária. */
 export function extrairDados(texto) {
   const alvo = normalizar(texto);
-  const remoto = /\bremot[oa]\b|home ?office|anywhere|\bremote\b|teletrabalho/.test(alvo);
+  const remoto = /\bremot[oa]\b|home ?office|anywhere|\bremote\b|teletrabalho|100% online|(?:curso|aulas|trabalho|modalidade) online|\bead\b|a distancia/.test(alvo);
   const hibrido = /\bhibrid[oa]\b|\bhybrid\b/.test(alvo);
   const presencial = /\bpresencial\b|\bon[- ]site\b|\bin[- ]office\b/.test(alvo);
   let modalidade = null;
@@ -181,8 +205,10 @@ export function extrairDados(texto) {
   const cargaHoraria = horas ? `${horas[1]}h semanais` : null;
 
   const contratos = CONTRATOS.filter(([, r]) => r.test(alvo)).map(([n]) => n);
+  const escolaridade = ESCOLARIDADES.filter(([, r]) => r.test(alvo)).map(([n]) => n);
+  const tipo = (OPORTUNIDADES.find(([, r]) => r.test(alvo)) || ["Emprego"])[0];
 
-  return { modalidade, alerta, niveis, salario, cargaHoraria, contratos };
+  return { modalidade, alerta, niveis, salario, cargaHoraria, contratos, escolaridade, tipo };
 }
 
 /** Diferença do salário da vaga para um valor de referência (ex.: renda atual). */
