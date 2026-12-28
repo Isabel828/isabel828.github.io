@@ -2,7 +2,9 @@
 // As dependências que ficam em app.js (gerar PDF, abrir ferramentas, textos prontos) chegam por "deps".
 import { el, avisar, copiar, ajustes, salvarRegistro, hoje, temIA, reservaIA } from "./base.js";
 import { detectarATS, contaDaPlataforma } from "./ats.js";
-import { restaurarContatos, competenciasNovas, comoSeCandidatar, textoDeEnvio } from "./candidatura.js";
+import { restaurarContatos, competenciasNovas, comoSeCandidatar, textoDeEnvio, agruparFaltando, tirarCompetencias, linhaDeExperiencia, inserirNaSecao, adicionarCompetencia } from "./candidatura.js";
+import { separarSecoes } from "./textos.js";
+import { normalizar } from "./motor.js";
 import { ajustarCurriculoComIA, TEMPO_LIMITE_MS } from "./ia.js";
 
 /** Folha de tela cheia no celular e janela no computador. Fecha com Esc, com "Fechar" ou tocando fora. */
@@ -319,31 +321,139 @@ export function abrirAjusteIA(reg, deps) {
   const { corpo, sair } = abrirFolha("Ajustar o currículo com IA", deps.aoFechar);
   const cv = deps.cv;
   let erroAnterior = "";
+  reg.confirmadas = reg.confirmadas || {};
+  const confirmadasDaVaga = () => Object.entries(reg.confirmadas).filter(([, c]) => c.tem).map(([nome, c]) => ({ nome, termo: (c.termo || nome).trim() || nome, onde: c.onde || "", fez: c.fez || "", resultado: c.resultado || "" }));
+  const secaoDeExperiencia = (texto) => {
+    const t = separarSecoes(texto).secoes.map((x) => x.titulo).find((x) => /^(experiencia|historico|atuacao|projetos)/.test(normalizar(x)));
+    return t || "Experiência profissional";
+  };
+
+  /** Lista do que a vaga pede e o currículo não mostra, por tipo, para a pessoa marcar o que tem. */
+  const desenharFaltando = () => {
+    const faltando = [...reg.resultado.obrigatoriosFaltando, ...reg.resultado.desejaveisFaltando];
+    if (!faltando.length) { corpo.append(el("p", "dica", "Seu currículo já mostra tudo o que o app reconheceu na vaga.")); return; }
+    const bloco = el("div", "adicionar-habilidades");
+    bloco.append(el("h3", "subtitulo", "Adicionar habilidades"), el("p", "dica", "A vaga pede e não achei no seu currículo. Marque o que você tem: só entra o que você marcar. Se quiser, conte onde fez e o resultado, que a IA usa na experiência."));
+    for (const { area, itens } of agruparFaltando(faltando, deps.comparador)) {
+      const topo = el("div", "grupo-topo");
+      topo.append(el("h4", null, `${area} (${itens.length})`));
+      const todas = el("button", "link", "Marcar todas");
+      todas.addEventListener("click", () => { for (const n of itens) reg.confirmadas[n] = { ...(reg.confirmadas[n] || {}), tem: true }; salvarRegistro(reg); desenhar(); });
+      topo.append(todas);
+      bloco.append(topo);
+      for (const nome of itens) {
+        const c = reg.confirmadas[nome] || {};
+        const item = el("div", `item-habilidade ${c.tem ? "marcado" : ""}`);
+        const rotulo = el("label", "linha-check");
+        const caixa = el("input");
+        caixa.type = "checkbox";
+        caixa.checked = Boolean(c.tem);
+        caixa.addEventListener("change", () => { reg.confirmadas[nome] = { ...(reg.confirmadas[nome] || {}), tem: caixa.checked }; salvarRegistro(reg); desenhar(); });
+        rotulo.append(caixa, el("span", null, nome), reg.resultado.obrigatoriosFaltando.includes(nome) ? el("span", "selo obr", "obrigatória") : el("span", "selo des", "diferencial"));
+        item.append(rotulo);
+        if (c.tem) {
+          const detalhes = el("details", "contar-mais");
+          detalhes.open = Boolean(c.fez || c.onde || c.resultado);
+          detalhes.append(el("summary", null, "Contar onde usou e o resultado (opcional)"));
+          const campo = (rot, chave, exemplo) => {
+            const l = el("label", "campo", rot);
+            const i = el("input");
+            i.value = c[chave] || ""; i.placeholder = exemplo;
+            i.addEventListener("change", () => { reg.confirmadas[nome] = { ...(reg.confirmadas[nome] || {}), [chave]: i.value.trim() }; salvarRegistro(reg); });
+            l.append(i);
+            detalhes.append(l);
+          };
+          // Sugestão do app (do catálogo): só entra se a pessoa confirmar tocando em "Usar esta frase".
+          const exemplo = deps.comparador.porNome.get(nome)?.exemplo;
+          if (exemplo && !c.fez) {
+            const sugestao = el("div", "sugestao-frase");
+            sugestao.append(el("p", null, `Sugestão para o currículo: "${exemplo}"`));
+            const usar = el("button", "botao-secundario pequeno", "Usar esta frase");
+            usar.addEventListener("click", () => { reg.confirmadas[nome] = { ...(reg.confirmadas[nome] || {}), fez: exemplo.replace(/\.$/, "") }; salvarRegistro(reg); desenhar(); });
+            sugestao.append(usar, el("span", "dica", " Só use se for verdade; dá para editar depois."));
+            detalhes.open = true;
+            detalhes.append(sugestao);
+          }
+          campo("Palavra que vai no currículo", "termo", nome.includes(" e ") ? nome.split(" e ")[0] : nome);
+          campo("Onde (empresa, projeto, curso)", "onde", "Ex.: projeto da faculdade");
+          campo("O que você fez", "fez", deps.comparador.porNome.get(nome)?.exemplo ? `Ex.: ${deps.comparador.porNome.get(nome).exemplo.replace(/\.$/, "")}` : "Ex.: desenvolvi o cadastro de clientes");
+          campo("Qual foi o resultado (com número, se tiver)", "resultado", "Ex.: reduziu o tempo do relatório de 3 dias para 2 horas");
+          item.append(detalhes);
+        }
+        bloco.append(item);
+      }
+    }
+    corpo.append(bloco);
+  };
+
+  /** A IA colocou competências que não estavam no currículo: a pessoa decide quais ficam. */
+  const pedirPermissao = (pendente) => {
+    corpo.append(el("p", null, "A IA terminou o ajuste e colocou estas competências, que não estavam no seu currículo. Você tem?"));
+    const escolhas = new Map(pendente.novas.map((n) => [n, false]));
+    const lista = el("div", "adicionar-habilidades");
+    for (const nome of pendente.novas) {
+      const rotulo = el("label", "linha-check item-habilidade");
+      const caixa = el("input");
+      caixa.type = "checkbox";
+      caixa.addEventListener("change", () => escolhas.set(nome, caixa.checked));
+      rotulo.append(caixa, el("span", null, `Tenho ${nome}`));
+      lista.append(rotulo);
+    }
+    corpo.append(lista, el("p", "dica", "O que você não marcar sai do currículo ajustado. Depois dá para revisar o texto inteiro."));
+    const acoes = el("div", "acoes-painel");
+    const confirmar = el("button", "botao-principal", "Confirmar e ver o currículo");
+    confirmar.addEventListener("click", () => {
+      const tirar = [...escolhas].filter(([, tem]) => !tem).map(([n]) => n);
+      for (const [n, tem] of escolhas) if (tem) reg.confirmadas[n] = { ...(reg.confirmadas[n] || {}), tem: true };
+      const { novas, ...ajuste } = pendente;
+      reg.cvIA = { ...ajuste, texto: tirarCompetencias(ajuste.texto, tirar, deps.comparador), mudancas: [...(ajuste.mudancas || []), ...(tirar.length ? [`Tirei ${tirar.join(", ")}, que você disse não ter.`] : [])] };
+      reg.usarCvIA = true;
+      delete reg.cvIAPendente;
+      salvarRegistro(reg);
+      desenhar();
+    });
+    const descartar = el("button", "link", "Descartar este ajuste");
+    descartar.addEventListener("click", () => { delete reg.cvIAPendente; salvarRegistro(reg); desenhar(); });
+    acoes.append(confirmar, descartar);
+    corpo.append(acoes);
+  };
   const desenhar = () => {
     corpo.replaceChildren();
-    if (!temIA()) {
-      corpo.append(
-        el("p", null, "Para ajustar com IA, ligue a IA em Ajustes com uma chave gratuita (Gemini, Groq ou OpenRouter). Leva uns 2 minutos e não precisa de cartão."),
-        el("p", "dica", "Sem IA, o app já monta o PDF com as competências da vaga em destaque e o resumo para a vaga."),
-      );
-      const ir = el("button", "botao-principal", "Ligar a IA em Ajustes");
-      ir.addEventListener("click", () => { sair(); deps.irParaAjustes(); });
-      corpo.append(ir);
-      return;
-    }
     const pronto = reg.cvIA && reg.cvIA.base === cv ? reg.cvIA : null;
+    const pendente = reg.cvIAPendente && reg.cvIAPendente.base === cv ? reg.cvIAPendente : null;
+    if (pendente) { pedirPermissao(pendente); return; }
     if (!pronto) {
-      corpo.append(
-        el("p", null, "A IA reescreve o seu currículo para esta vaga: destaca o que a vaga pede e você já tem, usa as palavras da vaga e deixa os itens mais diretos."),
-        el("p", "dica", "Ela não acrescenta nada que não esteja no seu currículo. Se aparecer uma competência ou um número novo, o app recusa o ajuste."),
-      );
-      const ir = el("button", "botao-principal", erroAnterior ? "Tentar de novo" : "Ajustar agora");
+      corpo.append(el("p", null, "A IA reescreve o seu currículo para esta vaga: destaca o que a vaga pede e você já tem, usa as palavras da vaga e deixa os itens mais diretos."));
+      desenharFaltando();
       if (erroAnterior) corpo.append(el("p", "aviso", erroAnterior));
+      const acoes = el("div", "acoes-painel");
+      if (!temIA()) {
+        corpo.append(el("p", "dica", "Sem IA, o app coloca no currículo o que você marcou acima. Com a IA ligada em Ajustes (chave grátis, leva uns 2 minutos e não pede cartão), ela também reescreve os itens com as palavras da vaga."));
+        const semIA = el("button", "botao-principal", "Colocar no currículo");
+        semIA.addEventListener("click", () => {
+          const lista = confirmadasDaVaga();
+          if (!lista.length) { avisar("Marque o que você tem na lista acima"); return; }
+          let texto = cv;
+          for (const c of lista) {
+            const linha = linhaDeExperiencia({ termo: c.termo, oQueFez: c.fez, onde: c.onde, resultado: c.resultado });
+            if (linha) texto = inserirNaSecao(texto, secaoDeExperiencia(texto), linha);
+            texto = adicionarCompetencia(texto, c.termo);
+          }
+          sair();
+          deps.atualizarCv(reg, texto, `${lista.map((c) => c.termo).join(", ")} ${lista.length > 1 ? "entraram" : "entrou"} no seu currículo.`);
+        });
+        const ir = el("button", "link", "Ligar a IA em Ajustes");
+        ir.addEventListener("click", () => { sair(); deps.irParaAjustes(); });
+        acoes.append(semIA, ir);
+        corpo.append(acoes);
+        return;
+      }
+      corpo.append(el("p", "dica", "A IA não acrescenta nada além do seu currículo e do que você marcou. Se ela colocar outra competência, o app pergunta se você tem antes de usar."));
+      const ir = el("button", "botao-principal", erroAnterior ? "Tentar de novo" : "Ajustar agora");
       ir.addEventListener("click", async () => {
         const a = ajustes();
         const controle = new AbortController();
         const inicio = Date.now();
-        ir.disabled = true;
         const progresso = el("div", "ajustando");
         const contador = el("p", null, "Ajustando... 0 s");
         contador.setAttribute("role", "status");
@@ -360,16 +470,20 @@ export function abrirAjusteIA(reg, deps) {
           barra.value = Math.min(seg, barra.max);
         }, 1000);
         try {
+          const confirmadas = confirmadasDaVaga();
           const r = await ajustarCurriculoComIA({
             provedor: a.provedor, reserva: reservaIA(a), chave: a.chave, modelo: a.modelo, curriculo: cv, vaga: reg.vaga, sinal: controle.signal,
             atendidos: [...reg.resultado.obrigatoriosAtendidos, ...reg.resultado.desejaveisAtendidos],
             faltando: [...reg.resultado.obrigatoriosFaltando, ...reg.resultado.desejaveisFaltando],
+            confirmadas,
           });
           const texto = restaurarContatos(cv, r.texto);
-          const inventadas = competenciasNovas(cv, texto, deps.comparador);
-          if (inventadas.length) throw new Error(`A IA colocou ${inventadas.join(", ")}, que não está no seu currículo. Ajuste recusado: tente de novo.`);
-          reg.cvIA = { base: cv, texto, resumo: r.resumo, mudancas: r.mudancas, quando: hoje() };
-          reg.usarCvIA = true;
+          const jaConfirmadas = new Set(confirmadas.map((c) => c.nome));
+          const novas = competenciasNovas(cv, texto, deps.comparador).filter((n) => !jaConfirmadas.has(n));
+          const ajuste = { base: cv, texto, resumo: r.resumo, mudancas: r.mudancas, quando: hoje() };
+          // Em vez de recusar, pergunta: pode ser algo que a pessoa sabe e não tinha escrito.
+          if (novas.length) reg.cvIAPendente = { ...ajuste, novas };
+          else { reg.cvIA = ajuste; reg.usarCvIA = true; }
           salvarRegistro(reg);
           erroAnterior = "";
         } catch (erro) {
@@ -382,7 +496,6 @@ export function abrirAjusteIA(reg, deps) {
       });
       const voltar = el("button", "link", "Voltar para a candidatura");
       voltar.addEventListener("click", () => { sair(); abrirCandidatura(reg, deps); });
-      const acoes = el("div", "acoes-painel");
       acoes.append(ir, voltar);
       corpo.append(acoes);
       return;

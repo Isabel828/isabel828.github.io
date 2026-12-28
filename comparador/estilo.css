@@ -694,3 +694,16 @@ body.com-folha { overflow: hidden; }
 .retornos h2 { margin: 0 0 4px; }
 .retornos p { margin: 0 0 10px; }
 .texto-perfil { white-space: pre-wrap; }
+.adicionar-habilidades { display: grid; gap: 8px; margin: 6px 0 12px; }
+.adicionar-habilidades .grupo-topo { display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; }
+.adicionar-habilidades h4 { margin: 0; font-size: .8rem; letter-spacing: .02em; color: var(--texto-2); }
+.item-habilidade { border: 1px solid var(--borda); border-radius: 12px; background: var(--superficie); padding: 10px 12px; }
+.item-habilidade.marcado { border-color: var(--petroleo-texto); }
+.linha-check { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700; }
+.linha-check input { width: 20px; height: 20px; accent-color: var(--petroleo, #1f4e63); }
+.linha-check .selo { margin-left: auto; font-weight: 400; }
+.contar-mais { margin-top: 8px; display: grid; gap: 6px; }
+.contar-mais summary { cursor: pointer; font-size: .86rem; color: var(--petroleo-texto); }
+.contar-mais .campo { margin: 6px 0 0; }
+.sugestao-frase { margin-top: 8px; padding: 10px; border-radius: 10px; background: var(--superficie-2); display: grid; gap: 6px; }
+.sugestao-frase p { margin: 0; font-size: .9rem; }

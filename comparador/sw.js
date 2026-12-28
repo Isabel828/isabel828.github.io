@@ -1,5 +1,5 @@
 // Guarda o app no aparelho para abrir sem internet.
-const VERSAO = "vxc-v29";
+const VERSAO = "vxc-v30";
 const ARQUIVOS = [
   "./", "index.html", "estilo.css", "app.js", "motor.js", "ia.js", "textos.js", "ats.js", "confianca.js", "pdf.js", "extras.js", "candidatura.js", "base.js", "perfil.js", "simulado.js", "diagnostico.js", "assistente.js", "boasvindas.js", "docx.js", "guiado.js", "privacidade.html",
   "fontes/Lato-Regular.ttf", "fontes/Lato-Bold.ttf", "fontes/Lato-Italic.ttf", "fontes/CrimsonText-Regular.ttf", "fontes/CrimsonText-Bold.ttf",
