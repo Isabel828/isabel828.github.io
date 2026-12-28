@@ -79,8 +79,8 @@
     "por_busca": 30
   },
   "gupy": {
-    "ativo": true,
-    "_aviso": "Busca pública do portal da Gupy, não documentada: pode parar de funcionar sem aviso.",
+    "ativo": false,
+    "_aviso": "Desligada: a busca pública da Gupy respondeu 404 em dezembro de 2026. Para tentar de novo, mude ativo para true.",
     "estados": [
       "Maranhão"
     ],
