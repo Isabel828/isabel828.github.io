@@ -53,6 +53,56 @@
     "local": "São Luís, MA, Brasil",
     "chamadas_por_dia": 2
   },
+  "jobicy": {
+    "ativo": true,
+    "regiao": "latam",
+    "tags": [
+      "python",
+      "data",
+      "support",
+      "junior"
+    ],
+    "niveis": [
+      "Junior",
+      "Any"
+    ],
+    "por_busca": 30
+  },
+  "github_vagas": {
+    "repositorios": [
+      "backend-br/vagas",
+      "frontendbr/vagas",
+      "react-brasil/vagas",
+      "qa-brasil/vagas"
+    ],
+    "dias": 7,
+    "por_repositorio": 30
+  },
+  "querido_diario": {
+    "_como_usar": "Códigos IBGE das cidades: São Luís 2111300, São José de Ribamar 2111201, Paço do Lumiar 2107506, Raposa 2109452, Imperatriz 2105302. Cidade sem diário no projeto volta vazia.",
+    "cidades_ibge": [
+      "2111300",
+      "2111201",
+      "2107506",
+      "2109452",
+      "2105302"
+    ],
+    "buscas": [
+      {
+        "tipo": "Processo seletivo",
+        "busca": "\"processo seletivo\""
+      },
+      {
+        "tipo": "Concurso público",
+        "busca": "\"concurso público\" edital"
+      },
+      {
+        "tipo": "Estágio",
+        "busca": "estágio seleção"
+      }
+    ],
+    "por_busca": 10
+  },
   "ia": {
     "modelo_gemini": "gemini-3.5-flash-lite",
     "modelo_groq": "openai/gpt-oss-20b",

@@ -9,6 +9,12 @@ Fontes:
   seletivos, mestrado, especialização e bolsas. O app mostra a notícia com o link para ler.
 - Jooble (JOOBLE_API_KEY, opcional): a chave gratuita tem poucas chamadas no total, então o robô
   usa só "chamadas_por_dia" (2 por padrão), trocando o termo a cada dia.
+- Jobicy (vagas remotas, sem chave): só vagas que contratam da América Latina, filtradas por
+  nível (júnior, por padrão). O Jobicy pede o crédito e o link para a vaga original, que o app mostra.
+- Repositórios de vagas no GitHub (sem chave): comunidades como backend-br/vagas publicam vagas
+  como issues abertas. No Actions o robô usa o GITHUB_TOKEN do próprio fluxo, que tem limite maior.
+- Querido Diário (diários oficiais das prefeituras, sem chave): procura concursos e seletivos nos
+  diários das cidades configuradas. Nem toda cidade tem diário no projeto; as que não têm voltam vazias.
 - IA (GEMINI_API_KEY e/ou GROQ_API_KEY, opcionais): lê só o texto público das vagas novas e
   devolve requisitos, escolaridade, tipo, modalidade e um resumo em português (traduz as vagas
   em inglês). Se o Gemini falhar, tenta o Groq. Vagas já lidas aproveitam a leitura anterior.
@@ -31,7 +37,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -237,6 +243,125 @@ def buscar_jooble(cfg: dict, chave_api: str) -> list[dict]:
     return vagas
 
 
+def vaga_jobicy(item: dict) -> dict:
+    tipos = item.get("jobType") or []
+    return {
+        "id": f"jobicy-{item.get('id')}",
+        "titulo": html.unescape(item.get("jobTitle", "")).strip(),
+        "empresa": html.unescape(item.get("companyName", "")),
+        "local": f"Remoto ({re.sub(r'\s+', ' ', item.get('jobGeo') or 'América Latina')})",
+        "remoto": True,
+        "descricao": limpar_html(item.get("jobDescription") or item.get("jobExcerpt", "")),
+        "link": item.get("url", ""),
+        "fonte": "Jobicy",
+        "publicada": (item.get("pubDate") or "")[:10],
+        "salario": None,
+        "contrato": ", ".join(tipos) if isinstance(tipos, list) else str(tipos),
+        "nivel": item.get("jobLevel", ""),
+    }
+
+
+def buscar_jobicy(cfg: dict) -> list[dict]:
+    jc = cfg.get("jobicy", {})
+    if not jc.get("ativo", True):
+        return []
+    niveis = {n.lower() for n in jc.get("niveis", [])}
+    vagas = []
+    for tag in jc.get("tags", ["python", "data"]):
+        url = "https://jobicy.com/api/v2/remote-jobs?" + urllib.parse.urlencode({"count": jc.get("por_busca", 30), "geo": jc.get("regiao", "latam"), "tag": tag})
+        try:
+            dados = pegar_json(url)
+        except Exception as erro:  # noqa: BLE001
+            print(f"Jobicy falhou para '{tag}': {erro}", file=sys.stderr)
+            continue
+        achadas = [vaga_jobicy(i) for i in dados.get("jobs", [])]
+        if niveis:
+            achadas = [v for v in achadas if not v["nivel"] or v["nivel"].lower() in niveis]
+        print(f"Jobicy: {len(achadas)} vagas em '{tag}'")
+        vagas += achadas
+        time.sleep(1)
+    return vagas
+
+
+def vaga_github(item: dict, repo: str) -> dict:
+    etiquetas = [e.get("name", "") for e in item.get("labels", []) if isinstance(e, dict)]
+    titulo = (item.get("title") or "").strip()
+    local = re.match(r"\s*\[([^\]]+)\]", titulo)
+    texto = f"{titulo} {' '.join(etiquetas)}"
+    contratos = [e for e in etiquetas if e.upper() in {"CLT", "PJ", "ESTÁGIO", "ESTAGIO", "FREELA", "FREELANCE"}]
+    return {
+        "id": f"github-{repo.replace('/', '-')}-{item.get('number')}",
+        "titulo": titulo,
+        "empresa": "",
+        "local": local.group(1).strip() if local else ("Remoto" if re.search(r"remot", texto, re.I) else ""),
+        "remoto": bool(re.search(r"remot", texto, re.I)),
+        "descricao": (("Etiquetas: " + ", ".join(etiquetas) + "\n") if etiquetas else "") + limpar_html(item.get("body") or ""),
+        "link": item.get("html_url", ""),
+        "fonte": f"GitHub {repo}",
+        "publicada": (item.get("created_at") or "")[:10],
+        "salario": None,
+        "contrato": ", ".join(contratos),
+    }
+
+
+def buscar_github(cfg: dict, token: str = "") -> list[dict]:
+    gc = cfg.get("github_vagas", {})
+    desde = (datetime.now(timezone.utc) - timedelta(days=gc.get("dias", cfg.get("dias", 7)))).strftime("%Y-%m-%dT%H:%M:%SZ")
+    cabecalho = {"User-Agent": AGENTE, "Accept": "application/vnd.github+json"}
+    if token:
+        cabecalho["Authorization"] = f"Bearer {token}"
+    vagas = []
+    for repo in gc.get("repositorios", []):
+        url = f"https://api.github.com/repos/{repo}/issues?" + urllib.parse.urlencode({"state": "open", "since": desde, "per_page": gc.get("por_repositorio", 30), "sort": "created"})
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=cabecalho), timeout=30) as resposta:
+                itens = json.loads(resposta.read().decode("utf-8"))
+        except Exception as erro:  # noqa: BLE001
+            print(f"GitHub falhou para '{repo}': {erro}", file=sys.stderr)
+            continue
+        achadas = [vaga_github(i, repo) for i in itens if isinstance(i, dict) and "pull_request" not in i and (i.get("created_at") or "") >= desde]
+        print(f"GitHub {repo}: {len(achadas)} vagas")
+        vagas += achadas
+    return vagas
+
+
+def edital_diario(item: dict, tipo: str, busca: str) -> dict:
+    cidade = f"{item.get('territory_name', '')}-{item.get('state_code', '')}".strip("-")
+    trechos = [re.sub(r"\s+", " ", t).strip() for t in item.get("excerpts") or []]
+    titulo = f"{tipo} no Diário Oficial de {cidade}" + (f" ({item.get('date')})" if item.get("date") else "")
+    return {
+        "id": "diario-" + chave(f"{item.get('territory_id')}{item.get('date')}{item.get('edition') or ''}", busca)[:80],
+        "titulo": titulo,
+        "tipo": tipo,
+        "fonte": "Querido Diário",
+        "link": item.get("url") or item.get("txt_url", ""),
+        "publicada": item.get("date", ""),
+        "trecho": (trechos[0][:400] if trechos else ""),
+    }
+
+
+def buscar_diarios(cfg: dict) -> list[dict]:
+    dc = cfg.get("querido_diario", {})
+    if not dc.get("cidades_ibge") or not dc.get("buscas"):
+        return []
+    desde = (datetime.now(timezone.utc) - timedelta(days=cfg.get("dias_editais", 21))).date().isoformat()
+    achados = []
+    for b in dc["buscas"]:
+        params = [("territory_ids", c) for c in dc["cidades_ibge"]]
+        params += [("querystring", b["busca"]), ("published_since", desde), ("size", dc.get("por_busca", 10)),
+                   ("excerpt_size", 400), ("number_of_excerpts", 1), ("sort_by", "descending_date")]
+        url = "https://api.queridodiario.ok.org.br/gazettes?" + urllib.parse.urlencode(params)
+        try:
+            dados = pegar_json(url)
+        except Exception as erro:  # noqa: BLE001
+            print(f"Querido Diário falhou para '{b['busca']}': {erro}", file=sys.stderr)
+            continue
+        itens = [edital_diario(g, b["tipo"], b["busca"]) for g in dados.get("gazettes", [])]
+        print(f"Querido Diário: {len(itens)} diários para '{b['busca']}'")
+        achados += [i for i in itens if i["link"]]
+        time.sleep(1.5)
+    return achados
+
 # ---------- leitura das vagas por IA ----------
 
 TIPOS = {"Emprego", "Estágio", "Trainee", "Jovem aprendiz", "Concurso público", "Processo seletivo", "Bolsa", "Mestrado ou doutorado"}
@@ -388,6 +513,14 @@ def main() -> int:
     if remotas:
         fontes.append("Remotive")
         vagas += remotas
+    latam = buscar_jobicy(cfg)
+    if latam:
+        fontes.append("Jobicy")
+        vagas += latam
+    comunidade = buscar_github(cfg, os.environ.get("GITHUB_TOKEN", "").strip())
+    if comunidade:
+        fontes.append("GitHub")
+        vagas += comunidade
     resultado = juntar(vagas, cfg.get("maximo_total", 200))
     anteriores = {}
     if SAIDA.exists():
@@ -400,6 +533,10 @@ def main() -> int:
     editais = buscar_editais(cfg)
     if editais:
         fontes.append("Google Notícias")
+    diarios = buscar_diarios(cfg)
+    if diarios:
+        fontes.append("Querido Diário")
+        editais = sorted(diarios + editais, key=lambda e: e["publicada"], reverse=True)[: cfg.get("maximo_editais", 80) + len(diarios)]
     if not resultado and not editais and SAIDA.exists():
         print("Nenhuma vaga nova encontrada: mantendo a lista anterior.")
         return 0
