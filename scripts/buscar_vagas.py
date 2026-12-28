@@ -33,6 +33,7 @@ import html
 import json
 import os
 import re
+import ssl
 import sys
 import time
 import unicodedata
@@ -64,11 +65,19 @@ def chave(titulo: str, empresa: str) -> str:
     return re.sub(r"[^a-z0-9|]+", "", base)
 
 
-def pegar_json(url: str, tentativas: int = 3) -> dict:
+def contexto_compativel() -> ssl.SSLContext:
+    """Alguns servidores públicos (como o do Querido Diário) recusam a configuração TLS mais rígida do Python."""
+    ctx = ssl.create_default_context()
+    ctx.set_ciphers("DEFAULT:@SECLEVEL=1")
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+    return ctx
+
+
+def pegar_json(url: str, tentativas: int = 3, compativel: bool = False) -> dict:
     for i in range(tentativas):
         try:
             pedido = urllib.request.Request(url, headers={"User-Agent": AGENTE, "Accept": "application/json"})
-            with urllib.request.urlopen(pedido, timeout=30) as resposta:
+            with urllib.request.urlopen(pedido, timeout=30, context=contexto_compativel() if compativel else None) as resposta:
                 return json.loads(resposta.read().decode("utf-8"))
         except Exception as erro:  # noqa: BLE001 - uma fonte fora do ar não pode derrubar a busca
             if i == tentativas - 1:
@@ -356,7 +365,7 @@ def buscar_diarios(cfg: dict) -> list[dict]:
                    ("excerpt_size", 400), ("number_of_excerpts", 1), ("sort_by", "descending_date")]
         url = "https://api.queridodiario.ok.org.br/gazettes?" + urllib.parse.urlencode(params)
         try:
-            dados = pegar_json(url)
+            dados = pegar_json(url, compativel=True)
         except Exception as erro:  # noqa: BLE001
             print(f"Querido Diário falhou para '{b['busca']}': {erro}", file=sys.stderr)
             continue
@@ -455,11 +464,15 @@ def buscar_gupy(cfg: dict) -> list[dict]:
     vagas = []
     for i in range(por_dia):
         termo = termos[(dia * por_dia + i) % len(termos)]
-        url = "https://portal.api.gupy.io/api/v1/jobs?" + urllib.parse.urlencode({"jobName": termo, "limit": gc.get("por_busca", 50), "offset": 0})
-        try:
-            dados = pegar_json(url, tentativas=2)
-        except Exception as erro:  # noqa: BLE001
-            print(f"Gupy falhou para '{termo}': {erro}", file=sys.stderr)
+        consulta = urllib.parse.urlencode({"jobName": termo, "limit": gc.get("por_busca", 50), "offset": 0})
+        dados = None
+        for base in gc.get("enderecos", ["https://employability-portal.gupy.io/api/v1/jobs", "https://portal.api.gupy.io/api/v1/jobs"]):
+            try:
+                dados = pegar_json(f"{base}?{consulta}", tentativas=1)
+                break
+            except Exception as erro:  # noqa: BLE001
+                print(f"Gupy falhou em {base} para '{termo}': {erro}", file=sys.stderr)
+        if dados is None:
             continue
         achadas = [vaga_gupy(i) for i in dados.get("data", []) if isinstance(i, dict)]
         achadas = [v for v in achadas if v["remoto"] or any(e in v["local"].lower() for e in estados)]
