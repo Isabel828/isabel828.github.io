@@ -60,7 +60,7 @@
       "python",
       "data",
       "support",
-      "junior"
+      "analyst"
     ],
     "niveis": [
       "Junior",
@@ -72,8 +72,9 @@
     "ativo": true,
     "termos": [
       "python",
-      "dados",
-      "suporte",
+      "data",
+      "support",
+      "soporte",
       "junior"
     ],
     "por_busca": 30
@@ -120,7 +121,8 @@
         "busca": "estágio seleção"
       }
     ],
-    "por_busca": 10
+    "por_busca": 10,
+    "espera": 60
   },
   "ia": {
     "modelo_gemini": "gemini-3.5-flash-lite",

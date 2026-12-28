@@ -60,6 +60,41 @@ def limpar_html(texto: str) -> str:
     return "\n".join(l for l in linhas if l)[:4000]
 
 
+MESES = {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "ago": 8, "set": 9, "out": 10, "nov": 11, "dez": 12}
+
+
+def prazo_do_texto(texto: str, hoje: datetime | None = None) -> str:
+    """Data-limite de inscrição escrita no texto ("inscrições até 15/01", "até 20 de janeiro de 2027"). Vazio se não achar."""
+    hoje = hoje or datetime.now(timezone.utc)
+    t = unicodedata.normalize("NFKD", texto or "").encode("ascii", "ignore").decode().lower()
+    contexto = r"(?:inscric\w*|candidatur\w*|prazo|encerra\w*|aberta\w*|recebimento)[^.\n]{0,60}?(?:ate|ate o dia|ate dia|em)\s+"
+    for m in re.finditer(contexto + r"(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?", t):
+        dia, mes, ano = int(m.group(1)), int(m.group(2)), m.group(3)
+        data = _montar_data(dia, mes, ano, hoje)
+        if data:
+            return data
+    for m in re.finditer(contexto + r"(\d{1,2})\s+de\s+([a-z]{3})[a-z]*(?:\s+de\s+(\d{4}))?", t):
+        mes = MESES.get(m.group(2))
+        if mes:
+            data = _montar_data(int(m.group(1)), mes, m.group(3), hoje)
+            if data:
+                return data
+    return ""
+
+
+def _montar_data(dia: int, mes: int, ano: str | None, hoje: datetime) -> str:
+    try:
+        a = int(ano) + (2000 if ano and len(ano) == 2 else 0) if ano else hoje.year
+        data = datetime(a, mes, dia, tzinfo=timezone.utc)
+        if not ano and (hoje - data).days > 60:
+            data = datetime(a + 1, mes, dia, tzinfo=timezone.utc)
+    except ValueError:
+        return ""
+    if (data - hoje).days < -7 or (data - hoje).days > 400:
+        return ""
+    return data.date().isoformat()
+
+
 def chave(titulo: str, empresa: str) -> str:
     base = unicodedata.normalize("NFKD", f"{titulo}|{empresa}").encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9|]+", "", base)
@@ -73,11 +108,11 @@ def contexto_compativel() -> ssl.SSLContext:
     return ctx
 
 
-def pegar_json(url: str, tentativas: int = 3, compativel: bool = False) -> dict:
+def pegar_json(url: str, tentativas: int = 3, compativel: bool = False, espera: int = 30) -> dict:
     for i in range(tentativas):
         try:
             pedido = urllib.request.Request(url, headers={"User-Agent": AGENTE, "Accept": "application/json"})
-            with urllib.request.urlopen(pedido, timeout=30, context=contexto_compativel() if compativel else None) as resposta:
+            with urllib.request.urlopen(pedido, timeout=espera, context=contexto_compativel() if compativel else None) as resposta:
                 return json.loads(resposta.read().decode("utf-8"))
         except Exception as erro:  # noqa: BLE001 - uma fonte fora do ar não pode derrubar a busca
             if i == tentativas - 1:
@@ -189,7 +224,7 @@ def ler_rss(xml: str, tipo: str, dias: int, agora: datetime) -> list[dict]:
         if fonte and titulo.endswith(f" - {fonte}"):
             titulo = titulo[: -len(fonte) - 3].strip()
         itens.append({"id": "edital-" + chave(titulo, fonte)[:80], "titulo": titulo, "tipo": tipo, "fonte": fonte or "Google Notícias",
-                      "link": link, "publicada": data.date().isoformat()})
+                      "link": link, "publicada": data.date().isoformat(), "prazo": prazo_do_texto(titulo, agora)})
     return itens
 
 
@@ -350,6 +385,7 @@ def edital_diario(item: dict, tipo: str, busca: str) -> dict:
         "link": item.get("url") or item.get("txt_url", ""),
         "publicada": item.get("date", ""),
         "trecho": (trechos[0][:400] if trechos else ""),
+        "prazo": prazo_do_texto(" ".join(trechos)),
     }
 
 
@@ -366,7 +402,7 @@ def buscar_diarios(cfg: dict) -> list[dict]:
         dados = None
         for base in dc.get("enderecos", ["https://queridodiario.ok.org.br/api/gazettes", "https://api.queridodiario.ok.org.br/gazettes"]):
             try:
-                dados = pegar_json(f"{base}?{urllib.parse.urlencode(params)}", tentativas=1, compativel=True)
+                dados = pegar_json(f"{base}?{urllib.parse.urlencode(params)}", tentativas=1, compativel=True, espera=dc.get("espera", 60))
                 break
             except Exception as erro:  # noqa: BLE001
                 print(f"Querido Diário falhou em {base} para '{b['busca']}': {erro}", file=sys.stderr)
@@ -494,11 +530,12 @@ def pedido_ia(lote: list[dict]) -> str:
     vagas = [{"id": v["id"], "titulo": v["titulo"], "texto": v["descricao"][:1000]} for v in lote]
     return (
         "Leia as vagas abaixo e responda só com JSON no formato "
-        '{"vagas": [{"id": "...", "requisitos": ["..."], "escolaridade": "...", "tipo": "...", "modalidade": "...", "resumo": "..."}]}.\n'
+        '{"vagas": [{"id": "...", "requisitos": ["..."], "escolaridade": "...", "tipo": "...", "modalidade": "...", "resumo": "...", "prazo": "..."}]}.\n'
         "Regras: requisitos = até 10 competências, ferramentas ou formações pedidas, curtas e em português "
         "(mantenha nomes de ferramentas como SQL, Power BI, Excel); escolaridade = a exigida, em português, ou vazio; "
         f"tipo = um de {sorted(TIPOS)}; modalidade = Remoto, Híbrido, Presencial ou vazio; "
-        "resumo = uma frase em português dizendo o que a pessoa vai fazer. Use só o que está no texto; não invente.\n\n"
+        "resumo = uma frase em português dizendo o que a pessoa vai fazer; "
+        "prazo = data-limite de inscrição no formato AAAA-MM-DD, só se o texto disser, senão vazio. Use só o que está no texto; não invente.\n\n"
         + json.dumps(vagas, ensure_ascii=False)
     )
 
@@ -518,7 +555,8 @@ def validar_ia(bruto: str, ids: set[str]) -> dict[str, dict]:
         modalidade = v.get("modalidade") if v.get("modalidade") in MODALIDADES else ""
         escolaridade = v.get("escolaridade").strip()[:60] if isinstance(v.get("escolaridade"), str) else ""
         resumo = v.get("resumo").strip()[:240] if isinstance(v.get("resumo"), str) else ""
-        saida[v["id"]] = {"requisitos": req, "tipo": tipo, "modalidade": modalidade, "escolaridade": escolaridade, "resumo": resumo}
+        prazo = v.get("prazo") if isinstance(v.get("prazo"), str) and re.fullmatch(r"20\d\d-[01]\d-[0-3]\d", v.get("prazo").strip()) else ""
+        saida[v["id"]] = {"requisitos": req, "tipo": tipo, "modalidade": modalidade, "escolaridade": escolaridade, "resumo": resumo, "prazo": prazo.strip()}
     return saida
 
 
@@ -649,6 +687,8 @@ def main() -> int:
         fontes.append("GitHub")
         vagas += comunidade
     resultado = juntar(vagas, cfg.get("maximo_total", 200))
+    for v in resultado:
+        v["prazo"] = prazo_do_texto(f"{v['titulo']}\n{v['descricao']}")
     anteriores = {}
     if SAIDA.exists():
         try:

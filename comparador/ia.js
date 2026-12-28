@@ -1,7 +1,7 @@
 // Análise opcional com IA (Gemini), usando a chave da própria pessoa, guardada só no aparelho.
 import { normalizar, anonimizar } from "./motor.js";
 
-export const MODELOS_PADRAO = { gemini: "gemini-3.8-flash", claude: "claude-haiku-5-5", groq: "openai/gpt-oss-20b" };
+export const MODELOS_PADRAO = { gemini: "gemini-3.8-flash", claude: "claude-haiku-5-5", groq: "openai/gpt-oss-20b", openai: "gpt-5.4-mini", openrouter: "openrouter/free" };
 export const MODELO_PADRAO = MODELOS_PADRAO.gemini;
 
 export function montarPedido(vaga, curriculo, reconhecidas) {
@@ -121,7 +121,32 @@ async function chamarGroq({ chave, modelo, texto, json }) {
   return dados?.choices?.[0]?.message?.content || "";
 }
 
-const CHAMADAS = { gemini: chamarGemini, claude: chamarClaude, groq: chamarGroq };
+/** OpenAI (ChatGPT) e OpenRouter usam o mesmo formato de pedido. */
+async function chamarCompativel({ url, chave, modelo, texto, json, formatoJson = true, extras = {} }) {
+  const resposta = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${chave}`, ...extras },
+    body: JSON.stringify({
+      model: modelo,
+      messages: [{ role: "user", content: json && !formatoJson ? `${texto}\n\nResponda apenas com o JSON, sem texto antes ou depois.` : texto }],
+      ...(json && formatoJson ? { response_format: { type: "json_object" } } : {}),
+    }),
+  });
+  if (!resposta.ok) {
+    const erro = await resposta.json().catch(() => ({}));
+    throw new Error(mensagemDeErro(resposta.status, erro?.error?.message || ""));
+  }
+  const dados = await resposta.json();
+  return dados?.choices?.[0]?.message?.content || "";
+}
+const chamarOpenAI = ({ chave, modelo, texto, json }) => chamarCompativel({ url: "https://api.openai.com/v1/chat/completions", chave, modelo: modelo || MODELOS_PADRAO.openai, texto, json });
+// Os modelos gratuitos do OpenRouter nem sempre aceitam o formato JSON forçado: o pedido já pede só JSON.
+const chamarOpenRouter = ({ chave, modelo, texto, json }) => chamarCompativel({
+  url: "https://openrouter.ai/api/v1/chat/completions", chave, modelo: modelo || MODELOS_PADRAO.openrouter, texto, json, formatoJson: false,
+  extras: { "HTTP-Referer": "https://isabel828.github.io/comparador/", "X-Title": "Vaga x Curriculo" },
+});
+
+const CHAMADAS = { gemini: chamarGemini, claude: chamarClaude, groq: chamarGroq, openai: chamarOpenAI, openrouter: chamarOpenRouter };
 
 /** Chama a IA escolhida; se ela falhar e houver outra configurada (reserva), tenta a outra. */
 async function chamarIA({ provedor = "gemini", json = true, reserva = null, ...resto }) {
@@ -261,5 +286,49 @@ export async function frasesComIA({ provedor, reserva, chave, modelo, fatos }) {
   });
   const v = validarFrases(texto, fatos);
   if (!v) throw new Error("A IA não devolveu frases sem dados inventados. Use a frase montada pelo app.");
+  return v;
+}
+
+// Meses (01 a 12) podem aparecer na tradução porque as datas viram MM/AAAA.
+function numerosNovos(saida, origem) {
+  const ok = new Set(numeros(origem));
+  return numeros(saida).filter((n) => !ok.has(n) && !/^(0?[1-9]|1[0-2])$/.test(n));
+}
+
+export function validarTraducao(bruto, curriculo, resumo, nomes) {
+  const d = lerJSON(bruto);
+  if (!d || typeof d !== "object" || typeof d.curriculo !== "string") return null;
+  const texto = d.curriculo.trim();
+  if (texto.length < curriculo.length * 0.5 || texto.length > curriculo.length * 2 + 200) return null;
+  if (numerosNovos(texto, curriculo).length) return null;
+  const resumoEn = typeof d.resumo === "string" && !numerosNovos(d.resumo, `${resumo}\n${curriculo}`).length ? d.resumo.trim().slice(0, 1200) : "";
+  const mapa = {};
+  for (const n of nomes) if (typeof d.competencias?.[n] === "string" && d.competencias[n].trim()) mapa[n] = d.competencias[n].trim().slice(0, 40);
+  return { texto, resumo: resumoEn, competencias: mapa };
+}
+
+/** Currículo em inglês, só com o que já está nele. Os títulos das seções ficam em português: o PDF traduz os títulos. */
+export async function traduzirCurriculoComIA({ provedor, reserva, chave, modelo, curriculo, resumo, competencias }) {
+  const texto = await chamarIA({
+    provedor, reserva, chave, modelo,
+    texto: `Traduza para o inglês profissional (de currículo) o currículo e o resumo abaixo. Regras:
+- Traduza fielmente. Não acrescente, não tire e não melhore fatos: nenhuma experiência, número, ferramenta ou resultado novo.
+- Mantenha os TÍTULOS DAS SEÇÕES exatamente em português, como estão (ex.: Experiência, Formação, Competências, Projetos, Idiomas), cada um sozinho na sua linha.
+- Mantenha nome, e-mail, telefone e links como estão. Mantenha a mesma ordem e as mesmas quebras de linha.
+- Datas no formato MM/AAAA (ex.: 03/2024 – 06/2025); trabalho atual termina em "Present".
+- Nomes de instituições e empresas ficam no original; cursos e cargos vão para o inglês.
+- Traduza também cada competência da lista, curta (ex.: "Comunicação" → "Communication"; ferramentas como SQL e Power BI ficam iguais).
+Responda só com JSON: {"curriculo": "...", "resumo": "...", "competencias": {"nome em português": "nome em inglês"}}
+
+COMPETÊNCIAS: ${competencias.join(" | ")}
+
+RESUMO:
+${resumo || ""}
+
+CURRÍCULO:
+${curriculo}`,
+  });
+  const v = validarTraducao(texto, curriculo, resumo, competencias);
+  if (!v) throw new Error("A tradução veio fora do formato ou com dados que não estão no currículo. Tente de novo.");
   return v;
 }
