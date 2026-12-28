@@ -49,6 +49,28 @@ export function validarRespostaIA(bruto, curriculo) {
   return { resumo, extras, dicas };
 }
 
+// Sem limite, um pedido pode ficar parado para sempre se a IA ou a internet travarem.
+export const TEMPO_LIMITE_MS = 60000;
+
+/** fetch com tempo limite e com cancelamento pela pessoa (sinal). */
+async function pedir(url, opcoes, sinal) {
+  const controle = new AbortController();
+  let estourou = false;
+  const relogio = setTimeout(() => { estourou = true; controle.abort(); }, TEMPO_LIMITE_MS);
+  const cancelar = () => controle.abort();
+  sinal?.addEventListener("abort", cancelar);
+  try {
+    return await fetch(url, { ...opcoes, signal: controle.signal });
+  } catch (erro) {
+    if (sinal?.aborted) { const e = new Error("Cancelado."); e.name = "Cancelado"; throw e; }
+    if (estourou) throw new Error(`A IA não respondeu em ${TEMPO_LIMITE_MS / 1000} segundos. Tente de novo; se continuar, troque o modelo ou o provedor em Ajustes.`);
+    throw erro;
+  } finally {
+    clearTimeout(relogio);
+    sinal?.removeEventListener("abort", cancelar);
+  }
+}
+
 function mensagemDeErro(status, msg) {
   if (status === 401 || status === 403 || (status === 400 && /api key|x-api-key|authentication/i.test(msg))) return "Chave inválida. Confira a chave nos Ajustes.";
   if (status === 429) return "Limite da IA atingido. Tente de novo mais tarde.";
@@ -57,8 +79,8 @@ function mensagemDeErro(status, msg) {
   return `A IA não respondeu (erro ${status}).`;
 }
 
-async function chamarGemini({ chave, modelo, texto, json }) {
-  const resposta = await fetch(
+async function chamarGemini({ chave, modelo, texto, json, sinal }) {
+  const resposta = await pedir(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo || MODELOS_PADRAO.gemini)}:generateContent`,
     {
       method: "POST",
@@ -68,6 +90,7 @@ async function chamarGemini({ chave, modelo, texto, json }) {
         generationConfig: json ? { responseMimeType: "application/json", temperature: 0.2 } : { temperature: 0.4 },
       }),
     },
+    sinal,
   );
   if (!resposta.ok) {
     const erro = await resposta.json().catch(() => ({}));
@@ -77,8 +100,8 @@ async function chamarGemini({ chave, modelo, texto, json }) {
   return dados?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
 }
 
-async function chamarClaude({ chave, modelo, texto, json }) {
-  const resposta = await fetch("https://api.anthropic.com/v1/messages", {
+async function chamarClaude({ chave, modelo, texto, json, sinal }) {
+  const resposta = await pedir("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -93,7 +116,7 @@ async function chamarClaude({ chave, modelo, texto, json }) {
       temperature: json ? 0.2 : 0.4,
       messages: [{ role: "user", content: json ? `${texto}\n\nResponda apenas com o JSON, sem texto antes ou depois.` : texto }],
     }),
-  });
+  }, sinal);
   if (!resposta.ok) {
     const erro = await resposta.json().catch(() => ({}));
     throw new Error(mensagemDeErro(resposta.status, erro?.error?.message || ""));
@@ -102,8 +125,8 @@ async function chamarClaude({ chave, modelo, texto, json }) {
   return (dados?.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
 }
 
-async function chamarGroq({ chave, modelo, texto, json }) {
-  const resposta = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+async function chamarGroq({ chave, modelo, texto, json, sinal }) {
+  const resposta = await pedir("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${chave}` },
     body: JSON.stringify({
@@ -112,7 +135,7 @@ async function chamarGroq({ chave, modelo, texto, json }) {
       messages: [{ role: "user", content: texto }],
       ...(json ? { response_format: { type: "json_object" } } : {}),
     }),
-  });
+  }, sinal);
   if (!resposta.ok) {
     const erro = await resposta.json().catch(() => ({}));
     throw new Error(mensagemDeErro(resposta.status, erro?.error?.message || ""));
@@ -122,8 +145,8 @@ async function chamarGroq({ chave, modelo, texto, json }) {
 }
 
 /** OpenAI (ChatGPT) e OpenRouter usam o mesmo formato de pedido. */
-async function chamarCompativel({ url, chave, modelo, texto, json, formatoJson = true, extras = {} }) {
-  const resposta = await fetch(url, {
+async function chamarCompativel({ url, chave, modelo, texto, json, formatoJson = true, extras = {}, sinal }) {
+  const resposta = await pedir(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${chave}`, ...extras },
     body: JSON.stringify({
@@ -131,7 +154,7 @@ async function chamarCompativel({ url, chave, modelo, texto, json, formatoJson =
       messages: [{ role: "user", content: json && !formatoJson ? `${texto}\n\nResponda apenas com o JSON, sem texto antes ou depois.` : texto }],
       ...(json && formatoJson ? { response_format: { type: "json_object" } } : {}),
     }),
-  });
+  }, sinal);
   if (!resposta.ok) {
     const erro = await resposta.json().catch(() => ({}));
     throw new Error(mensagemDeErro(resposta.status, erro?.error?.message || ""));
@@ -139,10 +162,10 @@ async function chamarCompativel({ url, chave, modelo, texto, json, formatoJson =
   const dados = await resposta.json();
   return dados?.choices?.[0]?.message?.content || "";
 }
-const chamarOpenAI = ({ chave, modelo, texto, json }) => chamarCompativel({ url: "https://api.openai.com/v1/chat/completions", chave, modelo: modelo || MODELOS_PADRAO.openai, texto, json });
+const chamarOpenAI = ({ chave, modelo, texto, json, sinal }) => chamarCompativel({ url: "https://api.openai.com/v1/chat/completions", chave, modelo: modelo || MODELOS_PADRAO.openai, texto, json, sinal });
 // Os modelos gratuitos do OpenRouter nem sempre aceitam o formato JSON forçado: o pedido já pede só JSON.
-const chamarOpenRouter = ({ chave, modelo, texto, json }) => chamarCompativel({
-  url: "https://openrouter.ai/api/v1/chat/completions", chave, modelo: modelo || MODELOS_PADRAO.openrouter, texto, json, formatoJson: false,
+const chamarOpenRouter = ({ chave, modelo, texto, json, sinal }) => chamarCompativel({
+  url: "https://openrouter.ai/api/v1/chat/completions", chave, modelo: modelo || MODELOS_PADRAO.openrouter, texto, json, formatoJson: false, sinal,
   extras: { "HTTP-Referer": "https://isabel828.github.io/comparador/", "X-Title": "Vaga x Curriculo" },
 });
 
@@ -153,8 +176,8 @@ async function chamarIA({ provedor = "gemini", json = true, reserva = null, ...r
   try {
     return await (CHAMADAS[provedor] || chamarGemini)({ ...resto, json });
   } catch (erro) {
-    if (!reserva?.chave || reserva.provedor === provedor) throw erro;
-    return (CHAMADAS[reserva.provedor] || chamarGemini)({ chave: reserva.chave, modelo: reserva.modelo, texto: resto.texto, json });
+    if (erro.name === "Cancelado" || !reserva?.chave || reserva.provedor === provedor) throw erro;
+    return (CHAMADAS[reserva.provedor] || chamarGemini)({ chave: reserva.chave, modelo: reserva.modelo, texto: resto.texto, json, sinal: resto.sinal });
   }
 }
 
@@ -367,9 +390,9 @@ export function validarAjuste(bruto, curriculo) {
  * Currículo reescrito para a vaga, só com o que já está nele: destaca o que a vaga pede e a pessoa tem,
  * usa as palavras da vaga e reordena os itens. Nunca acrescenta experiência, ferramenta ou número.
  */
-export async function ajustarCurriculoComIA({ provedor, reserva, chave, modelo, curriculo, vaga, atendidos, faltando }) {
+export async function ajustarCurriculoComIA({ provedor, reserva, chave, modelo, curriculo, vaga, atendidos, faltando, sinal }) {
   const texto = await chamarIA({
-    provedor, reserva, chave, modelo,
+    provedor, reserva, chave, modelo, sinal,
     texto: `Você é especialista em currículos e sistemas de recrutamento (ATS). Ajuste o currículo abaixo para a vaga, em português do Brasil, em primeira pessoa no passado nas experiências. Regras obrigatórias:
 - Use SOMENTE fatos que já estão no currículo. Nunca invente experiência, empresa, cargo, curso, ferramenta, número ou resultado.
 - Destaque o que a vaga pede e o currículo já mostra (${atendidos.join(", ") || "nada"}), usando as mesmas palavras da vaga.

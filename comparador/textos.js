@@ -101,15 +101,15 @@ export const UFS = {
   PA: "Pará", PB: "Paraíba", PR: "Paraná", PE: "Pernambuco", PI: "Piauí", RJ: "Rio de Janeiro", RN: "Rio Grande do Norte",
   RS: "Rio Grande do Sul", RO: "Rondônia", RR: "Roraima", SC: "Santa Catarina", SP: "São Paulo", SE: "Sergipe", TO: "Tocantins",
 };
-export const TIPOS_CONTRATO = ["CLT", "PJ", "Freelance", "Jovem aprendiz", "Estágio", "Trainee"];
-export const TIPOS_OPORTUNIDADE = ["CLT", "PJ", "Freelance", "Estágio", "Trainee", "Jovem aprendiz", "Concurso público", "Processo seletivo", "Mestrado ou doutorado", "Bolsa"];
+export const TIPOS_CONTRATO = ["CLT", "PJ", "Freelance", "Temporário", "Jovem aprendiz", "Estágio", "Trainee"];
+export const TIPOS_OPORTUNIDADE = ["CLT", "PJ", "Freelance", "Temporário", "Estágio", "Trainee", "Jovem aprendiz", "Concurso público", "Processo seletivo", "Mestrado ou doutorado", "Bolsa"];
 export const ESCOLARIDADES_BUSCA = { "": "Qualquer", medio: "Ensino médio", tecnico: "Técnico", superior: "Superior", especializacao: "Especialização" };
 const TERMO_ESCOLARIDADE = { medio: "nível médio", tecnico: "nível técnico", superior: "nível superior", especializacao: "especialização" };
 const EDITAIS = ["Concurso público", "Processo seletivo", "Mestrado ou doutorado", "Bolsa"];
 const google = (q) => `https://www.google.com/search?q=${encodeURIComponent(q)}`;
 const noticias = (q) => `https://news.google.com/search?q=${encodeURIComponent(q)}&hl=pt-BR&gl=BR&ceid=BR:pt-419`;
 // Filtro de tipo de vaga do LinkedIn (f_JT): F tempo integral, C contrato, I estágio, T temporário.
-const LINKEDIN_JT = { CLT: "F", PJ: "C", Freelance: "C", "Estágio": "I" };
+const LINKEDIN_JT = { CLT: "F", PJ: "C", Freelance: "C", "Temporário": "T", "Estágio": "I" };
 
 /**
  * Endereços de busca já preenchidos nos sites de vagas.
@@ -176,7 +176,7 @@ export function linksEditais(termo, { onde = "brasil", uf = "", cidade = "", con
 
 // ---------- currículo ajustado ----------
 
-const TITULOS = /^(resumo|resumo profissional|perfil|perfil profissional|objetivo|sobre mim|experiencias?|experiencias? profissiona(?:l|is)|formacao|formacao academica|educacao|projetos?|projetos? em destaque|competencias|competencias tecnicas|habilidades|conhecimentos|cursos|cursos e certificacoes|certificacoes|idiomas|atividades complementares|voluntariado|premios|contato)$/;
+const TITULOS = /^(resumo|resumo profissional|perfil|perfil profissional|objetivo|objetivo profissional|sobre mim|experiencias?|experiencias? profissiona(?:l|is)|experiencias? (?:profissiona(?:l|is) )?e projetos|projetos e experiencias?|experiencias? academicas?|historico profissional|atuacao profissional|trajetoria profissional|professional experience|work experience|experience|formacao|formacao academica|formacao e cursos|formacao complementar|escolaridade|educacao|education|projetos?|projetos? em destaque|projetos? academicos|competencias|competencias tecnicas|habilidades|habilidades tecnicas|conhecimentos|conhecimentos tecnicos|ferramentas|tecnologias|skills|cursos|cursos e certificacoes|certificacoes|idiomas|atividades complementares|voluntariado|premios|contato)$/;
 const SECAO_RESUMO = /^(resumo|perfil|objetivo|sobre mim)/;
 const SECAO_COMPETENCIAS = /^(competencias|habilidades|conhecimentos)/;
 
