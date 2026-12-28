@@ -480,6 +480,21 @@ function depsAssistente(reg) {
       marcarDoc(r, "curriculo");
       avisar("PDF baixado. Anexe na vaga.");
     },
+    podeEnviarArquivo: () => Boolean(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.pdf", { type: "application/pdf" })] })),
+    /** Abre o "compartilhar" do celular com o PDF e o texto: a pessoa escolhe Gmail, WhatsApp ou outro app. */
+    enviarPdf: async (r, { titulo, texto }) => {
+      const pronto = curriculoParaPdf(r, cv, null);
+      const arquivo = await arquivoPdf(pronto.estrutura, r.titulo, modeloAtual(), pronto.extra);
+      marcarDoc(r, "curriculo");
+      if (navigator.canShare?.({ files: [arquivo] })) {
+        try { await navigator.share({ files: [arquivo], title: titulo, text: texto }); return "enviado"; }
+        catch (erro) { if (erro.name === "AbortError") return "cancelado"; }
+      }
+      baixarArquivo(arquivo);
+      return "baixado";
+    },
+    nome: nomeDoCurriculo(cv),
+    resumo: (r) => resumoPadrao(r).texto,
     abrirFerramenta: (tipo) => { abrirFerramenta(tipo); $("painel-ferramenta").scrollIntoView({ behavior: "smooth", block: "start" }); },
     respostas: respostasDaVaga,
     mensagem: (r) => r.textos?.mensagem ?? montarMensagem({ titulo: r.titulo, nome: nomeDoCurriculo(cv), resultado: r.resultado, comparador }),
@@ -1770,11 +1785,22 @@ async function previa(alvo, cv, modelo, extra = {}) {
 }
 
 /** Currículo em PDF no modelo escolhido (ver pdf.js). */
-async function gerarPdf(cv, tituloVaga, modelo = "moderno", extra = {}) {
+/** O PDF do currículo como arquivo, para baixar ou enviar direto (e-mail, WhatsApp, Drive). */
+async function arquivoPdf(cv, tituloVaga, modelo = "moderno", extra = {}) {
   const JsPDF = await carregarJsPDF();
   const doc = await montarPdf(JsPDF, cv, modelo, lerFonte, { ...estiloAtual(), ...extra });
-  const limpar = (t) => t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40);
-  doc.save(`Curriculo_${limpar(cv.nome)}_${limpar(tituloVaga)}.pdf`);
+  const limpar = (t) => (t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40);
+  return new File([doc.output("blob")], `Curriculo_${limpar(cv.nome)}_${limpar(tituloVaga)}.pdf`, { type: "application/pdf" });
+}
+function baixarArquivo(arquivo) {
+  const a = el("a");
+  a.href = URL.createObjectURL(arquivo);
+  a.download = arquivo.name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function gerarPdf(cv, tituloVaga, modelo = "moderno", extra = {}) {
+  baixarArquivo(await arquivoPdf(cv, tituloVaga, modelo, extra));
 }
 
 // ---------- ajustes ----------

@@ -251,3 +251,42 @@ export function buscaDoPerfil(perfil) {
     contrato: CONTRATO_DO_NIVEL[nivel] || "",
   };
 }
+
+// ---------- como se candidatar (e-mail, WhatsApp, link) ----------
+
+const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+const URL_VAGA = /https?:\/\/[^\s<>"')\]]+/g;
+const TELEFONE = /(?:\+?55\s?)?\(?\b(\d{2})\)?\s?(9\s?\d{4})[-.\s]?(\d{4})\b/g;
+
+/**
+ * Lê no texto da vaga como ela recebe candidaturas: e-mail, WhatsApp, link do formulário,
+ * e o assunto pedido para o e-mail, quando a vaga diz ("assunto: Vaga Auxiliar").
+ */
+export function comoSeCandidatar(texto) {
+  const t = texto || "";
+  const emails = [...new Set((t.match(EMAIL) || []).map((e) => e.replace(/[.,;]+$/, "").toLowerCase()))]
+    .filter((e) => !/\.(png|jpe?g|gif|webp)$/.test(e));
+  const links = [...new Set((t.match(URL_VAGA) || []).map((u) => u.replace(/[.,;:!?]+$/, "")))]
+    .filter((u) => !/\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(u));
+  const whatsapps = [];
+  for (const linha of t.split(/\r?\n/)) {
+    const zap = /whats|zap|wpp|wa\.me/i.test(linha);
+    for (const m of linha.matchAll(TELEFONE)) {
+      if (!zap && !/telefone|contato|ligar|currículo|curriculo|envie|enviar/i.test(linha)) continue;
+      const numero = `55${m[1]}${m[2].replace(/\s/g, "")}${m[3]}`;
+      if (!whatsapps.some((w) => w.numero === numero)) whatsapps.push({ numero, exibir: `(${m[1]}) ${m[2].replace(/\s/g, "")}-${m[3]}`, certeza: zap });
+    }
+  }
+  for (const m of t.matchAll(/wa\.me\/(\d{12,13})/g)) if (!whatsapps.some((w) => w.numero === m[1])) whatsapps.push({ numero: m[1], exibir: m[1], certeza: true });
+  const assunto = (t.match(/assunto\s*(?:do e-?mail)?\s*[:\-–]?\s*["“']?([^"”'\n]{3,80})/i) || [])[1]?.trim().replace(/[.;]+$/, "") || "";
+  return { emails, links, whatsapps: whatsapps.sort((a, b) => b.certeza - a.certeza), assunto };
+}
+
+/** Texto curto que acompanha o currículo no e-mail ou no WhatsApp. */
+export function textoDeEnvio({ titulo, nome = "", resumo = "" }) {
+  return `Olá! Tudo bem?
+
+Tenho interesse na vaga de ${titulo} e envio meu currículo em anexo.${resumo ? ` ${resumo}` : ""}
+
+Fico à disposição para uma conversa.${nome ? `\n\n${nome}` : ""}`;
+}

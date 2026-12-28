@@ -666,3 +666,5 @@ body.com-folha { overflow: hidden; }
 .bv-arquivo { display: inline-flex; justify-content: center; cursor: pointer; }
 .bv-rodape { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .bv-rodape .botao-principal { min-width: 50%; }
+.canal { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--borda); border-radius: 12px; background: var(--superficie); }
+.canal p { margin: 0; overflow-wrap: anywhere; }
