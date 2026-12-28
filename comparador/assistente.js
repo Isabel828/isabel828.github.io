@@ -193,6 +193,23 @@ export function abrirCandidatura(reg, deps) {
         if (conta.criar && conta.criar !== conta.entrar) b.append(link("Criar conta", conta.criar));
         if (!conta.entrar && reg.link) b.append(link("Abrir a vaga para se candidatar", reg.link, "botao-principal pequeno"));
         if (b.children.length) caixa.append(b);
+        // Nas plataformas com perfil, o recrutador filtra pelo que está preenchido lá, não só pelo PDF.
+        if (conta.entrar && deps.textoPerfil) {
+          const texto = deps.textoPerfil(reg);
+          const lista = el("ul", "passos-chave");
+          for (const item of [
+            "Cargo ou título do perfil com o nome da vaga (ou o mais parecido que você já exerceu).",
+            "Experiências e formação preenchidas com as mesmas palavras do currículo.",
+            "Competências e resumo: cole o texto abaixo, que já usa as palavras da vaga.",
+            ...(conta.checklist || []),
+          ]) lista.append(el("li", null, item));
+          caixa.append(el("p", "dica", `Antes de enviar, confira o seu perfil na ${sistema.nome}:`), lista);
+          if (texto) {
+            const copiarPerfil = el("button", "botao-secundario pequeno", "Copiar texto para o perfil");
+            copiarPerfil.addEventListener("click", () => copiar(texto, "Texto copiado. Cole no resumo e nas competências do perfil."));
+            caixa.append(copiarPerfil);
+          }
+        }
         if (sistema.dicas?.length) caixa.append(el("p", "dica", sistema.dicas[0]));
       } else {
         caixa.append(el("p", null, reg.link

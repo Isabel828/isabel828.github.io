@@ -54,7 +54,7 @@ const SISTEMAS = [
  * O app só abre a página: login, senha e cadastro são sempre feitos pela própria pessoa.
  */
 const CONTAS = {
-  Gupy: { entrar: "https://login.gupy.io/candidates/signin", criar: "https://login.gupy.io/candidates/signin", passo: "Na tela da Gupy, toque em \"Criar conta\" se for a primeira vez. Dá para entrar com Google, LinkedIn ou e-mail. Seu cadastro vale para todas as vagas da Gupy." },
+  Gupy: { checklist: ["Na Gupy, as perguntas da vaga podem ser eliminatórias, e muitas vagas têm teste de perfil depois: reserve uns 20 minutos."], entrar: "https://login.gupy.io/candidates/signin", criar: "https://login.gupy.io/candidates/signin", passo: "Na tela da Gupy, toque em \"Criar conta\" se for a primeira vez. Dá para entrar com Google, LinkedIn ou e-mail. Seu cadastro vale para todas as vagas da Gupy." },
   LinkedIn: { entrar: "https://www.linkedin.com/login", criar: "https://www.linkedin.com/signup", passo: "Entre na sua conta do LinkedIn. Na vaga, procure \"Candidatura simplificada\" ou \"Candidatar-se\", que pode levar ao site da empresa." },
   Indeed: { entrar: "https://secure.indeed.com/auth", criar: "https://secure.indeed.com/auth", passo: "Entre ou crie a conta com o seu e-mail. O Indeed pode usar o currículo do perfil ou o PDF que você enviar." },
   InfoJobs: { entrar: "https://www.infojobs.com.br/", criar: "https://www.infojobs.com.br/", passo: "Na página do InfoJobs, toque em \"Entrar\" ou em \"Cadastrar CV\". O cadastro é gratuito." },
