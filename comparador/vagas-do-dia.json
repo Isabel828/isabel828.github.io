@@ -1,7 +1,8 @@
 {
- "atualizado": "2026-12-28T03:21+00:00",
+ "atualizado": "2026-12-28T03:35+00:00",
  "fontes": [
-  "Remotive"
+  "Remotive",
+  "Google Notícias"
  ],
  "termos": [
   "estágio em dados",
@@ -266,5 +267,438 @@
    }
   }
  ],
- "editais": []
+ "editais": [
+  {
+   "id": "edital-prefeituranosuldomaranhaoabreconcursocom97vagasesalariosdeater73mil|afnoticias",
+   "titulo": "Prefeitura no sul do Maranhão abre concurso com 97 vagas e salários de até R$ 7,3 mil",
+   "tipo": "Concurso público",
+   "fonte": "AF Notícias",
+   "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPSkwwM0lRaTJITEFueXA0TFhndHlpelAtdTBsU1M4elVORTNuWGlQeW1Dcmk1amh5NUFCbHZIeUsweXk5ejdCZk1HWlJfdWJvVkhCRXg1NlVqQTlYcUxoVm9hc3QxUmFmUFNWQVdBemR3M3RLaTdFWHNtNDJXLWtBdjNjdTRPbFA2ZGRLbmZ0clcxT3Q0ZFlvM2xLRmhDOEladk1wd1YxZGZoYkFvajFubDRHcjA3UWpxU3dNVkJDZHVudUlEeFNOVjd3c3lJMDN5T3c?oc=5",
+   "publicada": "2026-12-27"
+  },
+  {
+   "id": "edital-ufmamaabrevagaparaprofessorvisitanteestrangeiroemsaoluis|pciconcursos",
+   "titulo": "UFMA - MA abre vaga para professor visitante estrangeiro em São Luís",
+   "tipo": "Processo seletivo",
+   "fonte": "PCI Concursos",
+   "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQdzNaeXRYT0hPX1NkVlBVb1NVVDBndUNtdGJjY2RZd2FzeFhyR2xoV0NrdTVaTi1QTml2dVl5a1NSVVV5SGc1WkdLSFRidEtCSUNCYnp0VXpTMzhybFNCeERlM2tOVlM3QnI4QXNycHZTeEl6NHI1eEkwTDRfX1AxcTg4RGlTYmVMSWhDSWJ5ZnUtWUozTklWU3lhYkxSUFAtUVhUaHItN21tdkU?oc=5",
+   "publicada": "2026-12-27"
+  },
+  {
+   "id": "edital-saoluizdoparaitingaspabreselecaoparaprofessorescomsalariosdeater378034|meuprepar",
+   "titulo": "São Luiz do Paraitinga (SP) abre seleção para professores com salários de até R$ 3.780,34",
+   "tipo": "Processo seletivo",
+   "fonte": "Meu Preparatório",
+   "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNQm5ZU3JKMmxua09CYTF6ckJsSW1TTWJUMFRxamgtVzlDZW5nR1Q1azRKaG9feUw5VjdMdXh5c3EzWWZXeURKaHZfY2hCYzZPR2UzMThuSm04MWpXMjhVaElNRGwzYTROUEFsYngwZ2tNX0RMZFhQTng5QllpR0RsenFBazVJMmhvenY4Yk1iX0R6WmtLMS1EdUtLcnRTVFFNTEZQMHZaWk9FSmpPdGt3Nm5yRmpIUFJMcTNjNFIxSTA?oc=5",
+   "publicada": "2026-12-26"
+  },
+  {
+   "id": "edital-4institutoseuniversidadesfederaisabreminscricoesparaespecializacoesaindaem2026|p",
+   "titulo": "4 Institutos e Universidades Federais abrem inscrições para Especializações ainda em 2026",
+   "tipo": "Especialização",
+   "fonte": "PEBSP",
+   "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQOURuaXRWUGUzbkRBUFQwRWJkM3JFWFJuaTFxQTRtMmk1dERpUnE5T0NicW4tSVVXQ2ViNFUxVTFLZDZHclVSUFVVbVowMGFoenF0dmVsNWplbjZDaUMxR0NEZHFjLUtQRURNZWxSQkdvOG54R2NtcldjQlZhbk9mYjJsVzBVU3hBdk8yTWxnYjBSNTJYZW9iYlJySjhObExlTVNKNUdSUTAzSHJtZ0hncS1B?oc=5",
+   "publicada": "2026-12-26"
+  },
+  {
+   "id": "edital-ifpiabre850vagasemcursossuperioresgratuitosead2027|infoeducacao",
+   "titulo": "IFPI abre 850 vagas em cursos superiores gratuitos EAD 2027",
+   "tipo": "Especialização",
+   "fonte": "InfoEducação",
+   "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNbjQ2Vk5IdDVCanlSRXJ2djEtV25NTHdmOExZcHhIX214TjZTQlEzY3d1NzNkdkw1cExJY0lDNWZqUkM4RHIyUmFlN29HcWVaczV6WVNUQlJ5M0h4QmRNa2pJTjVWUGxNTUstNUJRZVhCb0Flc0VuaWFqT2kzTmNGTFNjOWNLdk1KaFotb1hWZ2lZUQ?oc=5",
+   "publicada": "2026-12-26"
+  },
+  {
+   "id": "edital-ifpbabreselecaoparamestradoemengenhariaeletricacom20vagas|folhapatoense",
+   "titulo": "IFPB abre seleção para Mestrado em Engenharia Elétrica com 20 vagas",
+   "tipo": "Mestrado ou doutorado",
+   "fonte": "Folha Patoense",
+   "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNcGp5SDBybUhGRG5KemZGWHZQVGRkUzB2SmxVNFBTVUI2RGZpbzJQdmFkZW9JZnZqRFFKSkdHaFlJREkySmZjTW5faFZYdFpyV1pJZHgzbklGUGJJVER2VGFaS3JGMUVlTWtRcHJtSXgzbU5PdlNaRmhJaHJKQm0zVjMxcjRJc0NLb3UzcGl2R1NrOC1kYWNLOXdVd0lEQVRIVENnM3YzRGo?oc=5",
+   "publicada": "2026-12-25"
+  },
+  {
+   "id": "edital-fundacaoitauabre30vagasemmestradoprofissionalgratuitocomaulasonlinesincronas|inf",
+   "titulo": "Fundação Itaú abre 30 vagas em mestrado profissional gratuito com aulas online síncronas",
+   "tipo": "Especialização",
+   "fonte": "InfoEducação",
+   "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPWlJ4OEw1VmRDaWZHbFFWSWdMelhmUUpvNndCUWphRjUzT0kwbzhEcm12Qzh3bDlTRTVUc0F3aGFNbklPMmRVaUZQLWZCRW4xNFpVdnhxZ2tMZlp5LUo0M2xtVXpGeHVBdWdtU1dtZFNRb0k2NGtjeVZUb1FwTWpRd3FZckJHazJ3XzRDLXlmaC1tdm9HOU03b0JxUXdTYmdzaGtyblI1WTNHeFA2aWRLVEJUQWlRdDBD?oc=5",
+   "publicada": "2026-12-25"
+  },
+  {
+   "id": "edital-concursosabertosdeprefeiturasmaisde40editais|estrategiaconcursos",
+   "titulo": "Concursos Abertos de Prefeituras: mais de 40 editais",
+   "tipo": "Concurso público",
+   "fonte": "Estratégia Concursos",
+   "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5feUdzdE5GaUllRGRhaEdoNzVIYVZueHU1cW1fZDJMVklXaHhUT1RUR0F3aGhwUC1MMENxZUItTzZybUktcHplQXFmR2ZhejRvSkFWbVZneVFneEtYdUVzTUVobzRGZ3ZkekJ1a0Q2WHk3UzRpYnF4WEpR0gHWAUFVX3lxTE51b1YxTGIzdG10bFdBb0lJcEVkMmMxcWUtdGhqZjk2R1phWjhTVVN6YVZBaXAyTkttemhzdWFrSHRjcVJpLWpLQjQ3ZFo1eDJ1cjRqc0lXNHhkRy1Ea21IQUwzV2otcS1MY09zWTJDUWlHbTVOZDQ3ZktHbEhmSXJELUxreWRNTmZZTUNRVHhRN3Z6aG9idTV6c2s1MjNJSWJFS09mSEZtbjhZV2J6ZkwzcE8wWG1vYjkxdWwtNllLdjhPY05aSkNqQ3g5OHQzdVUtbWpkSlE?oc=5",
+   "publicada": "2026-12-24"
+  },
+  {
+   "id": "edital-concursosabertosmilharesdevagaseiniciaisdeater32mil|estrategiaconcursos",
+   "titulo": "Concursos Abertos: milhares de vagas e iniciais de até R$ 32 mil",
+   "tipo": "Concurso público",
+   "fonte": "Estratégia Concursos",
+   "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTFB0ZnZMdGlnNXBRellQaFZtb3ZrLTBWdGtJRmxJalZVVUZEcTZOZGkyeGtlN3hKbnlTWVpMbzI5ZXRrR3NJMkJmRmN1ZUs5UXlGNGd4WVV0dUVXRVUxQlA2LWlfNlNPN0gzMGfSAW9BVV95cUxPXzgyYkJXQWNFcklodlZGVTVvNHlGMnN3MHlDVWVmcWliVmhSbGUwYk5wNU9RQ3RPNXB2YmFGbUxSUVo2NHJmWGZwZExJZUhJLVJLN185R0l3N1g5ekpDV3VBTW8xTEpYX1ZCNU8tMWs?oc=5",
+   "publicada": "2026-12-24"
+  },
+  {
+   "id": "edital-especializacaogratuitaemdocenciaparaaeducacaoprofissionalcientificaetecnologicas",
+   "titulo": "Especialização gratuita em Docência para a Educação Profissional, Científica e Tecnológica seleciona alunos para vagas remanescentes",
+   "tipo": "Especialização",
+   "fonte": "Hora Brasil",
+   "link": "https://news.google.com/rss/articles/CBMigwJBVV95cUxQbGFVR2E4dUxUd1RNTGd6aXlac0ZSZnFnNkp0MXU0RVJGc0JLLTJ1eGxrMVRXRkFFR1ltVlNuSXQ3UDhpaUZDRkI4blFaRTAtSE1nNmVLYVJlcEROQU1yVTFYUG9mYXB1VExGSUR0eWtJMUxudXFKemZTcURRd1pzY2ZsS0ctZFByS0RRX0RNb3BEVW5nUWhPQ3oxSFBIRHhwN3VYVFduZ0s2N3BmdXVPV1RlMEt4MVR4UGExRDFrcjVVdXZoeDhIdVVaWXc0Ym9rLW9FMmVRX2tDem9raVdGT0NodElRZE5KRXVpTEw3bFFaV3I0YjB0X1F1RE54YnRGNkE4?oc=5",
+   "publicada": "2026-12-24"
+  },
+  {
+   "id": "edital-inscricoesabertaspara13cursosgratuitosetotalmenteonlinedoministeriodacultura|hor",
+   "titulo": "Inscrições abertas para 13 cursos gratuitos e totalmente online do Ministério da Cultura",
+   "tipo": "Especialização",
+   "fonte": "Hora Brasil",
+   "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOTVVZdHZMblNpd0hqNDRRWDgxMFlhR2Z6Z2ptZlJaRzJUbkVWeU9Ydk1vRERTZ053R19peFRZLW45bUthMzJ5cGRkSUxydVdsLXVpQnVJamJZam5zYUJINmNodDA0YVktdlBBUjNzYTFaQ2tqUDFsQUs1N3lYQ0l1YURlQ1pSRWNLWFZiOEFBZF9EN0EzTmVUVWxWenU2Q3ZlVElDRnpEMzc0TkNGRjkwcm9WUXdqREZiZlBLUHQ2cHRxbE05WWdBT2JB?oc=5",
+   "publicada": "2026-12-24"
+  },
+  {
+   "id": "edital-concursos2027maisde50milvagasprevistas|estrategiaconcursos",
+   "titulo": "Concursos 2027: mais de 50 mil vagas previstas!",
+   "tipo": "Concurso público",
+   "fonte": "Estratégia Concursos",
+   "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE45bTZKREpqaHRteDBOQXJUS202OWN2YjVkaGxGeXprWDVFcFdrNHNoTWJRc2FVVGx3eTFjM1VJREwxSTY5bXhPOHUwNkVjTHhwem14RXo0UnBuNTVweEJld0dJc3Y4QdIBogFBVV95cUxNVHhxbnNGWUZlVS0wLW1ZaTFGQ3hVZy00U0RyMDVlc0Ewd3JZVlNsM09rMkp4UXVXTjl5Q251ZVFqcHJUdXM3bUUzdy1zVm8yYXZ4blFsMDd4ZzNyczRKbHBMT2JVcjRyY3lta3NkM3RsNElyU1E3UkJhd2lnajF2bXhUN2p2T25QZXQzSWxwQXVzX2wteVRMT0xGUlU3Z1UweUE?oc=5",
+   "publicada": "2026-12-23"
+  },
+  {
+   "id": "edital-inscricoesabertasparaaespecializacaogratuitaemmidiaecultura|infoeducacao",
+   "titulo": "Inscrições abertas para a especialização gratuita em Mídia e Cultura",
+   "tipo": "Especialização",
+   "fonte": "InfoEducação",
+   "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxQdVBBM2I3U2FiNDRLVWZmX3dqS3JvMmY3WG5KSUhvUWFMbDVRQXA5ZzVNN1N5SUVnRTRIU05sSy10UHNKV2N6NmV3VGpTVC1fQXdTVzU1X0toQldINkp3bzgxNWRzWlJGVkhXV1VvU2twUGhkV1RyVzdrdXF4d2o0MVZhbnFUejJNdkI5SlpnWmtqUm1ZcVlWYUpXMFk5UQ?oc=5",
+   "publicada": "2026-12-23"
+  },
+  {
+   "id": "edital-ifnmgabre100vagasemespecializacaogratuitae100online2027|infoeducacao",
+   "titulo": "IFNMG abre 100 vagas em especialização gratuita e 100% online 2027",
+   "tipo": "Especialização",
+   "fonte": "InfoEducação",
+   "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQeF8tbHc3R0ZkYkhUNV9qVU9ZQkotY2FRenhGYl96TXQ3TUV4a1FPeGN3MDhwNk1MRTYteDd2YXdfUVdBajJqVmlqMlpZVV9tbldkX0tBbHpaeHhKeEdPNTkwd2RxcElrUG1hTm56UnQ4WVNXMGFXUUxtWVRDcl8zUy1MVlI5eWNqd3BqZEY3TjBMVG1vUm9iY0ZR?oc=5",
+   "publicada": "2026-12-23"
+  },
+  {
+   "id": "edital-ufjfoferece500vagasemespecializacaoadistanciagratuita|pebsp",
+   "titulo": "UFJF oferece 500 vagas em Especialização a distância gratuita",
+   "tipo": "Especialização",
+   "fonte": "PEBSP",
+   "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPRW1oTlMxM0ZVRy1zVFhwREcwR3FOYTVHT0FVMjB1eFh0TS1EQWRwQzFoNDRzMU9SOHhQX0Q2ZXBrU2tVVW01MVhFT3huYjdLMkdSTkVvbE5OdEF0T2NvdkFfU001aHd6dE9DZG1sS3FHMl9ZNlJPX04xYmhOUnBvZkhYblNGSV9HNVpLRQ?oc=5",
+   "publicada": "2026-12-23"
+  },
+  {
+   "id": "edital-terminamem2801asinscricoesparaaposgraduacaogratuitaonlinedeaperfeicoamentodaufjf",
+   "titulo": "Terminam em 28/01 as inscrições para a pós-graduação gratuita online de aperfeiçoamento da UFJF",
+   "tipo": "Especialização",
+   "fonte": "Hora Brasil",
+   "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPTXRrVmtjRmtDMjIwRkFNTEh0SkVBb2Q0U25EeGxobDFPQlhaWFpoTDlVeEY5U3BxLWgtQ3hDRFloR2xpUWVnNmFQcVZRNjVYZS1sR1Z4S29QSnhxaS1QbmN0ejZtaHdLYnB1VVRHTnpxOURQUVNXdnJMLWhqQ3hZUmtKUjNOd0FrZmNoMkx2bWhHZGJlenk4c3pjZEFzUWlRM2c2djJ0UW1SWjg3OGtUTVhqRXJnTUswU3hjdnJncWw5cUFXS0lQUHc2VGNscTZfOTI0?oc=5",
+   "publicada": "2026-12-23"
+  },
+  {
+   "id": "edital-pucrecebeinscricoespara41cursosgratuitostotalmenteonline|infoeducacao",
+   "titulo": "PUC recebe inscrições para 41 cursos gratuitos totalmente online",
+   "tipo": "Especialização",
+   "fonte": "InfoEducação",
+   "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQWFBMY2NEWllaXzgtcmMtTUY2ZzVWT202c2VVN0Z1OFNiNE9vWDlacm5wQkdCWXBTSUtMc3Fsc1Jid0NTRGVETDdOLUxFUUhEN1NDcHAyY2lqZG90S0FqRkZsbjlvRzhpbUktZmJNdUFZUlgzbHhSZEw5aWdEMlVwZEJzR3NBOE81MENQbFNUSl9tY3dBT1lGbw?oc=5",
+   "publicada": "2026-12-23"
+  },
+  {
+   "id": "edital-grupohiperfarmaotivaeoutrasempresastemmaisdemilvagasnomaranhao|agenciasertao",
+   "titulo": "Grupo Hiper Farma, Otiva e outras empresas têm mais de mil vagas no Maranhão",
+   "tipo": "Jovem aprendiz",
+   "fonte": "Agência Sertão",
+   "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPaU1md1p2X1QyWmloeXZZUjRNSUxDVzlkTWFrV2JJbGdZbE1QUk10YU5vZnJkaFI5a1FxdW1tN2FfQWUxTHNsWk1STXgxWjVkM20zRXRZbkl3X2hHN1VJc3Ewd1JSVVBKWFNvQ2paa3lJSjhYd2RrcTFhNlNjU2Nvb082VDkzU3VFMVMxVThicV9kd3BUSDVOLWN4QU01V0FRa1UtWFBtbWg2dm1sYzlLUmZmNjd6azFjdVBBZg?oc=5",
+   "publicada": "2026-12-23"
+  },
+  {
+   "id": "edital-concursos2027editaisabertoseprevistos|novaconcursos",
+   "titulo": "Concursos 2027: Editais abertos e previstos!",
+   "tipo": "Concurso público",
+   "fonte": "Nova Concursos",
+   "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNcm1ZWDNsTGh4bmFrdVhkcEk5alpwRVlVS3dzT1RvbDRyU3dibDk4NWV2MXhubjA1VFA1TWV6OHVhbEh5SWVPTFpBNVlOYkhvdHl6QVRXOFE1N3Znb2VPeFlFTG1ySzdXU2JBVXFDU3ZycFJnRGhxRHg1STlEM09DR2EyVQ?oc=5",
+   "publicada": "2026-12-22"
+  },
+  {
+   "id": "edital-concursopublicoprefeituradesambaibama2627abre97vagas|acheconcursos",
+   "titulo": "Concurso público Prefeitura de Sambaíba-MA 26/27 abre 97 vagas",
+   "tipo": "Concurso público",
+   "fonte": "Ache Concursos",
+   "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOVExVV0J3QklFZXZSckotV0NERjJmWkJrV2I3bDh3MmFaVFZPUEc1SGxVMjE0QkIzSW9iVWc3THVWbzZHWWpBQlRLMVBTTTV6NDVMcm5sUWlBQnVnZ2pOekZEdEpsdS0wNC1HSnRxTUJrTURQdUpZR2loZ2ZGN0Zla2FWRFFpRG5OVDBvNTQwaElHUzNxeWFHeldJWHdqYjdjMVBLcFJlY2Rpa0puc2hyU1BJT1BjZw?oc=5",
+   "publicada": "2026-12-22"
+  },
+  {
+   "id": "edital-ifma8vagasemcodosaoluisbarreirinhasesantaines|agenciasertao",
+   "titulo": "IFMA: 8 vagas em Codó, São Luís, Barreirinhas e Santa Inês",
+   "tipo": "Processo seletivo",
+   "fonte": "Agência Sertão",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQS3Y4QnJHNXJjWjg2djRiRTNaekZQNldvZ3M5NG16czlQeDdTUnhRb0duN1hGUEtad0lnQ3pMcnVFZ2tQWlVFTEhHcm9QUEpyOVJIRHNfZGxsdlFWQzFhV1gtSDREYXRFRVRSMUR4VWlISXNyV25mOTl0NXhhZ1ZqV1h6emIwRk1lWk53UllTMHVLbXpienpLWThQZDU1d3FzN1ZqRQ?oc=5",
+   "publicada": "2026-12-22"
+  },
+  {
+   "id": "edital-confiraprocessosseletivosabertosparamestradoedoutoradonaufjf|ufjfuniversidadefed",
+   "titulo": "Confira processos seletivos abertos para mestrado e doutorado na UFJF",
+   "tipo": "Mestrado ou doutorado",
+   "fonte": "UFJF - Universidade Federal de Juiz de Fora",
+   "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQUnZmUWkydkxidTBSY3FLYUxZMTFWNTA0OGp6SksxWXVYU1p0YkU0bmpMbWxyX2JRR3VqS1R0VFhLN1NOalZnYUFiTEY0cXJkeGV3cTVHM3hNT0VlSEtPM3luV0VQeEZvRWVTZFd2NC02bzBfR0NDR3hTaEo1SWh4RUI1ZGo4QzFiZzdWbnNvdWlIeHNBWHRPNTRHWUZSMi1rSldyTFlndDlpMDVaM2E0N2tQdw?oc=5",
+   "publicada": "2026-12-22"
+  },
+  {
+   "id": "edital-fiocruzlancaespecializacaoeadgratuitasobreprevencaodaviolenciacontramulheres|peb",
+   "titulo": "Fiocruz lança especialização EaD gratuita sobre prevenção da violência contra mulheres",
+   "tipo": "Especialização",
+   "fonte": "PEBSP",
+   "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOWm1TT0tnQVduTHEtMkJxdFBMU2hQaEY5VnhNSWpES1llbWc5V1VHVGNJNjQ3NUpXVUsxRWgzUFVubGFsYTR4MUNlc3FtQXJ1R0cyWlRMTzlkUmtzSnlwdjFtS3dDdlVfb0xvU2MwcTQ2MzVOUUN5Z3VwcTRETE4wR3FRa20tcHpTOVNhb21JVGo2Vm9tR1ZkdklaOFFQYjZtRy1QWUJ1TlRNRkNjVEszSWhrRQ?oc=5",
+   "publicada": "2026-12-22"
+  },
+  {
+   "id": "edital-ifpaabre200vagasparaespecializacaogratuita2027|infoeducacao",
+   "titulo": "IFPA abre 200 vagas para especialização gratuita 2027",
+   "tipo": "Especialização",
+   "fonte": "InfoEducação",
+   "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQbDVmcHRJN1lDNXpEZk1fUmFPS2piWGh2NFRzeEV0ZWs1aFYyT1hDZFdwVkNwYktWUno2Qk1hRkRZRFppZmlZTG1wY1FqSGVYMTRwR015Z25DLWZmMWozU24tVDQwUzQ4bTFLNFlJUHBsdkhUWXlfS0U3aHgteVp6YmJwUFdVb01vU3c?oc=5",
+   "publicada": "2026-12-22"
+  },
+  {
+   "id": "edital-escolavirtualgovrecebeinscricoesparaprogramaonlinegratuitode446horaseoferececert",
+   "titulo": "Escola Virtual.Gov recebe inscrições para programa online gratuito, de 446 horas e oferece certificado",
+   "tipo": "Especialização",
+   "fonte": "InfoEducação",
+   "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxOQXNMWXpJbERVcU5fMldMdUFkSDVnVFNPOG14ZXVadDVtT3Z4dFdzaEFJNTVBREhwaXQyM3VKN2g2c0h0MVRVeVJEd201YWQwSEhWRGRRXzV5M252ZnJlOTJYUEV1eksxcGppNFBjU0h5UmlXaWEwOGZYRWFzbk9CZmkzQm9ISHNLM0xRRjRSN0xXeWFnRlpoa0tXUzhXWVQ5R1B0WXA4bGtoRGc0Y3I2ZFJISUVXS2NEcENBbG5uZFRqTUgwdFMtS1dR?oc=5",
+   "publicada": "2026-12-22"
+  },
+  {
+   "id": "edital-utfprtemate30vagasnomestradoemcomputacao|jornalpontagrossa",
+   "titulo": "UTFPR tem até 30 vagas no mestrado em Computação",
+   "tipo": "Mestrado ou doutorado",
+   "fonte": "Jornal Ponta Grossa",
+   "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOZllaQUxGZjRQYnNqSUdlaXVSRXZtU19SaVNyNTNYVFFRak1QN3dYZFVZdjVmb1ZhSjdRc0ROcnRtTldPQkdOTTNfb0JYY3NzUnNfYnd4b3B4QlUyYTlPNUEwSVRSVlRhZ3J6cEJENnZLTWN1TzVuNWZIUXlKZVVnZ2tNYmcwT2tzVU8zQmtnZ3dQMXU5U0dYMVFQZVhfSEpzeGc?oc=5",
+   "publicada": "2026-12-21"
+  },
+  {
+   "id": "edital-utfprabreselecaoparamestradoemengenhariaeletrica|jornalpontagrossa",
+   "titulo": "UTFPR abre seleção para mestrado em Engenharia Elétrica",
+   "tipo": "Mestrado ou doutorado",
+   "fonte": "Jornal Ponta Grossa",
+   "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNcnZScHJBMWtrNzZPNDNNU2pWQUxEMEtDcW1Zemc3ak5ScWQ1c3FhR0trcDBmaURaVHBFTlF5WUlLZEQ3X3hySVFwZEdKazJfRVdPUGdWQWVqZFhfMEZLUUtsX2ctVXlPb092VXU4b1BCV0cxbEYyWE45Rl8xb0FGRmY5SkI3UU1WbXl6ZXl3ZGpfZ0NwRkdEcmZZN2IyOWY2Q0tUVDVOSUtuazA?oc=5",
+   "publicada": "2026-12-21"
+  },
+  {
+   "id": "edital-uspabreincricoesparamilharesdevagasem7cursosgratuitos100onlineecomcertificado|in",
+   "titulo": "USP abre incrições para milhares de vagas em 7 cursos gratuitos, 100% online e com certificado",
+   "tipo": "Especialização",
+   "fonte": "InfoEducação",
+   "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQUE56SEh6eUNQaXVmV185bnhWTTB0eHlRRUJiTURVOXRZcV9Fd3NoaEZxUmZ6LVFTZ051T0o2TG13U1cwdzlhaWhxMFVha0M4Y3ZVYUd1MTV4TzE5S3dVMlRDbVluakNjZ1dlU0l2T1lucjFoeEdWc2R0d1NKb1VWazRBOWs0SDU1djdkbmtVZ1RMTFlwRlNDSnRubkNjbS1fSUJkbUxJWmw4U0dNN3pYek9ONlNfX1Q4RHEyLUZR?oc=5",
+   "publicada": "2026-12-21"
+  },
+  {
+   "id": "edital-universidadefederalabrevagasdeposgraduacaoemcienciadacomputacao|pebsp",
+   "titulo": "Universidade Federal abre vagas de Pós-graduação em Ciência da Computação",
+   "tipo": "Mestrado ou doutorado",
+   "fonte": "PEBSP",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNcjNYeVFLNmlFMUREd1d6WEJaSjc2Q2RqQnd6dGc2aFdoYnhKQlBJenJlZm1JWUgtWWpyeVpybE8xcS1iUVdkX0ZISHRXYVlMLWJtZFBOVlJmZ1hwRXJVV3FTdTU3YUdNdWEydEVxTDlDOVdDamRDUWVObURLMGFtN2JHME0yU1AyMVljQUVmUmxtdzEyWTdpR3IzSDhtRG55NHlyREwxbWk5MEE0THZv?oc=5",
+   "publicada": "2026-12-20"
+  },
+  {
+   "id": "edital-inscricoesabertasparaas276vagasremanescentesdocursodegraduacaogratuitoemcienciae",
+   "titulo": "Inscrições abertas para as 276 vagas remanescentes do curso de graduação gratuito em Ciência e Tecnologia",
+   "tipo": "Especialização",
+   "fonte": "InfoEducação",
+   "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQMFNsSDNIRk40d3ptOUpSZ2JLanNSY040eFdocVAtNXM5MFdnSFIybGtvcW92SkVBdlJfMFlnbWNRdnZQMWtjUXFRaVpNMC1sNUN0UFdCYjh6UnRtLUw1V1hkMzlrTTdTVV93WGhORXJqWmR1eTJaeDRIQW9pNjEtc1JwQ3lYNl81dDNEQk4yUEt6U0hiaHk5aHJCel9pUlRQb2JfWDhtUGpUdTJLLTBmaVlUeDdyMk1rbzl6VVpYeG1ad25KV2FjV2J0NUJmenM?oc=5",
+   "publicada": "2026-12-20"
+  },
+  {
+   "id": "edital-concursounificadomaranhaojusticaliberaeditais|bloggrancursosonline",
+   "titulo": "Concurso Unificado Maranhão: Justiça libera editais!",
+   "tipo": "Concurso público",
+   "fonte": "Blog Gran Cursos Online",
+   "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTE5JOGtlZ3VMc2h3WkZ2cC1BRjFOWVRBQ1UtRVdDMW5adzJVcG5NU1RUVGNDR1VPY3hlR25lbHhtS0JELXRNaGIzZFA3ZnNVajlXSHlxWVhsa3JvTlVZTmJwOHRMUUY3RVFrd0p6MFZwMVptSEE?oc=5",
+   "publicada": "2026-12-18"
+  },
+  {
+   "id": "edital-concursounificadomaeditaiscom27milvagassuspensos|estrategiaconcursos",
+   "titulo": "Concurso Unificado MA: editais com 2,7 mil vagas suspensos!",
+   "tipo": "Concurso público",
+   "fonte": "Estratégia Concursos",
+   "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1OMjlOLUNPRUFURGVFeGc2d015WDJjbFhweFBac3VLdTdoT0hmY0FxNENiREV2Vm5SdTJCdk9Sc3c5V0laeGFMTXBNc3lLMWZvUEhQWmZ1eTJKLU5FWGktOUMzYTRSbEJKNi0yalVwSdIBxAJBVV95cUxQWDNjVEVSNVJCalJ1MU1VX2F1TXlqMHpadVlsYXZRbWxObUpuZVl3OUZXM05LdUl2cVZWNGlORURfQUh6VEM5bXVhNTNIN3VqaEJ6cWxuZ3R2VjJwcV9Ja1BXN1Q3a25kZGl6akd5YVMySVRMdHlNeXZuZ1hVTWl0WElRSEdDdEpZS2FoVmRRXzdsU0RGWE5nT0FIMktCNWFibTYyZDNSQXJvVHFDTzNEeGpnSnA0Vk5QVXhqSmdnNUppLUkzU3NITkhvckpXT2JIVzlBVjZjeFR1SDFLbV9nQVRiWWEyU3RyRkZkbkt1bFRQOWYwaWFiRHVfZjBMeDd6LVZpTkN5NVpTOTlSOXJxU0NYcG9NNG10SDdxMkl5c2xKV2h5aXN2WHV6OWI4cE14SHhjTkpnVUQwOTZnYW5zSkZmUjY?oc=5",
+   "publicada": "2026-12-18"
+  },
+  {
+   "id": "edital-ufersaabreselecaoparamestradoemengenhariaeletricacom22vagas|portalufersa",
+   "titulo": "UFERSA abre seleção para mestrado em Engenharia Elétrica com 22 vagas",
+   "tipo": "Mestrado ou doutorado",
+   "fonte": "Portal Ufersa",
+   "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQcm94Zl9KcEVxanl5SjYyQ0dBeUJUUDNaXzVQaFJpYVRncVJ2bDY2cm8xaWt5dm1RV3UyTlNUNHNLR1E5QzVZRmxYOWNrM1ZBSFlwM2h0NFhJZjdzQlVCa0NFbmlQR0R6YWpkYWd4T000ZGZHMUsyM2twcDJtSWlYZXZ6b0VvVlROcEVQN05WaHlfb2cxSk1rTjBTN1VTSHlhZ3k0UWdLa2RaTkluT2x2bg?oc=5",
+   "publicada": "2026-12-18"
+  },
+  {
+   "id": "edital-consultordevendaseatendentederestaurantesaoluistemmaisde600vagas|agenciasertao",
+   "titulo": "Consultor de vendas e atendente de restaurante: São Luís tem mais de 600 vagas",
+   "tipo": "Jovem aprendiz",
+   "fonte": "Agência Sertão",
+   "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOM2h2TmN2dERucDkzWFAza1Z5QzNXZGVzVEdTS0pfN3IxRHotTndLU3lVY3pkZFpZVVdpbXhzZkRFZGUxb3NQNWE3NmF2eTRRcFFac0pSWkZnUGlGM0d2RnhubHN0eFlWVmxEb3haanRnNk9Fb2pHeHVqRVRWWjJnNzJYRkpLbGctcTF3d2tEV2xJLUs5ZFVjdVAzN3ZRaTJUUEVJUHNvTWhqQ3dLb3Rtc0RlLU8yZEZhVHJDN0xPSQ?oc=5",
+   "publicada": "2026-12-18"
+  },
+  {
+   "id": "edital-sesimaabreprocessoseletivoparapedagogoemsaoluis|omaranhense",
+   "titulo": "SESI-MA abre processo seletivo para pedagogo em São Luís",
+   "tipo": "Jovem aprendiz",
+   "fonte": "O Maranhense",
+   "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOZnotcTB1RDUzc2JyT0w1TXh1MzRER2VHaVFDcjdFMDg4U3c3dHZyYS1hYURTa0d1RkZQX0tYaF8yQUtSWm5wS1BzTGZScXZpeDg4dEhadTU0Qy1pLTFNRUNJb0tjQzE3US1oMlJZcHRjUGhnaENkeG1qajdJaWQ3emxBM3J5Uy1U?oc=5",
+   "publicada": "2026-12-15"
+  },
+  {
+   "id": "edital-concursounificadomainscricoesabertaspara2317vagas|estrategiaconcursos",
+   "titulo": "Concurso Unificado MA: inscrições abertas para 2.317 vagas",
+   "tipo": "Concurso público",
+   "fonte": "Estratégia Concursos",
+   "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNM0s1NzZKNVNaRFcyVjl5Um5kWjNNMEdIWXRLY043Nm51anRhNWM4TjFEaGtCb3VWVWlDR092Y3d2Z0VBNmpaeHBRLWJyWHpRcDdiczVDVGlEdERlb2dNSTNCNXZiMUdiNGZ3QTN6YnNoM1gwbjgySU9ialk2cmJOT1c2QnNSNHVHaG5uTWJJV25kXzVV0gGaAUFVX3lxTE1ta3BkN2NDY19QZUt5aDdLSEc0eFJFcWN4UzJudDI1OW93NWVtS2RySWNybHlwcGthNGtNU3FyaVE2ZVlVMzNHMEliMXVtc1JDS2d0VVk2Y2RtbG5seTZaNmJNWDk3dVNRMlBXTndIbVZjLXhXSWlQOHp3d09DcXZXVnR1bk5Zc3FXT29iR0xqcFMwc1AyNmVxcVE?oc=5",
+   "publicada": "2026-12-14"
+  },
+  {
+   "id": "edital-concursoseducmaeditalsuspensoentenda|estrategiaconcursos",
+   "titulo": "Concurso Seduc MA: edital SUSPENSO; entenda",
+   "tipo": "Concurso público",
+   "fonte": "Estratégia Concursos",
+   "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1PaGpXa3pVTmNud08zQnYySWNaTHVBQ0hVWUk4b3Q3aUZSMWpGb3I4c0VFQnROdFNqbWhUWEZ4TnR4QUlLYVpSc3FZNVFKRUdOMHlQaFF1TWVkR3VQR0xEVDBXN3ZoN05jcFHSAW9BVV95cUxQUVF5UzVRUXlFTUNlazhMRWhIa1J5emZGRG9Fck8tdzVPUVQya09uMlIwcXVZMVBrYkZxRGpFMXZKLWRGNGE4ZC03QjJsck1ZNDBPNU1sLXJ5eXE5OWRiSHRndXd4cGxEdFBiNmlqaDg?oc=5",
+   "publicada": "2026-12-14"
+  },
+  {
+   "id": "edital-29cursosdeespecializacaogratuitosonlineeadoupresenciaiscominscricoesabertashojee",
+   "titulo": "29 cursos de especialização gratuitos online, EAD ou presenciais com inscrições abertas hoje e vagas para 2027",
+   "tipo": "Especialização",
+   "fonte": "InfoEducação",
+   "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPMFZadEZNVU9rVlZraGdfY2NPNGc1dWE0MHpIMmpGdnNhTDNTdE9EbHdjQ293OHhvNmFnSUpZbXJ4LXQ2NlZpcTc4a3lSSXU1TUd1NnplckZkNjlaYzFUaENHak9JbjZVNU1iSmw3QkRxZGpkN3p4Rm1KTGxwaXkzRTdzR3FyeVIwdGJnbkZLdFFGSEFqTU1LWDd1Y1VrQ1daRXJOcUduY1RnWVRDdHpCN3JQX1RFZTVNOXNrV1JtdFVEaGREcVNhN2hsMWpwWlp0SnppTw?oc=5",
+   "publicada": "2026-12-14"
+  },
+  {
+   "id": "edital-9especializacoescominscricoesabertasnestasemana|pebsp",
+   "titulo": "9 Especializações com inscrições abertas nesta semana",
+   "tipo": "Especialização",
+   "fonte": "PEBSP",
+   "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOdkh0U1NnM3pmSF8xb0lmd1RtSzVBZjlUbko0RjJicWZiTGFVR2FwZzhQY3ltdV9DdG5XeTlBcFhOUE9JWGloM0NZRFVybE02ZjB1SWxiWE12NUpBMjMzZF90dFhoWVNKZmlsdVhNV2tYOHBqZEo3Um56VW5TWThLM19B?oc=5",
+   "publicada": "2026-12-13"
+  },
+  {
+   "id": "edital-terminamem0701asinscricoesparaas2400vagasnaespecializacaogratuitaonlinedaufpr|ho",
+   "titulo": "Terminam em 07/01 as inscrições para as 2400 vagas na especialização gratuita online da UFPR",
+   "tipo": "Especialização",
+   "fonte": "Hora Brasil",
+   "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPWGxEMVFCRDZ1ZVBmc1VxNzRvQ0M0LWttWnZwMXVKXzJ6RmxjS21KZE85MHNJNlpvVnJTdzdZc2ptMVNUWXBVRzZYSUhFWWdmYXhaQUxFZmR3VmEzRktsMTRGLU5uNHlpZnFhenZMZTE0bFZSN2ZkZmM0Z21iclJOSXVZSGVnNTFxbmxoV3poQVM5d2hYNkFuZnFBTjBiTjNpY0tZTDN2Z1poUEY0dThyYTI1T2lDSTg1bHZfQnE2c2FRUUJXQXRfV2FLRDVBZzg?oc=5",
+   "publicada": "2026-12-13"
+  },
+  {
+   "id": "edital-concursoitaipavadograjaumasaiueditalater54mil|bloggrancursosonline",
+   "titulo": "Concurso Itaipava do Grajaú MA: Saiu edital! Até R$ 5,4 mil",
+   "tipo": "Concurso público",
+   "fonte": "Blog Gran Cursos Online",
+   "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE8tdFg4aHFKRWJBYjJSQ3JzN1J4SWg4bmN3Rm9PWGFkMTdNbGh0Mm9RN0s2NTkzVks4SGhIT1dDcWVjT1VkcFRTVDRKTGpKWkhoc2YzTWRKdVZESUlpZmt0ai1ldnpYUjVUam9qV1h6bldIVG5WdXpJ?oc=5",
+   "publicada": "2026-12-11"
+  },
+  {
+   "id": "edital-ifmgabreinscricoesparacursosgratuitose100onlinedeespecializacao2027|infoeducacao",
+   "titulo": "IFMG abre inscrições para cursos gratuitos e 100% online de especialização 2027",
+   "tipo": "Especialização",
+   "fonte": "InfoEducação",
+   "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQVXA4SEVyZnlqVWtGRFVUQ21ScW1QREdTdDZmTzlwR1g2Z3ZWTHlYQ0p1dFMzenZWdW0zak9DN3duOG1BWGYzZXZSaVZVYVNYdGpELXVjY2FmbmJaeDFBN2JvTHJIbGt4WXIxUXRvSHN3ZHVzTTlHV2o3QU84dGRmeDNtMnlGMHZYNXh5aVM1NjBiRHpUSmRBWk1KeGluTUt3NVlqLWNJYlpJOWs?oc=5",
+   "publicada": "2026-12-11"
+  },
+  {
+   "id": "edital-ifgoianooferece600vagasdeespecializacao100ead|pebsp",
+   "titulo": "IF Goiano oferece 600 vagas de especialização 100% EAD",
+   "tipo": "Especialização",
+   "fonte": "PEBSP",
+   "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOZzB0MElwRzhPZVEzUGxwdG9BeUItZy1fZzdDUXpYS2ZWUUwxNHZxb1FiWWZXckZYREtnYmdJQkU5dXBIUnE0Y3l6emxiZm1ycnEzYW1PVnVJbm9RbzV6by1UeDFWZ2t6TVE0amNNWWlwbExwaUhFV2sxZUR4aG93Q1ItUnZVX00?oc=5",
+   "publicada": "2026-12-10"
+  },
+  {
+   "id": "edital-8cursosdeespecializacaooferecem995vagasemdezembro|pebsp",
+   "titulo": "8 Cursos de Especialização oferecem 995 vagas em dezembro",
+   "tipo": "Especialização",
+   "fonte": "PEBSP",
+   "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNVGhWSTZaenVNSjMwZGVMVVJKd1M5R2lUVmVzNFVMSnp4U01iZE4yV3FGSzFTWWhyWk03eHd6MU9KVm50a2ZYLXYxb0ItbHZxYk9MbU41XzhjaG9oZUowNHkyTG14LVlPbDlLdXBfTUp5Z21BR3NMdlJWc1l0QW1KRUFiNTFrcDQ?oc=5",
+   "publicada": "2026-12-10"
+  },
+  {
+   "id": "edital-ifesabre80vagasemespecializacaoemdocenciaeadgratuita|pebsp",
+   "titulo": "IFES abre 80 vagas em especialização em Docência EaD gratuita",
+   "tipo": "Especialização",
+   "fonte": "PEBSP",
+   "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNVjRBbkhMeEViTlhEbmVxYVNTWXE1eGF1M1dabDUyMV9mblBEZkhRWnRSdy1lVGRSamU2alg0Z1dlb3ZDdVFjOG9nWjNNMHd5aTVwclk0MU81bFQ2REdBWk9sWEduOFF0TDZBamtkQkFEUWRBNkk4RDlLT1M4U09JdDVwaEhuSnZTWUhhNA?oc=5",
+   "publicada": "2026-12-10"
+  },
+  {
+   "id": "edital-institutofederaloferece600vagasemposgraduacaogratuita100onlineesemprova|horabras",
+   "titulo": "Instituto Federal oferece 600 vagas em pós-graduação gratuita 100% online e sem prova",
+   "tipo": "Especialização",
+   "fonte": "Hora Brasil",
+   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNM3o2Ni16ODBvX1FVTTF2ZnduYV9NT0NmbGVKWWlJU3RMU194djluOFNmeEFjcWxNMDZ4VVBZNTNISk5UdUJKN3lmb3ZJMGJSeDdyWlFkWUtsQmFFN1NSemllUnJfOU1WZ2FpZkRZV3F2M0JiUUpkeXAteHNqXzl0Rk1BaTZFdEtYd1JMSzAycEVndDVNNGt5Z3RzQzBXVnZRNURUZkdiSFI1WTRyMW9EMEN6ZVJESUpwbkRTQjBmQmtFVzhG?oc=5",
+   "publicada": "2026-12-10"
+  },
+  {
+   "id": "edital-uepgabreinscricoesparamestradoedoutoradoemcienciaetecnologiadealimentos|gazetado",
+   "titulo": "UEPG abre inscrições para mestrado e doutorado em Ciência e Tecnologia de Alimentos",
+   "tipo": "Mestrado ou doutorado",
+   "fonte": "Gazeta do Paraná",
+   "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQQVQ0MlNGTFF4elptc0xnMHFYNDdscnZQczdYYTAxOVlVV1pfd2tpUU1LNnJieHM5dDRnQVpLYU5JTjdHMnpZeFdTQjRfZTlEYldSbE1aNzNNbmhSb2NGTWR0S0M2X2RxYlZBOG1QVXJ6ZTd0dUllWDl5czNLanhzczRPbDhhNW9HQy1oQ2ZLcXNFSXlaVGJYS1hKWDlDZkFyVGNuemRUZTBXUmh6MnREYV9LTVBSS2xnejlFSXFn?oc=5",
+   "publicada": "2026-12-09"
+  },
+  {
+   "id": "edital-saoluisimperatrizemais60cidadesdomaranhaotemmaisdemilvagasdeemprego|agenciaserta",
+   "titulo": "São Luís, Imperatriz e mais 60 cidades do Maranhão têm mais de mil vagas de emprego",
+   "tipo": "Jovem aprendiz",
+   "fonte": "Agência Sertão",
+   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQazQ4LUdMWEdYNUtUZHU0Yk43N3BEMXBTQ1hGNHpmbjNSTjl0aF9aV0t5X0g3MnJYS2JBbHRTOEFkVUV2X0dMY3d0SUxrZWVjMF9qY2M5MFhrd2g4X2tBWnYxS01LZGFuWjJJQmlyY3Bndjl2bE5XX2RuQUdLdS1YLXB0aXk4S1o3bkt2UVBjUkd6MW52YzhCZW5TelFTY0F1cGt6LS1BUl8tOV8yZ0s5azQzX0JlSlYyclVtUXVmQmVsNWM?oc=5",
+   "publicada": "2026-12-09"
+  },
+  {
+   "id": "edital-concursosaomateusdomaranhaomaprocessoseletivode2026|estrategiaconcursos",
+   "titulo": "Concurso São Mateus do Maranhão MA: processo seletivo de 2026",
+   "tipo": "Concurso público",
+   "fonte": "Estratégia Concursos",
+   "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQRWZad3pCSGkyUC1wTGN2U29nMzh0cTdkT050TENNZ01Ebmx5S2UwYW50TXVZQjlJMWtSMGl5ZVdJRmp1Z3FLX2dRekxQbUlkaGx6SEprN2IyQXFSd0xkb3RMbWlFVHZVOWxZT0t6ZEFVSmVJRFRqQ2RCZERqdU44SGdUc0R2MG1qS3NV0gGQAUFVX3lxTFBQWTBDelB3bzdzWVlFYjE3bWJNMEY1WjdheFlhS2xNOXdRVXAycUlacTRYdFlURHVIamU2MTJ3MjlIOFNhTUE0VS16b0NWOGM4QXZjcUFWNlFycDBxRGxIMDhYczhCZ3pvcUNHN183WU1mSFo5b0ZFSjdPSS1BS3A4NU91N2htTzJZb010bU5hdA?oc=5",
+   "publicada": "2026-12-08"
+  },
+  {
+   "id": "edital-sescabreinscricaoparaseletivodeestagiocomvagasemitapecurumirimsaoluisraposaecaxi",
+   "titulo": "Sesc abre inscrição para Seletivo de Estágio com vagas em Itapecuru Mirim, São Luís, Raposa e Caxias",
+   "tipo": "Processo seletivo",
+   "fonte": "Itapecuru Notícias",
+   "link": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxQeFpHUHloVHE4dmVVVnduNWNIbkt4a2Q5MjNDa2NhTFJOT29ucGd0bkw0aXNsRTRVb3ZUaEQ5aDJucHQ2b2E3ZjI3UFJ6UldRdEtGYnpteWp2X0dmN0NyODM0cmtLN0tmVnVHT09ta1FfczVTdXlFR0EtTlBaRDBXZVNaeVZOel9nckVCZE5JZjg3OG9zVHVaM1d4TG16S2lydEZsS1Y3bnk5SER5R3lEOGM2SWhYVGlDMExLWlB6WmNPRllvRWt5WGRXZjUySlVlYlhuV0FsZ09KQmIxeUhB?oc=5",
+   "publicada": "2026-12-07"
+  },
+  {
+   "id": "edital-ifgoianoabre45vagasgratuitasdeespecializacaoeminteligenciaartificial100ead|pebsp",
+   "titulo": "IF Goiano abre 45 vagas gratuitas de Especialização em Inteligência Artificial 100% EAD",
+   "tipo": "Especialização",
+   "fonte": "PEBSP",
+   "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOWENGdkZ2bzlrQXB5bGJqYWd6MGgwOTA3eVFoeUZ4QUd3Rkt3VXFvOEtzcl83TW9oTFVxNS1QX0ZyVEVGb3V0T1hmZXBxelVLU0FYOVVRMDFIbS02Q05MdUpGWHdkYUhGWXdVNll6aVhnNEFSV01mWlZjeDhBal9SNEx1S0pFUEtMYmItbnlRQ1F3YTUxa1B6UUVpS0d5SHhPOWlzU1lING5fQXBjNkpwUDU1OA?oc=5",
+   "publicada": "2026-12-07"
+  },
+  {
+   "id": "edital-terminamem1412asinscricoesparaaespecializacaogratuitaetotalmenteonlineemtecnolog",
+   "titulo": "Terminam em 14/12 as inscrições para a especialização gratuita e totalmente online em Tecnologias para Educação",
+   "tipo": "Especialização",
+   "fonte": "Hora Brasil",
+   "link": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxNMVFXd0lsdzRzOXp1OTZlcWVjQWktamZOS3dCWTViUDhHRXZMYm83LWZuNjE2enlvVkkwUm5FWW9DUVRxb1Jicmgwdjk0V2FCV2lFX3BfOUFYc0VMNzlucGR4UWg5N1h5ZmM4SHl2U3F6T09fdU9qRHROVy1nM0tNN2s4QzgzNllJb1FrSlNWc2RuTHlLSnRxcktBMC1oQ2R1UDh2WWRyNmlILWlOclF4b2NPNWZUX1BNLVJKZDE2bmhPckFJekF4RGlnR1owUXhzMFdTajJtZDFIekp1dFo0M2JmYUtQLTZy?oc=5",
+   "publicada": "2026-12-07"
+  },
+  {
+   "id": "edital-hospitalsaovicenteabreinscricoesparaoprogramajovemaprendiz|jornaldaregiao",
+   "titulo": "Hospital São Vicente abre inscrições para o Programa Jovem Aprendiz",
+   "tipo": "Jovem aprendiz",
+   "fonte": "JORNAL DA REGIÃO",
+   "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxNaGVxWGdXRXFaRnRqR0tpcTdiTG8ybWZDYnhIU1VfVEdkM0dVX255TmpTcmppOGM1bFFMd01SY2NfRm9VZHcyaEtxa2xNWXVjbjZpaWtad18wQkhiZ0ZOa2RHY20xd0VPRzJ0Z21hWHZXTlQ1M2ZfSlQxRUJoWUVKVTBLdHZacWhuRjF1emxWN0tEX0t1OENLR000NXZJZw?oc=5",
+   "publicada": "2026-12-07"
+  },
+  {
+   "id": "edital-prefeituradesaojosederibamarabreseletivocomsalariosentrer28miler35mil|g1",
+   "titulo": "Prefeitura de São José de Ribamar abre seletivo com salários entre R$ 2,8 mil e R$ 3,5 mil",
+   "tipo": "Processo seletivo",
+   "fonte": "G1",
+   "link": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxQRFBMTFY1anhENFNKYmw2Y2lQVkpOQmcwOG9xZTk1OVNsUmlxRWRJMDY1ajFuQWRHdm81UDBrcFhXcko1S0wySjJkVVgyNW53TE12MWdPdzNVVWo5VFZ6TmNjcFJYMG52NWtkN2NUVldEd3JLRjJwMXYxMlgyS3RTcFpjakFXNUlYQXQ2WnNMYzlPdFU5U3pnX2xWMXlJdk5HR2dXUDdrOXJnbW8wVDE1R1BpTFdhWmR4R0lDeU9xSDFaWExfQlFDTXB4bDJ6eVdENHdoZmNnMVl4dEk20gHrAUFVX3lxTFBPREtxS19KS3A4NnlybllPTnNXZ1NDRVNaWG9HWENhVkdyTEpYUGZnLWtmZzZ3MEVXS3NUWnNNQWZZdDgxTGp2ekZYX2Q2X29kLXNidnBtbVFGZEpFQkdkSFBGTGV2Z01jVy1uVmdfMEctSFJTeHRNeDB5TmhDYkpmQVlWdTd6QkxTdC14M21seEhHVW5vd0xvaGZudXhJNlNDLVFVMWxZRGxFSEYzcmNhSU9VeW9BTFRLbWxFUDZjM1E0djhNaDNRNTI2cjBMd2tKRUFIeG02VjktNF9OMnB1TEY3WmNBeU1kT1E?oc=5",
+   "publicada": "2026-12-06"
+  }
+ ]
 }
