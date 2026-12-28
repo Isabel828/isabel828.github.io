@@ -1,9 +1,10 @@
 import { K, STATUS, $, guardar, ajustes, reservaIA, salvarAjustes, curriculos, historico, salvarRegistro, avisar, el, pct, real, hoje, dataCurta, notaDe, copiar, cvSelecionado, temIA } from "./base.js";
 import { desenharTendencia, desenharTermos, iniciarPerfil } from "./perfil.js";
 import { abrirSimulado } from "./simulado.js";
+import { diagnosticar, MINIMO, DIAS_SEM_RESPOSTA } from "./diagnostico.js";
 import { Comparador, tituloDaVaga, extrairDados, compararSalario, montarResumo } from "./motor.js";
 import { analisarComIA, escreverComIA, perguntasComIA, avaliarRespostaComIA, traduzirCurriculoComIA, MODELOS_PADRAO } from "./ia.js";
-import { lembretesDe, quandoFalta, gerarICS, eventosDe, painelDaBusca, avaliarResposta, juntarListas, somarDias, competenciasEmIngles, diasSemAtualizar } from "./extras.js";
+import { fonteDe, lembretesDe, quandoFalta, gerarICS, eventosDe, painelDaBusca, avaliarResposta, juntarListas, somarDias, competenciasEmIngles, diasSemAtualizar } from "./extras.js";
 import { PERGUNTAS_FORMULARIO, respostasModelo, preencherResposta, empresaDaVaga, faixaSalarial, textoPretensao, mensagemAcompanhamento, mensagemAgradecimento, revisarTexto, idiomaDaVaga } from "./candidatura.js";
 import { sinaisDeGolpe, extrairCnpj, cnpjValido, consultarCnpj } from "./confianca.js";
 import { montarPdf, MODELOS, CORES, ESTILO_PADRAO } from "./pdf.js";
@@ -228,6 +229,7 @@ function novoRegistro(vaga, cv, link = "") {
     prazo: anterior?.prazo || "",
     entrevista: anterior?.entrevista || "",
     candidatouEm: anterior?.candidatouEm || "",
+    publicada: anterior?.publicada || "",
     fonte: anterior?.fonte || "",
     atualizado: new Date().toISOString(),
     ia: null,
@@ -784,6 +786,7 @@ function desenharHistorico() {
   desenharMercado();
   desenharProximos();
   desenharPainel();
+  desenharDiagnostico();
   desenharTendencia();
   desenharTermos();
   $("li-ia").hidden = !temIA();
@@ -864,6 +867,84 @@ function desenharPainel() {
   }
 }
 
+// ---------- por que não me chamaram ----------
+function barrasTaxa(grupos) {
+  const caixa = el("div", "barras-taxa");
+  for (const g of grupos) {
+    const linha = el("div", "linha-taxa");
+    const barra = el("span", "barra");
+    const cheia = el("span");
+    cheia.style.width = `${Math.max(g.taxa ? 3 : 0, g.taxa)}%`;
+    barra.append(cheia);
+    linha.append(el("span", "m-nome", g.nome), barra, el("span", "m-num", `${g.taxa}%`), el("span", "m-det", `${g.chamadas} de ${g.total}`));
+    linha.setAttribute("aria-label", `${g.nome}: chamada em ${g.chamadas} de ${g.total} candidaturas, ${g.taxa}%`);
+    caixa.append(linha);
+  }
+  return caixa;
+}
+function desenharDiagnostico() {
+  const lista = historico();
+  const caixa = $("diagnostico");
+  const d = diagnosticar(lista, hoje(), {
+    notaATS: (h) => { const t = textoDoCv(h); return t ? verificarCurriculoATS(t, h.resultado).nota : null; },
+    idioma: (h) => idiomaDaVaga(h.vaga),
+    fonte: fonteDe,
+  });
+  $("cartao-diagnostico").hidden = d.total + d.emAnalise === 0;
+  caixa.replaceChildren();
+  const numeros = el("div", "resumo-vagas");
+  for (const [rotulo, valor] of [["Te chamaram", d.chamadas], ["Sem resposta", d.semResposta], ["Taxa de chamada", `${d.taxa}%`]]) {
+    const b = el("div", "numero");
+    b.append(el("strong", null, String(valor)), el("span", null, rotulo));
+    numeros.append(b);
+  }
+  caixa.append(numeros);
+  if (d.emAnalise) caixa.append(el("p", "dica", `${d.emAnalise} ${d.emAnalise === 1 ? "candidatura ainda está" : "candidaturas ainda estão"} em análise (menos de ${DIAS_SEM_RESPOSTA} dias) e não ${d.emAnalise === 1 ? "entra" : "entram"} na conta.`));
+  if (!d.pronto) {
+    const prog = el("div", "barra progresso");
+    const cheia = el("span");
+    cheia.style.width = `${Math.min(100, (100 * d.total) / MINIMO)}%`;
+    prog.append(cheia);
+    caixa.append(prog, el("p", "dica", d.total >= MINIMO
+      ? "Ainda não há candidaturas sem resposta para comparar."
+      : `Faltam ${d.faltam} ${d.faltam === 1 ? "candidatura com resultado" : "candidaturas com resultado"} para a análise ficar confiável. Marque "Entrevista" quando te chamarem e "Recusada" quando disserem não; depois de ${DIAS_SEM_RESPOSTA} dias sem resposta, o app conta sozinho.`));
+    return;
+  }
+  if (d.notaChamadas !== null && d.notaSemResposta !== null) {
+    caixa.append(el("h3", "subtitulo", "Aderência média ao currículo"));
+    caixa.append(barrasTaxa([{ nome: "Vagas que te chamaram", taxa: d.notaChamadas, chamadas: d.notaChamadas, total: 100 }, { nome: "Vagas sem resposta", taxa: d.notaSemResposta, chamadas: d.notaSemResposta, total: 100 }]));
+    caixa.lastChild.querySelectorAll(".m-det").forEach((x) => x.remove());
+  }
+  if (d.conclusoes.length) {
+    caixa.append(el("h3", "subtitulo", "O que mais pesou"));
+    const ol = el("ol", "plano conclusoes-diag");
+    for (const c of d.conclusoes) {
+      const li = el("li");
+      li.append(el("h3", null, c.titulo), el("p", null, c.texto));
+      ol.append(li);
+    }
+    caixa.append(ol);
+  } else caixa.append(el("p", "dica", "Nenhum fator separa bem as vagas que te chamaram das sem resposta. Com mais candidaturas, os padrões ficam mais claros."));
+  const detalhes = el("details", "detalhes-diag");
+  detalhes.append(el("summary", null, "Ver todos os fatores (taxa de chamada em cada grupo)"));
+  for (const f of d.fatores) {
+    detalhes.append(el("h3", "subtitulo", f.titulo));
+    if (f.lacunas) {
+      const tabela = el("table", "tabela-painel");
+      const cab = el("tr");
+      for (const t of ["Competência", "Faltava nas sem resposta", "Faltava nas que chamaram"]) cab.append(el("th", null, t));
+      tabela.append(cab);
+      for (const l of f.lacunas) {
+        const tr = el("tr");
+        tr.append(el("td", null, l.nome), el("td", null, `${l.semResposta} (${l.pctSem}%)`), el("td", null, `${l.chamadas} (${l.pctCham}%)`));
+        tabela.append(tr);
+      }
+      detalhes.append(tabela);
+    } else detalhes.append(barrasTaxa(f.grupos));
+  }
+  caixa.append(detalhes);
+}
+
 // ---------- vagas do dia ----------
 let vagasDoDia = null;
 let filtroDia = "todas";
@@ -940,6 +1021,7 @@ async function desenharVagasDoDia() {
       const textoVaga = [v.titulo, [v.empresa, v.local].filter(Boolean).join(" · "), v.contrato, "", v.descricao, v.ia?.requisitos?.length ? `\nRequisitos: ${v.ia.requisitos.join(", ")}` : ""].filter((x) => x !== undefined).join("\n");
       const reg = novoRegistro(textoVaga, cv, v.link);
       reg.fonte = reg.fonte || v.fonte || "";
+      reg.publicada = reg.publicada || v.publicada || "";
       reg.prazo = reg.prazo || v.ia?.prazo || v.prazo || "";
       salvarRegistro(reg);
       abrirResultado(reg);
