@@ -401,3 +401,53 @@ Fico à disposição para uma conversa.${nome ? `\n\n${nome}` : ""}`;
 export function pedeCarta(texto) {
   return /carta de apresenta|cover letter|carta de motiva/i.test(texto || "");
 }
+
+// ---------- currículo montado por partes, para quem não tem um pronto ----------
+
+/**
+ * Monta o texto do currículo a partir dos campos, já com os títulos que os sistemas de recrutamento reconhecem.
+ * experiencias: [{ cargo, empresa, inicio, fim, atividades }]; formacoes: [{ curso, instituicao, conclusao }].
+ */
+export function montarCurriculoDeCampos(d) {
+  const limpa = (t) => String(t ?? "").trim();
+  const linhas = (t) => limpa(t).split(/\r?\n/).map((l) => l.trim().replace(/^[-•·*]\s*/, "")).filter(Boolean);
+  const partes = [];
+  partes.push(limpa(d.nome) || "Seu nome");
+  const contatos = [d.cidade, d.telefone, d.email, d.link].map(limpa).filter(Boolean);
+  if (contatos.length) partes.push(contatos.join(" · "));
+  if (limpa(d.objetivo)) partes.push("", "Resumo profissional", limpa(d.objetivo));
+  const exps = (d.experiencias || []).filter((e) => limpa(e.cargo) || limpa(e.empresa));
+  if (exps.length) {
+    partes.push("", "Experiência profissional");
+    for (const e of exps) {
+      const periodo = [limpa(e.inicio), limpa(e.fim) || (limpa(e.inicio) ? "atual" : "")].filter(Boolean).join(" a ");
+      partes.push([limpa(e.cargo), limpa(e.empresa)].filter(Boolean).join(" · ") + (periodo ? ` (${periodo})` : ""));
+      for (const a of linhas(e.atividades)) partes.push(`- ${a[0].toUpperCase()}${a.slice(1)}`);
+    }
+  }
+  const forms = (d.formacoes || []).filter((f) => limpa(f.curso));
+  if (forms.length) {
+    partes.push("", "Formação");
+    for (const f of forms) partes.push([limpa(f.curso), limpa(f.instituicao)].filter(Boolean).join(" · ") + (limpa(f.conclusao) ? ` (${limpa(f.conclusao)})` : ""));
+  }
+  if (linhas(d.cursos).length) partes.push("", "Cursos e certificações", ...linhas(d.cursos).map((c) => `- ${c}`));
+  const comps = limpa(d.competencias).split(/[,;\n]/).map((c) => c.trim()).filter(Boolean);
+  if (comps.length) partes.push("", "Competências", comps.join(" · "));
+  if (linhas(d.idiomas).length) partes.push("", "Idiomas", ...linhas(d.idiomas));
+  return partes.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+// ---------- retorno das candidaturas ----------
+
+/** Candidaturas enviadas há 15 dias ou mais, sem resposta registrada e sem pergunta recente. */
+export function retornosPendentes(historico, hoje = new Date(), dias = 15) {
+  const limite = (d) => (hoje - new Date(`${d}T12:00:00`)) / 86400000;
+  return historico.filter((h) => h.status === "candidatei" && h.candidatouEm && limite(h.candidatouEm) >= dias
+    && (!h.perguntouRetorno || limite(h.perguntouRetorno) >= dias));
+}
+
+/** Texto para colar no perfil das plataformas (Gupy, LinkedIn, Indeed): resumo e competências com as palavras da vaga. */
+export function textoParaPerfil({ resumo = "", pedidas = [], outras = [] }) {
+  const comps = [...new Set([...pedidas, ...outras])];
+  return [resumo.trim(), comps.length ? `Competências: ${comps.join(", ")}` : ""].filter(Boolean).join("\n\n");
+}

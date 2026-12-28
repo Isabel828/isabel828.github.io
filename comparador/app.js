@@ -3,12 +3,13 @@ import { desenharTendencia, desenharTermos, iniciarPerfil } from "./perfil.js";
 import { abrirSimulado } from "./simulado.js";
 import { abrirCandidatura, abrirAjusteIA } from "./assistente.js";
 import { abrirBoasVindas } from "./boasvindas.js";
+import { iniciarMontagem } from "./guiado.js";
 import { diagnosticar, MINIMO, DIAS_SEM_RESPOSTA } from "./diagnostico.js";
 import { Comparador, tituloDaVaga, extrairDados, compararSalario, montarResumo, normalizar } from "./motor.js";
 import { analisarComIA, escreverComIA, conferirCarta, perguntasComIA, avaliarRespostaComIA, traduzirCurriculoComIA, MODELOS_PADRAO } from "./ia.js";
 import { curriculoDocx, cartaDocx, TIPO_DOCX } from "./docx.js";
 import { fonteDe, lembretesDe, quandoFalta, gerarICS, eventosDe, painelDaBusca, avaliarResposta, juntarListas, somarDias, competenciasEmIngles, diasSemAtualizar } from "./extras.js";
-import { PERGUNTAS_FORMULARIO, respostasModelo, preencherResposta, empresaDaVaga, faixaSalarial, textoPretensao, mensagemAcompanhamento, mensagemAgradecimento, revisarTexto, idiomaDaVaga, inserirNaSecao, pedeCarta, padronizarTitulos, limparFormatacao, inserirResumo, linhaDeExperiencia, adicionarCompetencia } from "./candidatura.js";
+import { PERGUNTAS_FORMULARIO, respostasModelo, preencherResposta, empresaDaVaga, faixaSalarial, textoPretensao, mensagemAcompanhamento, mensagemAgradecimento, revisarTexto, idiomaDaVaga, inserirNaSecao, pedeCarta, retornosPendentes, textoParaPerfil, padronizarTitulos, limparFormatacao, inserirResumo, linhaDeExperiencia, adicionarCompetencia } from "./candidatura.js";
 import { sinaisDeGolpe, extrairCnpj, cnpjValido, consultarCnpj } from "./confianca.js";
 import { montarPdf, MODELOS, CORES, ESTILO_PADRAO, tituloNoIdioma } from "./pdf.js";
 import { detectarATS, verificarCurriculoATS, vagasSemelhantes, resumoReaproveitado, separarVagas, ranquearVagas, SIMBOLOS } from "./ats.js";
@@ -253,7 +254,8 @@ $("exemplo").addEventListener("click", async () => {
 
 // ---------- vaga compartilhada de outro app ----------
 function lerCompartilhado() {
-  const p = new URLSearchParams(location.search);
+  // O favorito "Salvar no Vaga x Currículo" manda a vaga depois do #, que não vai para o servidor e aceita textos longos.
+  const p = new URLSearchParams(location.hash.startsWith("#text=") || location.hash.startsWith("#url=") ? location.hash.slice(1) : location.search);
   if (!p.has("text") && !p.has("url") && !p.has("title")) return;
   const texto = (p.get("text") || "").trim();
   const titulo = (p.get("title") || "").trim();
@@ -275,6 +277,7 @@ function lerCompartilhado() {
   }
   aviso.hidden = false;
   history.replaceState(null, "", location.pathname);
+  mostrar("comparar");
 }
 
 // ---------- primeiro acesso ----------
@@ -716,6 +719,7 @@ function depsAssistente(reg) {
     },
     baixarDocx: (r) => { baixarArquivo(arquivoDocx(r, cv)); marcarDoc(r, "curriculo"); avisar("Currículo em Word baixado"); },
     carta: (r) => textoDaCarta(r, cv),
+    textoPerfil: (r) => textoParaPerfil({ resumo: resumoPadrao(r).texto, pedidas: [...r.resultado.obrigatoriosAtendidos, ...r.resultado.desejaveisAtendidos], outras: r.resultado.outrasDoCurriculo || [] }),
     marcarCarta: (r) => marcarDoc(r, "carta"),
     pedeCarta: (r) => pedeCarta(r.vaga),
     baixarCarta: (r) => { baixarArquivo(arquivoCarta(r, cv)); marcarDoc(r, "carta"); avisar("Carta em Word baixada"); },
@@ -1028,7 +1032,38 @@ $("atualizar-vagas").addEventListener("click", () => {
 });
 $("faixa-lembretes").addEventListener("click", () => { filtro = "verificar"; mostrar("historico"); });
 
+/** Depois de 15 dias sem resposta, o app pergunta: assim a análise "Por que não me chamaram" tem dados. */
+function desenharRetornos() {
+  const caixa = $("retornos");
+  const pendentes = retornosPendentes(historico());
+  caixa.hidden = !pendentes.length;
+  caixa.replaceChildren();
+  if (!pendentes.length) return;
+  const reg = pendentes[0];
+  const dias = Math.round((Date.now() - new Date(`${reg.candidatouEm}T12:00:00`)) / 86400000);
+  caixa.append(el("h2", null, "A empresa respondeu?"), el("p", null, `Você se candidatou a "${reg.titulo}" há ${dias} dias.${pendentes.length > 1 ? ` Mais ${pendentes.length - 1} ${pendentes.length > 2 ? "candidaturas esperam" : "candidatura espera"} resposta.` : ""}`));
+  const acoes = el("div", "acoes-painel");
+  const responder = (status, mensagem) => {
+    if (status) { reg.status = status; reg.statusData = hoje(); }
+    reg.perguntouRetorno = hoje();
+    salvarRegistro(reg);
+    avisar(mensagem);
+    desenharHistorico();
+  };
+  for (const [texto, status, mensagem, classe] of [
+    ["Me chamaram para entrevista", "entrevista", "Ótimo! Marcada como Entrevista.", "botao-principal pequeno"],
+    ["Recebi recusa", "recusada", "Marcada como Recusada. Ela entra na análise do que melhorar.", "botao-secundario pequeno"],
+    ["Ainda não", null, "Pergunto de novo daqui a 15 dias.", "botao-secundario pequeno"],
+  ]) {
+    const b = el("button", classe, texto);
+    b.addEventListener("click", () => responder(status, mensagem));
+    acoes.append(b);
+  }
+  caixa.append(acoes);
+}
+
 function desenharHistorico() {
+  desenharRetornos();
   const lista = historico();
   const contagem = Object.fromEntries(STATUS.map((s) => [s.id, lista.filter((h) => (h.status || "salva") === s.id).length]));
   const resumo = $("resumo-vagas");
@@ -2326,10 +2361,45 @@ $("instalar").addEventListener("click", async () => {
 });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
+// ---------- favorito que salva a vaga de qualquer site ----------
+function codigoDoFavorito() {
+  const base = `${location.origin}${location.pathname.replace(/index\.html$/, "")}`;
+  return `javascript:(()=>{var s=String(getSelection()).trim(),t=(s.length>200?s:document.body.innerText).replace(/\\n{3,}/g,'\\n\\n').slice(0,12000);window.open('${base}#text='+encodeURIComponent(document.title+'\\n'+t)+'&url='+encodeURIComponent(location.href),'_blank')})()`;
+}
+$("favorito").href = codigoDoFavorito();
+$("favorito").addEventListener("click", (e) => { e.preventDefault(); avisar("Arraste este botão para a barra de favoritos. No celular, use Copiar o código."); });
+$("copiar-favorito").addEventListener("click", () => copiar(codigoDoFavorito(), "Código copiado. Cole no endereço de um favorito."));
+window.addEventListener("hashchange", lerCompartilhado);
+
+// ---------- aviso de vagas novas fora do app (ntfy, grátis e sem servidor próprio) ----------
+fetch("busca-vagas.json").then((r) => (r.ok ? r.json() : null)).then((cfg) => {
+  const topico = cfg?.ntfy?.ativo !== false && cfg?.ntfy?.topico;
+  if (!topico) return;
+  $("ntfy-topico").textContent = topico;
+  $("ntfy-abrir").href = `https://ntfy.sh/${encodeURIComponent(topico)}`;
+  $("ntfy-copiar").addEventListener("click", () => copiar(topico, "Tópico copiado. Cole no app ntfy."));
+  $("avisos-fora").hidden = false;
+}).catch(() => {});
+
 // ---------- início ----------
 (async () => {
   comparador = new Comparador(await fetch("catalogo.json").then((r) => r.json()));
   iniciarPerfil({ obterComparador: () => comparador, carregarVagasDoDia });
+  iniciarMontagem({
+    aoMontar: (texto, nome) => {
+      const atualTexto = $("curriculo").value.trim();
+      // Vira uma versão nova; se o campo já tiver outro currículo, ele continua salvo na versão dele.
+      if (atualTexto) salvarCurriculoAtual();
+      selecionarCv(null);
+      $("curriculo").value = texto;
+      $("cv-nome").value = nome.slice(0, 40);
+      salvarCurriculoAtual();
+      $("curriculo").scrollIntoView({ behavior: "smooth", block: "center" });
+      avisar("Currículo montado e salvo. Confira o texto e compare com uma vaga.");
+    },
+  });
+  // No iPhone, o compartilhar do Safari não manda a vaga para apps instalados pelo navegador.
+  $("dica-iphone").hidden = !(/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
   // Versão anterior guardava um currículo só: vira o primeiro da lista.
   const antigo = guardar.ler(K.antigo, "");
   if (antigo && !curriculos().length) { guardar.gravar(K.curriculos, [{ id: "cv1", nome: "Meu currículo", texto: antigo }]); guardar.gravar(K.cvAtual, "cv1"); }

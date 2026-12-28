@@ -686,3 +686,11 @@ body.com-folha { overflow: hidden; }
 .ajustando p { margin: 0; }
 .ajustando progress { width: 100%; height: 8px; accent-color: var(--laranja); }
 .ajustando .botao-secundario { justify-self: start; }
+.bloco-campos { display: grid; gap: 8px; padding: 12px; margin: 6px 0 10px; border: 1px solid var(--trilho); border-radius: 10px; background: var(--superficie-2); }
+.bloco-campos .campo { margin: 0; }
+#montar-campos { display: grid; gap: 8px; }
+#montar-campos .subtitulo { margin: 12px 0 0; }
+.retornos { border-left: 4px solid var(--laranja); }
+.retornos h2 { margin: 0 0 4px; }
+.retornos p { margin: 0 0 10px; }
+.texto-perfil { white-space: pre-wrap; }
