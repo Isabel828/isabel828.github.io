@@ -45,7 +45,7 @@ export function montarCarta({ titulo, nome, resumo, resultado, comparador, empre
 }
 
 /** Perguntas prováveis de entrevista, tiradas dos requisitos da vaga. */
-export function perguntasEntrevista({ titulo, resultado, comparador }) {
+export function perguntasEntrevista({ titulo, resultado, comparador, iniciante = false }) {
   const { tec, comp } = tecnicas(resultado, comparador);
   const q = [
     { pergunta: "Fale um pouco sobre você e a sua trajetória.", dica: "Em 1 a 2 minutos: formação, experiência mais ligada à vaga e o que você busca agora." },
@@ -59,6 +59,12 @@ export function perguntasEntrevista({ titulo, resultado, comparador }) {
   }
   for (const n of resultado.obrigatoriosFaltando.slice(0, 2)) {
     q.push({ pergunta: `A vaga pede ${n}. Qual é a sua experiência com isso?`, dica: "Seja honesta: diga o que já sabe de algo parecido e como está estudando, com um exemplo do que já fez." });
+  }
+  if (iniciante) {
+    q.splice(2, 0,
+      { pergunta: "Você ainda não tem experiência. Por que deveríamos escolher você?", dica: "Fale de um projeto, trabalho da faculdade ou curso em que você entregou algo, e de como aprende rápido. Dê um exemplo." },
+      { pergunta: "Conte um trabalho de escola, faculdade ou curso de que você se orgulha.", dica: "Diga qual era o problema, o que você fez e o que ficou pronto no fim." },
+      { pergunta: "Como você concilia os estudos com o trabalho?", dica: "Mostre organização: seus horários de aula, como planeja a semana e um exemplo de prazo que você cumpriu." });
   }
   q.push({ pergunta: "Você tem alguma pergunta para nós?", dica: "Tenha duas prontas: como é o dia a dia da equipe e como será a avaliação no início." });
   return q;
@@ -226,12 +232,37 @@ export function separarSecoes(texto) {
  * Monta a estrutura do currículo para a vaga: resumo novo (escrito pela pessoa ou pelo app),
  * competências pedidas pela vaga primeiro, e as outras seções como estão no original.
  */
-export function montarCurriculoAjustado({ texto, resumo, resultado, comparador }) {
+const NIVEIS_INICIANTE = new Set(["Jovem aprendiz", "Estágio", "Primeiro emprego"]);
+export const VAGA_INICIANTE = /\b(sem experi[eê]ncia|primeiro emprego|est[aá]gio|estagi[aá]ri[oa]|jovem aprendiz|aprendiz|trainee)\b/i;
+const SECAO_EXPERIENCIA = /^(experiencia|historico profissional|atuacao profissional|trajetoria profissional)/;
+
+/** Quem está começando: nível do perfil, vaga de estágio ou aprendiz, ou currículo sem seção de experiência. */
+export function modoIniciante({ nivel = "", texto = "", vaga = "" } = {}) {
+  if (NIVEIS_INICIANTE.has(nivel)) return true;
+  if (vaga && /\b(est[aá]gio|estagi[aá]ri[oa]|jovem aprendiz|aprendiz)\b/i.test(tituloOuInicio(vaga))) return true;
+  const { secoes } = separarSecoes(texto);
+  return secoes.length > 0 && !secoes.some((sec) => SECAO_EXPERIENCIA.test(normalizar(sec.titulo)));
+}
+const tituloOuInicio = (vaga) => vaga.split(/\r?\n/).slice(0, 3).join(" ");
+
+// Para quem está começando, o que mais conta vem antes: formação, projetos e cursos.
+function ordemIniciante(titulo) {
+  const t = normalizar(titulo);
+  if (/^(formacao|escolaridade|educacao)/.test(t)) return 0;
+  if (/^projetos?/.test(t)) return 1;
+  if (/^(cursos|certifica|qualifica)/.test(t)) return 2;
+  if (/^(voluntariado|atividades|extensao|eventos)/.test(t)) return 3;
+  if (SECAO_EXPERIENCIA.test(t)) return 5;
+  return 4;
+}
+
+export function montarCurriculoAjustado({ texto, resumo, resultado, comparador, iniciante = false }) {
   const { cabecalho, secoes } = separarSecoes(texto);
   const pedidas = [...resultado.obrigatoriosAtendidos, ...resultado.desejaveisAtendidos];
   const outras = resultado.outrasDoCurriculo;
   const competencias = [...pedidas, ...outras];
   const resto = secoes.filter((s) => !SECAO_RESUMO.test(normalizar(s.titulo)) && !SECAO_COMPETENCIAS.test(normalizar(s.titulo)));
+  if (iniciante) resto.sort((a, b) => ordemIniciante(a.titulo) - ordemIniciante(b.titulo));
   const originalComp = secoes.find((s) => SECAO_COMPETENCIAS.test(normalizar(s.titulo)));
   const saida = [];
   if (resumo?.trim()) saida.push({ titulo: "Resumo profissional", linhas: [resumo.trim()] });

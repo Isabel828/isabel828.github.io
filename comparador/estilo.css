@@ -707,3 +707,17 @@ body.com-folha { overflow: hidden; }
 .contar-mais .campo { margin: 6px 0 0; }
 .sugestao-frase { margin-top: 8px; padding: 10px; border-radius: 10px; background: var(--superficie-2); display: grid; gap: 6px; }
 .sugestao-frase p { margin: 0; font-size: .9rem; }
+.revisao-itens { display: grid; gap: 10px; margin-top: 8px; }
+.item-revisao { border: 1px solid var(--borda); border-radius: 12px; padding: 12px; background: var(--superficie); display: grid; gap: 6px; }
+.item-revisao p { margin: 0; }
+.item-revisao .sugerida { font-weight: 700; color: var(--verde-texto); }
+.item-revisao .sugerida::before { content: "Sugestão: "; font-weight: 400; color: var(--texto-2); }
+.proposta-grade { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.proposta-lado { border: 1px solid var(--borda); border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; margin: 0; }
+.proposta-lado legend { font-weight: 700; padding: 0 6px; }
+.proposta-resultado { margin-top: 12px; overflow-x: auto; }
+.tabela-proposta { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.tabela-proposta th, .tabela-proposta td { text-align: left; padding: 8px; border-bottom: 1px solid var(--borda); vertical-align: top; }
+.tabela-proposta tr:last-child th, .tabela-proposta tr:nth-last-child(2) th { font-weight: 700; }
+.tabela-proposta td span { display: block; }
+.tabela-proposta td .detalhe { white-space: nowrap; font-size: .8rem; color: var(--texto-2); }
