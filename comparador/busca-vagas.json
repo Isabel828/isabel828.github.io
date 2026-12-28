@@ -56,6 +56,9 @@
     "modelo_gemini": "gemini-3.8-flash",
     "modelo_groq": "openai/gpt-oss-20b",
     "vagas_por_pedido": 20,
-    "pedidos_por_dia": 10
+    "pedidos_por_dia": 10,
+    "modelos_reserva_gemini": [
+      "gemini-3.5-flash-lite"
+    ]
   }
 }

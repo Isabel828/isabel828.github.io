@@ -26,6 +26,7 @@ import re
 import sys
 import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -274,14 +275,36 @@ def validar_ia(bruto: str, ids: set[str]) -> dict[str, dict]:
     return saida
 
 
-def chamar_gemini(texto: str, chave_api: str, modelo: str) -> str:
+def com_novas_tentativas(chamar, tentativas: int = 3, espera: float = 8):
+    """Tenta de novo quando o serviço está ocupado (503) ou no limite por minuto (429)."""
+    for i in range(tentativas):
+        try:
+            return chamar()
+        except urllib.error.HTTPError as erro:
+            if erro.code not in (429, 500, 502, 503, 504) or i == tentativas - 1:
+                raise
+            print(f"  serviço ocupado ({erro.code}), tentando de novo em {espera * (i + 1):.0f}s", file=sys.stderr)
+            time.sleep(espera * (i + 1))
+    return None
+
+
+def chamar_gemini(texto: str, chave_api: str, modelo: str, reservas: tuple[str, ...] = ("gemini-3.5-flash-lite",)) -> str:
     corpo = json.dumps({"contents": [{"role": "user", "parts": [{"text": texto}]}],
                         "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1}}).encode("utf-8")
-    pedido = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent", data=corpo,
-                                    headers={"Content-Type": "application/json", "x-goog-api-key": chave_api}, method="POST")
-    with urllib.request.urlopen(pedido, timeout=90) as resposta:
-        dados = json.loads(resposta.read().decode("utf-8"))
-    return "".join(p.get("text", "") for p in dados["candidates"][0]["content"]["parts"])
+    ultimo_erro = None
+    for nome in (modelo, *[r for r in reservas if r != modelo]):
+        def uma_vez(nome=nome):
+            pedido = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{nome}:generateContent", data=corpo,
+                                            headers={"Content-Type": "application/json", "x-goog-api-key": chave_api}, method="POST")
+            with urllib.request.urlopen(pedido, timeout=90) as resposta:
+                return json.loads(resposta.read().decode("utf-8"))
+        try:
+            dados = com_novas_tentativas(uma_vez)
+            return "".join(p.get("text", "") for p in dados["candidates"][0]["content"]["parts"])
+        except urllib.error.HTTPError as erro:
+            ultimo_erro = erro
+            print(f"  Gemini {nome} falhou ({erro.code}); tentando o próximo modelo", file=sys.stderr)
+    raise ultimo_erro
 
 
 def chamar_groq(texto: str, chave_api: str, modelo: str) -> str:
@@ -289,16 +312,17 @@ def chamar_groq(texto: str, chave_api: str, modelo: str) -> str:
                         "messages": [{"role": "user", "content": texto}]}).encode("utf-8")
     pedido = urllib.request.Request("https://api.groq.com/openai/v1/chat/completions", data=corpo,
                                     headers={"Content-Type": "application/json", "Authorization": f"Bearer {chave_api}", "User-Agent": AGENTE}, method="POST")
-    with urllib.request.urlopen(pedido, timeout=90) as resposta:
-        dados = json.loads(resposta.read().decode("utf-8"))
-    return dados["choices"][0]["message"]["content"]
+    def uma_vez():
+        with urllib.request.urlopen(pedido, timeout=90) as resposta:
+            return json.loads(resposta.read().decode("utf-8"))
+    return com_novas_tentativas(uma_vez)["choices"][0]["message"]["content"]
 
 
 def ler_com_ia(vagas: list[dict], cfg: dict, anteriores: dict[str, dict]) -> int:
     ic = cfg.get("ia", {})
     provedores = []
     if os.environ.get("GEMINI_API_KEY", "").strip():
-        provedores.append(("Gemini", lambda t: chamar_gemini(t, os.environ["GEMINI_API_KEY"].strip(), ic.get("modelo_gemini", "gemini-3.8-flash"))))
+        provedores.append(("Gemini", lambda t: chamar_gemini(t, os.environ["GEMINI_API_KEY"].strip(), ic.get("modelo_gemini", "gemini-3.8-flash"), tuple(ic.get("modelos_reserva_gemini", ["gemini-3.5-flash-lite"])))))
     if os.environ.get("GROQ_API_KEY", "").strip():
         provedores.append(("Groq", lambda t: chamar_groq(t, os.environ["GROQ_API_KEY"].strip(), ic.get("modelo_groq", "openai/gpt-oss-20b"))))
     for v in vagas:
