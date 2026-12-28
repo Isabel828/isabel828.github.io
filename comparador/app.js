@@ -721,6 +721,7 @@ function depsAssistente(reg) {
     carta: (r) => textoDaCarta(r, cv),
     textoPerfil: (r) => textoParaPerfil({ resumo: resumoPadrao(r).texto, pedidas: [...r.resultado.obrigatoriosAtendidos, ...r.resultado.desejaveisAtendidos], outras: r.resultado.outrasDoCurriculo || [] }),
     marcarCarta: (r) => marcarDoc(r, "carta"),
+    atualizarCv: (r, texto, mensagem) => atualizarCurriculoDaVaga(r, texto, mensagem),
     pedeCarta: (r) => pedeCarta(r.vaga),
     baixarCarta: (r) => { baixarArquivo(arquivoCarta(r, cv)); marcarDoc(r, "carta"); avisar("Carta em Word baixada"); },
     enviarCarta: async (r) => {

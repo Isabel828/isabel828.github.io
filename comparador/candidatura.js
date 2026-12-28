@@ -279,13 +279,47 @@ export function inserirResumo(texto, resumo) {
  * Linha de experiência que a pessoa contou para uma competência que a vaga pede.
  * termo: a palavra da vaga (ex.: Django); oQueFez: o que ela fez; onde: empresa, projeto ou curso.
  */
-export function linhaDeExperiencia({ termo, oQueFez, onde = "" }) {
-  let frase = oQueFez.trim().replace(/[.;\s]+$/, "");
+export function linhaDeExperiencia({ termo, oQueFez, onde = "", resultado = "" }) {
+  let frase = (oQueFez || "").trim().replace(/[.;\s]+$/, "");
   if (!frase) return "";
   frase = frase[0].toUpperCase() + frase.slice(1);
   if (termo && !normalizar(frase).includes(normalizar(termo))) frase += `, com ${termo}`;
   if (onde.trim()) frase += ` (${onde.trim().replace(/[.;\s]+$/, "")})`;
+  const r = resultado.trim().replace(/[.;\s]+$/, "");
+  if (r) frase += `. Resultado: ${r[0].toLowerCase()}${r.slice(1)}`;
   return `${frase}.`;
+}
+
+/**
+ * Tira do texto ajustado as competências que a pessoa disse que não tem: numa lista (separada por · ou vírgula)
+ * sai só o item; numa frase, sai a linha inteira.
+ */
+export function tirarCompetencias(texto, nomes, comparador) {
+  const fora = new Set(nomes);
+  if (!fora.size) return texto;
+  const temFora = (t) => [...comparador.encontrar(t)].some((n) => fora.has(n));
+  return texto.split(/\r?\n/).flatMap((linha) => {
+    if (!temFora(linha)) return [linha];
+    const sep = linha.includes("·") ? "·" : linha.includes(",") ? "," : null;
+    if (sep) {
+      const [rotulo, resto] = /^[^·,]{1,30}:\s/.test(linha) ? [linha.slice(0, linha.indexOf(":") + 2), linha.slice(linha.indexOf(":") + 2)] : ["", linha];
+      const itens = resto.split(sep).map((x) => x.trim()).filter((x) => x && !temFora(x));
+      return itens.length ? [rotulo + itens.join(sep === "·" ? " · " : ", ")] : [];
+    }
+    return [];
+  }).join("\n");
+}
+
+/** Requisitos que faltam, agrupados pela área do catálogo, com as comportamentais por último. */
+export function agruparFaltando(nomes, comparador) {
+  const grupos = new Map();
+  for (const n of [...new Set(nomes)]) {
+    const area = comparador.porNome.get(n)?.area || "Outras";
+    if (!grupos.has(area)) grupos.set(area, []);
+    grupos.get(area).push(n);
+  }
+  const ultimo = (a) => (/comportament|requisitos gerais/i.test(a) ? 1 : 0);
+  return [...grupos.entries()].sort((a, b) => ultimo(a[0]) - ultimo(b[0])).map(([area, itens]) => ({ area, itens }));
 }
 
 /** Coloca a palavra no fim da seção de competências (na mesma linha, se ela for uma lista). */

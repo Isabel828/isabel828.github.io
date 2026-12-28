@@ -390,13 +390,16 @@ export function validarAjuste(bruto, curriculo) {
  * Currículo reescrito para a vaga, só com o que já está nele: destaca o que a vaga pede e a pessoa tem,
  * usa as palavras da vaga e reordena os itens. Nunca acrescenta experiência, ferramenta ou número.
  */
-export async function ajustarCurriculoComIA({ provedor, reserva, chave, modelo, curriculo, vaga, atendidos, faltando, sinal }) {
+export async function ajustarCurriculoComIA({ provedor, reserva, chave, modelo, curriculo, vaga, atendidos, faltando, confirmadas = [], sinal }) {
+  // O que a pessoa confirmou que tem (e contou onde usou) vira fato permitido; o resto que falta continua proibido.
+  const nomesConfirmados = new Set(confirmadas.map((c) => c.nome));
+  const fatos = confirmadas.map((c) => `- ${c.termo || c.nome}${c.onde ? `: em ${c.onde}` : ""}${c.fez ? `; o que fiz: ${c.fez}` : ""}${c.resultado ? `; resultado: ${c.resultado}` : ""}`).join("\n");
   const texto = await chamarIA({
     provedor, reserva, chave, modelo, sinal,
     texto: `Você é especialista em currículos e sistemas de recrutamento (ATS). Ajuste o currículo abaixo para a vaga, em português do Brasil, em primeira pessoa no passado nas experiências. Regras obrigatórias:
-- Use SOMENTE fatos que já estão no currículo. Nunca invente experiência, empresa, cargo, curso, ferramenta, número ou resultado.
+- Use SOMENTE fatos que já estão no currículo${fatos ? " ou na lista de fatos confirmados pela pessoa" : ""}. Nunca invente experiência, empresa, cargo, curso, ferramenta, número ou resultado.
 - Destaque o que a vaga pede e o currículo já mostra (${atendidos.join(", ") || "nada"}), usando as mesmas palavras da vaga.
-- NÃO coloque o que falta (${faltando.join(", ") || "nada"}): a pessoa ainda não tem.
+${fatos ? `- A pessoa confirmou que também tem o que está abaixo. Coloque cada item nas competências e, quando ela contou onde e o que fez, numa linha da experiência ou dos projetos, com as palavras da vaga:\n${fatos}\n` : ""}- NÃO coloque o que falta e a pessoa não confirmou (${faltando.filter((f) => !nomesConfirmados.has(f)).join(", ") || "nada"}): ela ainda não tem.
 - Reescreva os itens de experiência e projetos começando por verbo de ação, mais claros e diretos; coloque primeiro os itens mais ligados à vaga.
 - Mantenha nome, contatos, datas, empresas e os títulos das seções como estão, um por linha. Use "- " no começo dos itens.
 - Escreva também um resumo profissional de 2 a 3 frases para esta vaga.
@@ -409,7 +412,7 @@ ${anonimizar(vaga)}
 CURRÍCULO:
 ${anonimizar(curriculo)}`,
   });
-  const v = validarAjuste(texto, anonimizar(curriculo));
+  const v = validarAjuste(texto, anonimizar(fatos ? `${curriculo}\n${fatos}` : curriculo));
   if (!v) throw new Error("O ajuste da IA veio fora do formato ou com dados que não estão no seu currículo. Tente de novo.");
   return v;
 }
