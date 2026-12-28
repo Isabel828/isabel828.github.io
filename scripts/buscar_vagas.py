@@ -2,7 +2,7 @@
 
 Fontes:
 - Adzuna (vagas do Brasil): precisa de ADZUNA_APP_ID e ADZUNA_APP_KEY nos segredos do repositório.
-  Sem elas, essa fonte é pulada.
+  Sem elas, essa fonte é pulada. A Adzuna passou a pedir cartão para uso contínuo.
 - Remotive (vagas remotas de tecnologia, sem chave): a Remotive pede poucas chamadas por dia
   e um link de volta para a vaga original, que o app mostra em cada vaga.
 - Google Notícias (RSS público, sem chave): notícias recentes de editais de concursos,
@@ -222,8 +222,8 @@ def buscar_jooble(cfg: dict, chave_api: str) -> list[dict]:
     vagas = []
     for i in range(jc.get("chamadas_por_dia", 2)):
         termo = termos[(dia * jc.get("chamadas_por_dia", 2) + i) % len(termos)]
-        corpo = json.dumps({"keywords": termo, "location": locais[i % len(locais)], "page": "1"}).encode("utf-8")
-        pedido = urllib.request.Request(jc.get("url", "https://br.jooble.org/api/") + chave_api, data=corpo,
+        corpo = json.dumps({"keywords": termo, "location": jc.get("local") or locais[i % len(locais)], "page": "1"}).encode("utf-8")
+        pedido = urllib.request.Request(jc.get("url", "https://jooble.org/api/") + chave_api, data=corpo,
                                         headers={"Content-Type": "application/json", "User-Agent": AGENTE}, method="POST")
         try:
             with urllib.request.urlopen(pedido, timeout=30) as resposta:
