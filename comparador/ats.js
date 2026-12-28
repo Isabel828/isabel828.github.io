@@ -87,7 +87,7 @@ export function detectarATS(link = "", texto = "") {
 const EMAIL = /[\w.+-]+@[\w-]+\.[\w.]+/;
 const TELEFONE = /(?:\+?55\s?)?\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}\b/;
 const PERFIL = /linkedin\.com|github\.com|portfolio|portfólio|behance|\.github\.io/i;
-const SIMBOLOS = /[\u2605\u2606\u25cf\u25aa\u25a0\u2714\u2716\u2794\u27a4\u{1F300}-\u{1FAFF}]/gu;
+export const SIMBOLOS = /[\u2605\u2606\u25cf\u25aa\u25a0\u2714\u2716\u2794\u27a4\u{1F300}-\u{1FAFF}]/gu;
 
 /**
  * Checagem do currículo para sistemas de recrutamento: cada item diz o que está certo
@@ -99,48 +99,49 @@ export function verificarCurriculoATS(texto, resultado = null) {
   const tem = (re) => titulos.some((t) => re.test(t));
   const palavras = texto.split(/\s+/).filter(Boolean).length;
   const itens = [];
-  const item = (ok, titulo, detalhe) => itens.push({ ok, titulo, detalhe });
+  const item = (ok, titulo, detalhe, id = "") => itens.push({ ok, titulo, detalhe, id });
 
   item(texto.trim().length >= 300, "Texto legível", texto.trim().length >= 300
     ? "O app conseguiu ler o texto do currículo, como um sistema de recrutamento faria."
-    : "Pouco texto encontrado. Se o PDF for uma imagem ou foto, o sistema não lê: gere o PDF a partir do Word ou do Google Docs.");
+    : "Pouco texto encontrado. Se o PDF for uma imagem ou foto, o sistema não lê: gere o PDF a partir do Word ou do Google Docs.", "legivel");
   item(EMAIL.test(texto) && TELEFONE.test(texto), "E-mail e telefone", EMAIL.test(texto) && TELEFONE.test(texto)
     ? "Os dois estão no texto."
-    : `Falta ${!EMAIL.test(texto) ? "o e-mail" : ""}${!EMAIL.test(texto) && !TELEFONE.test(texto) ? " e " : ""}${!TELEFONE.test(texto) ? "o telefone" : ""} no texto. Coloque no topo, como texto (não dentro de ícone ou imagem).`);
+    : `Falta ${!EMAIL.test(texto) ? "o e-mail" : ""}${!EMAIL.test(texto) && !TELEFONE.test(texto) ? " e " : ""}${!TELEFONE.test(texto) ? "o telefone" : ""} no texto. Coloque no topo, como texto (não dentro de ícone ou imagem).`, "contatos");
   item(PERFIL.test(texto), "LinkedIn, GitHub ou portfólio", PERFIL.test(texto)
     ? "Tem link para o seu perfil ou portfólio."
-    : "Coloque o link do LinkedIn e, se tiver, do GitHub ou portfólio, para o recrutador ver seus projetos.");
+    : "Coloque o link do LinkedIn e, se tiver, do GitHub ou portfólio, para o recrutador ver seus projetos.", "perfil");
   item(tem(/^(resumo|perfil|objetivo|sobre)/), "Resumo profissional", tem(/^(resumo|perfil|objetivo|sobre)/)
     ? "Tem um resumo no começo."
-    : "Comece com 3 ou 4 linhas de resumo, com o cargo que você busca e as principais competências da vaga.");
-  const secoesPadrao = [["Experiência", /^experiencia/], ["Formação", /^(formacao|educacao)/], ["Competências", /^(competencias|habilidades|conhecimentos)/]];
+    : "Comece com 3 ou 4 linhas de resumo, com o cargo que você busca e as principais competências da vaga.", "resumo");
+  const secoesPadrao = [["Experiência", /(^|\s)experiencia|^historico profissional|^atuacao profissional|^trajetoria|experience/], ["Formação", /^(formacao|educacao|escolaridade|education)/], ["Competências", /^(competencias|habilidades|conhecimentos|ferramentas|tecnologias|skills)/]];
   const faltando = secoesPadrao.filter(([, re]) => !tem(re)).map(([n]) => n);
+  const achados = secoes.map((s) => s.titulo).slice(0, 8);
   item(faltando.length === 0, "Títulos das seções", faltando.length === 0
     ? "Experiência, Formação e Competências estão com títulos que os sistemas reconhecem."
-    : `Não encontrei ${faltando.join(", ")}. Use esses títulos exatos, em uma linha própria.`);
+    : `Não encontrei ${faltando.join(", ")}. ${achados.length ? `Títulos que o app leu: ${achados.join(", ")}.` : "O app não achou nenhum título de seção."} Use esses nomes, cada um em uma linha própria.`, "secoes");
   const anos = texto.match(/\b(19|20)\d{2}\b/g) || [];
   item(anos.length >= 2, "Datas das experiências", anos.length >= 2
     ? "As experiências têm datas."
-    : "Coloque mês e ano de início e fim em cada experiência (por exemplo, 01/2026 a 07/2026).");
+    : "Coloque mês e ano de início e fim em cada experiência (por exemplo, 01/2026 a 07/2026).", "datas");
   const numeros = (texto.match(/\b\d+(?:[.,]\d+)?\s?(?:%|mil|h\b|horas|pessoas|mulheres|homens|alun[oa]s|participantes|usu[aá]ri[oa]s|clientes|empresas|projetos|registros|relat[oó]rios|pain[eé]is|dashboards?|vezes)|r\$\s?\d/gi) || []).length;
   item(numeros >= 2, "Resultados com números", numeros >= 2
     ? `Encontrei ${numeros} resultados com números. Isso chama a atenção de quem lê.`
-    : "Mostre resultados com números: quantas pessoas, quanto tempo economizou, quantos painéis, qual porcentagem.");
+    : "Mostre resultados com números: quantas pessoas, quanto tempo economizou, quantos painéis, qual porcentagem.", "numeros");
   const tamanhoOk = palavras >= 250 && palavras <= 1100;
   item(tamanhoOk, "Tamanho", tamanhoOk
     ? `${palavras} palavras, um bom tamanho (1 a 2 páginas).`
-    : palavras < 250 ? `${palavras} palavras: está curto. Detalhe experiências e projetos.` : `${palavras} palavras: está longo. Corte o que não tem relação com as vagas que você busca.`);
+    : palavras < 250 ? `${palavras} palavras: está curto. Detalhe experiências e projetos.` : `${palavras} palavras: está longo. Corte o que não tem relação com as vagas que você busca.`, "tamanho");
   const simbolos = (texto.match(SIMBOLOS) || []).length;
   const barras = (texto.match(/\|/g) || []).length;
   const limpo = simbolos <= 3 && barras <= 8;
   item(limpo, "Formatação simples", limpo
     ? "Sem ícones nem tabelas que atrapalhem a leitura."
-    : "Encontrei ícones ou divisões em colunas. Troque por texto simples, em uma coluna.");
+    : "Encontrei ícones ou divisões em colunas. Troque por texto simples, em uma coluna.", "formato");
   if (resultado && resultado.coberturaObrigatoria !== null) {
     const ok = resultado.coberturaObrigatoria >= 70;
     item(ok, "Palavras-chave da vaga", ok
       ? `O currículo tem ${String(resultado.coberturaObrigatoria).replace(".", ",")}% das competências obrigatórias da vaga.`
-      : `Só ${String(resultado.coberturaObrigatoria).replace(".", ",")}% das competências obrigatórias aparecem. Se você tem as que faltam (${resultado.obrigatoriosFaltando.slice(0, 3).join(", ")}), escreva com essas palavras.`);
+      : `Só ${String(resultado.coberturaObrigatoria).replace(".", ",")}% das competências obrigatórias aparecem. Se você tem as que faltam (${resultado.obrigatoriosFaltando.slice(0, 3).join(", ")}), escreva com essas palavras.`, "palavras");
   }
   const nota = Math.round((100 * itens.filter((i) => i.ok).length) / itens.length);
   return { nota, itens };

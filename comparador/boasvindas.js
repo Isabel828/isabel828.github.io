@@ -1,9 +1,10 @@
 // Primeiro acesso: quatro telas curtas (nome, área e nível, onde trabalhar, currículo) que deixam o app
 // personalizado sem conta e sem servidor. Tudo fica guardado só neste aparelho, como o resto do app.
 import { el, avisar, ajustes, salvarAjustes } from "./base.js";
-import { AREAS, NIVEIS_PERFIL, buscaDoPerfil } from "./candidatura.js";
+import { AREAS, NIVEIS_PERFIL, CONTRATOS_PERFIL, buscaDoPerfil } from "./candidatura.js";
 
-const MODALIDADES = [["remoto", "Remoto", "de casa, para empresas de qualquer lugar"], ["presencial", "Presencial na minha cidade", "ou híbrido, indo alguns dias ao local"], ["os-dois", "Tanto faz", "remoto ou na minha cidade"]];
+export const MODALIDADES = [["remoto", "Remoto", "de casa, para empresas de qualquer lugar"], ["presencial", "Presencial ou híbrido", "indo ao local de trabalho"], ["os-dois", "Remoto ou presencial", "as duas formas servem"]];
+export const ONDE_PRESENCIAL = [["cidade", "Em uma cidade", "a sua ou outra, se quer se mudar"], ["estado", "No estado todo", "qualquer cidade do estado"], ["brasil", "Em qualquer lugar do Brasil", "topa se mudar para onde tiver vaga"]];
 
 function grupoDeEscolha(rotulo, opcoes, atual, aoEscolher) {
   const grupo = el("div", "escolhas");
@@ -26,7 +27,7 @@ function grupoDeEscolha(rotulo, opcoes, atual, aoEscolher) {
  * Sempre dá para pular: o app funciona sem perfil.
  */
 export function abrirBoasVindas(deps) {
-  const perfil = { nome: "", area: "", areaOutra: "", nivel: "", modalidade: "", uf: "MA", cidade: "", ...(ajustes().perfil || {}) };
+  const perfil = { nome: "", area: "", areaOutra: "", nivel: "", modalidade: "", ondePresencial: "cidade", contrato: "", uf: "MA", cidade: "", ...(ajustes().perfil || {}) };
   let passo = 0;
   let curriculoPronto = false;
   const fundo = el("div", "boas-vindas");
@@ -87,7 +88,7 @@ export function abrirBoasVindas(deps) {
         const campo = el("label", "campo", "Qual?");
         const outra = el("input");
         outra.value = perfil.areaOutra;
-        outra.placeholder = "Ex.: recepcionista, técnico de enfermagem, motorista";
+        outra.placeholder = "Ex.: recepcionista, motorista, cuidador de idosos";
         outra.addEventListener("input", () => { perfil.areaOutra = outra.value; });
         campo.append(outra);
         corpo.append(campo);
@@ -100,22 +101,34 @@ export function abrirBoasVindas(deps) {
     if (passo === 2) {
       corpo.append(el("h1", null, "Onde você quer trabalhar?"));
       corpo.append(grupoDeEscolha("Onde trabalhar", MODALIDADES, perfil.modalidade, (v) => { perfil.modalidade = v; desenhar(); }));
-      const linha = el("div", "linha-datas");
-      const cUf = el("label", "campo", "Estado");
-      const uf = el("select");
-      for (const [sigla, nome] of Object.entries(deps.ufs)) uf.append(new Option(nome, sigla));
-      uf.value = perfil.uf || "MA";
-      uf.addEventListener("change", () => { perfil.uf = uf.value; });
-      cUf.append(uf);
-      const cCidade = el("label", "campo", "Cidade");
-      const cidade = el("input");
-      cidade.autocomplete = "address-level2";
-      cidade.value = perfil.cidade;
-      cidade.placeholder = "Ex.: São Luís";
-      cidade.addEventListener("input", () => { perfil.cidade = cidade.value.trim(); });
-      cCidade.append(cidade);
-      linha.append(cUf, cCidade);
-      corpo.append(linha);
+      if (perfil.modalidade !== "remoto") {
+        corpo.append(el("h2", "bv-sub", "Onde, no presencial?"));
+        corpo.append(grupoDeEscolha("Onde no presencial", ONDE_PRESENCIAL, perfil.ondePresencial, (v) => { perfil.ondePresencial = v; desenhar(); }));
+        if (perfil.ondePresencial !== "brasil") {
+          const linha = el("div", "linha-datas");
+          const cUf = el("label", "campo", "Estado");
+          const uf = el("select");
+          for (const [sigla, nome] of Object.entries(deps.ufs)) uf.append(new Option(nome, sigla));
+          uf.value = perfil.uf || "MA";
+          uf.addEventListener("change", () => { perfil.uf = uf.value; });
+          cUf.append(uf);
+          linha.append(cUf);
+          if (perfil.ondePresencial === "cidade") {
+            const cCidade = el("label", "campo", "Cidade onde quer trabalhar");
+            const cidade = el("input");
+            cidade.autocomplete = "address-level2";
+            cidade.value = perfil.cidade;
+            cidade.placeholder = "Ex.: São Luís";
+            cidade.addEventListener("input", () => { perfil.cidade = cidade.value.trim(); });
+            cCidade.append(cidade);
+            linha.append(cCidade);
+          }
+          corpo.append(linha);
+        }
+      }
+      corpo.append(el("h2", "bv-sub", "E o tipo de contrato?"));
+      corpo.append(grupoDeEscolha("Tipo de contrato", CONTRATOS_PERFIL.map((c) => [c, c === "Qualquer" ? "Qualquer um" : c]), perfil.contrato || "Qualquer", (v) => { perfil.contrato = v; desenhar(); }));
+      corpo.append(el("p", null, "Dá para mudar tudo isso depois, em Ajustes."));
       seguir.addEventListener("click", () => { passo = 3; desenhar(); });
     }
 

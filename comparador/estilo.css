@@ -492,8 +492,8 @@ textarea:focus, button:focus-visible, .botao-arquivo:focus-within {
 #li-resultado .checklist, .retorno-treino .checklist { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; font-size: .86rem; }
 #li-resultado .checklist li, .retorno-treino .checklist li { padding-left: 22px; position: relative; }
 #li-resultado .checklist li::before, .retorno-treino .checklist li::before { position: absolute; left: 0; font-weight: 700; }
-.checklist li.falta::before { content: "!"; color: var(--laranja); }
-.checklist li.ok::before { content: "✓"; color: var(--verde-texto); }
+:is(#li-resultado, .retorno-treino, #revisao-cv, .simulado) .checklist li.falta::before { content: "!"; color: var(--laranja); }
+:is(#li-resultado, .retorno-treino, #revisao-cv, .simulado) .checklist li.ok::before { content: "✓"; color: var(--verde-texto); }
 .sugestao { margin-top: 12px; padding: 10px 12px; background: var(--superficie-2); border: 1px solid var(--borda); border-radius: 10px; }
 .texto-sugestao { white-space: pre-wrap; font-size: .9rem; margin: 6px 0 0; }
 .frases { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
@@ -640,12 +640,12 @@ body.com-folha { overflow: hidden; }
 .frase-destino { margin-top: 10px; }
 
 /* ---------- boas-vindas do primeiro acesso ---------- */
-.boas-vindas { position: fixed; inset: 0; z-index: 70; background: var(--petroleo); display: flex; justify-content: center; align-items: stretch; overflow: auto; }
+.boas-vindas { position: fixed; inset: 0; z-index: 70; background: var(--petroleo); display: flex; justify-content: center; align-items: flex-start; overflow: auto; }
 .bv-caixa {
   background: var(--fundo); color: var(--texto); width: 100%; max-width: 560px; min-height: 100%;
   display: flex; flex-direction: column; padding: calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));
 }
-@media (min-width: 720px) { .boas-vindas { align-items: center; padding: 24px; } .bv-caixa { min-height: auto; border-radius: 22px; padding: 24px 28px; } }
+@media (min-width: 720px) { .boas-vindas { padding: 24px; } .bv-caixa { min-height: auto; margin: auto 0; border-radius: 22px; padding: 24px 28px; } }
 .bv-topo { display: flex; justify-content: space-between; align-items: center; }
 .bv-pontos { display: flex; gap: 6px; }
 .bv-pontos span { width: 28px; height: 6px; border-radius: 3px; background: var(--trilho); }
@@ -674,3 +674,11 @@ body.com-folha { overflow: hidden; }
 .conferencia-carta { display: grid; gap: 6px; margin-top: 8px; }
 .estado-ocr { display: grid; gap: 6px; }
 .estado-ocr progress { width: 100%; height: 8px; accent-color: var(--petroleo, #1f4e63); }
+
+/* Corrigir o currículo a partir da checagem e contar experiência que falta */
+.checklist .corrigir { margin-top: 8px; }
+.item .link.tenho { margin-top: 4px; font-size: .86rem; }
+.form-tenho { margin-top: 10px; padding: 12px; border: 1px solid var(--trilho); border-radius: 10px; background: var(--superficie-2); display: grid; gap: 8px; }
+.form-tenho .campo { margin: 0; }
+#mercado-periodo { margin: 4px 0 8px; }
+.passos-chave { margin: 4px 0 10px; padding-left: 20px; font-size: .86rem; color: var(--texto-2); display: grid; gap: 4px; }

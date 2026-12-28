@@ -8,11 +8,11 @@ import { Comparador, tituloDaVaga, extrairDados, compararSalario, montarResumo, 
 import { analisarComIA, escreverComIA, conferirCarta, perguntasComIA, avaliarRespostaComIA, traduzirCurriculoComIA, MODELOS_PADRAO } from "./ia.js";
 import { curriculoDocx, cartaDocx, TIPO_DOCX } from "./docx.js";
 import { fonteDe, lembretesDe, quandoFalta, gerarICS, eventosDe, painelDaBusca, avaliarResposta, juntarListas, somarDias, competenciasEmIngles, diasSemAtualizar } from "./extras.js";
-import { PERGUNTAS_FORMULARIO, respostasModelo, preencherResposta, empresaDaVaga, faixaSalarial, textoPretensao, mensagemAcompanhamento, mensagemAgradecimento, revisarTexto, idiomaDaVaga, inserirNaSecao, pedeCarta } from "./candidatura.js";
+import { PERGUNTAS_FORMULARIO, respostasModelo, preencherResposta, empresaDaVaga, faixaSalarial, textoPretensao, mensagemAcompanhamento, mensagemAgradecimento, revisarTexto, idiomaDaVaga, inserirNaSecao, pedeCarta, padronizarTitulos, limparFormatacao, inserirResumo, linhaDeExperiencia, adicionarCompetencia } from "./candidatura.js";
 import { sinaisDeGolpe, extrairCnpj, cnpjValido, consultarCnpj } from "./confianca.js";
 import { montarPdf, MODELOS, CORES, ESTILO_PADRAO, tituloNoIdioma } from "./pdf.js";
-import { detectarATS, verificarCurriculoATS, vagasSemelhantes, resumoReaproveitado, separarVagas, ranquearVagas } from "./ats.js";
-import { nomeDoCurriculo, montarMensagem, montarCarta, perguntasEntrevista, agregarMercado, linksBusca, montarCurriculoAjustado, UFS, TIPOS_OPORTUNIDADE, ESCOLARIDADES_BUSCA } from "./textos.js";
+import { detectarATS, verificarCurriculoATS, vagasSemelhantes, resumoReaproveitado, separarVagas, ranquearVagas, SIMBOLOS } from "./ats.js";
+import { nomeDoCurriculo, montarMensagem, montarCarta, perguntasEntrevista, agregarMercado, linksBusca, montarCurriculoAjustado, separarSecoes, UFS, TIPOS_OPORTUNIDADE, ESCOLARIDADES_BUSCA } from "./textos.js";
 
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168";
 const JSPDF = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
@@ -292,7 +292,8 @@ function saudar() {
 }
 function desenharPerfil() {
   const p = ajustes().perfil;
-  const partes = p && !p.pulou ? [p.nome, p.area === "Outra" ? p.areaOutra : p.area, p.nivel, { remoto: "remoto", presencial: "presencial", "os-dois": "remoto ou presencial" }[p.modalidade], [p.cidade, p.uf].filter(Boolean).join("-")].filter(Boolean) : [];
+  const lugar = p?.modalidade === "remoto" ? "" : p?.ondePresencial === "brasil" ? "qualquer lugar do Brasil" : p?.ondePresencial === "estado" ? (UFS[p.uf] || p.uf || "") : [p?.cidade, p?.uf].filter(Boolean).join("-");
+  const partes = p && !p.pulou ? [p.nome, p.area === "Outra" ? p.areaOutra : p.area, p.nivel, { remoto: "remoto", presencial: "presencial ou híbrido", "os-dois": "remoto ou presencial" }[p.modalidade], lugar, p.contrato && p.contrato !== "Qualquer" ? p.contrato : ""].filter(Boolean) : [];
   $("perfil-resumo").textContent = partes.length ? partes.join(", ") : "Você ainda não preencheu o perfil. Com ele, a busca e as Vagas do dia já vêm ajustadas para você.";
   $("editar-perfil").textContent = partes.length ? "Editar perfil" : "Preencher perfil";
 }
@@ -379,10 +380,97 @@ function itens(alvo, atendidos, faltando, evidencias) {
     titulo.append(el("span", "item-nome", nome), el("span", "item-area", comparador.porNome.get(nome)?.area || ""));
     corpo.append(titulo);
     if (ok && evidencias[nome]) corpo.append(el("p", "evidencia", `No seu currículo: "${evidencias[nome]}"`));
-    if (!ok) corpo.append(el("p", "evidencia falta", "Não encontrei no seu currículo."));
+    if (!ok) {
+      corpo.append(el("p", "evidencia falta", "Não encontrei no seu currículo."));
+      const tenho = el("button", "link tenho", "Tenho essa experiência");
+      tenho.setAttribute("aria-expanded", "false");
+      tenho.addEventListener("click", () => {
+        const aberto = corpo.querySelector(".form-tenho");
+        if (aberto) { aberto.remove(); tenho.setAttribute("aria-expanded", "false"); return; }
+        tenho.setAttribute("aria-expanded", "true");
+        corpo.append(formTenhoExperiencia(nome));
+      });
+      corpo.append(tenho);
+    }
     linha.append(corpo);
     alvo.append(linha);
   }
+}
+
+/** Troca o texto do currículo usado nesta vaga, compara de novo e mostra a aderência antes e depois. */
+function atualizarCurriculoDaVaga(reg, novoTexto, mensagem) {
+  const lista = curriculos();
+  const cv = lista.find((c) => c.id === reg.cvId) || lista.find((c) => c.id === cvSelecionado());
+  if (!cv) { avisar("Envie ou cole o currículo primeiro, na tela Comparar"); return; }
+  const antes = notaDe(reg.resultado);
+  cv.texto = novoTexto;
+  cv.atualizado = new Date().toISOString();
+  guardar.gravar(K.curriculos, lista);
+  if (cvSelecionado() === cv.id) $("curriculo").value = novoTexto;
+  reg.cvId = cv.id;
+  reg.resultado = comparador.comparar(reg.vaga, novoTexto);
+  reg.atualizado = new Date().toISOString();
+  salvarRegistro(reg);
+  const rolagem = window.scrollY;
+  abrirResultado(reg);
+  scrollTo(0, rolagem);
+  const depois = notaDe(reg.resultado);
+  avisar(`${mensagem}${antes !== null && depois !== null && antes !== depois ? ` Aderência: ${pct(antes)} → ${pct(depois)}.` : ""}`);
+}
+
+/** Perguntas curtas para a pessoa contar onde usou a competência que falta; vira uma linha no currículo. */
+function formTenhoExperiencia(nome) {
+  const reg = atual;
+  const info = comparador.porNome.get(nome);
+  const cvTexto = textoDoCv(reg);
+  const form = el("div", "form-tenho");
+  form.append(el("p", "dica", `Conte em poucas palavras. O app coloca no seu currículo com a palavra que a vaga usa. Só coloque o que você fez de verdade.`));
+  const campo = (rotulo, valor, exemplo) => {
+    const c = el("label", "campo", rotulo);
+    const i = el("input");
+    i.value = valor; i.placeholder = exemplo;
+    c.append(i);
+    form.append(c);
+    return i;
+  };
+  const termo = campo("Palavra que vai no currículo", nome.includes(" e ") ? nome.split(" e ")[0] : nome, "Ex.: Django");
+  const fez = campo("O que você fez", "", info?.exemplo ? `Ex.: ${info.exemplo.replace(/\.$/, "")}` : "Ex.: desenvolvi o cadastro de clientes");
+  const onde = campo("Onde (empresa, projeto, curso ou trabalho voluntário)", "", "Ex.: projeto da faculdade, ou nome da empresa");
+  const cSecao = el("label", "campo", "Em qual parte do currículo");
+  const secao = el("select");
+  const { secoes } = separarSecoes(cvTexto);
+  const nomes = secoes.map((x) => x.titulo).filter((t) => /^(experiencia|projetos|atividades|voluntar|cursos|historico|atuacao|trajetoria)/.test(normalizar(t)));
+  for (const padrao of ["Experiência profissional", "Projetos"]) if (!nomes.some((n) => normalizar(n).startsWith(normalizar(padrao).slice(0, 6)))) nomes.push(padrao);
+  for (const n of nomes) secao.append(new Option(n, n));
+  cSecao.append(secao);
+  form.append(cSecao);
+  const soCompetencia = el("label", "opcao-carta");
+  const caixaComp = el("input");
+  caixaComp.type = "checkbox";
+  soCompetencia.append(caixaComp, document.createTextNode(" Só colocar a palavra na lista de competências"));
+  caixaComp.addEventListener("change", () => { fez.closest("label").hidden = onde.closest("label").hidden = cSecao.hidden = caixaComp.checked; });
+  form.append(soCompetencia);
+  const acoes = el("div", "acoes-painel");
+  const colocar = el("button", "botao-principal pequeno", "Colocar no currículo");
+  colocar.addEventListener("click", () => {
+    const t = termo.value.trim();
+    if (!t) { avisar("Escreva a palavra que vai no currículo"); termo.focus(); return; }
+    let texto = textoDoCv(reg);
+    if (!caixaComp.checked) {
+      const linha = linhaDeExperiencia({ termo: t, oQueFez: fez.value, onde: onde.value });
+      if (!linha) { avisar("Conte o que você fez com isso"); fez.focus(); return; }
+      texto = inserirNaSecao(texto, secao.value, linha);
+    }
+    texto = adicionarCompetencia(texto, t);
+    if (!comparador.encontrar(texto).has(nome)) avisar(`O app ainda não reconhece "${t}" como ${nome}. Use a palavra que aparece na vaga.`);
+    atualizarCurriculoDaVaga(reg, texto, caixaComp.checked ? `${t} entrou nas competências.` : `${t} entrou em ${secao.value} e nas competências.`);
+  });
+  const cancelar = el("button", "link", "Cancelar");
+  cancelar.addEventListener("click", () => { form.previousElementSibling?.setAttribute("aria-expanded", "false"); form.remove(); });
+  acoes.append(colocar, cancelar);
+  form.append(acoes);
+  setTimeout(() => fez.focus(), 0);
+  return form;
 }
 
 function desenharDados(registro) {
@@ -482,9 +570,10 @@ function desenharATS(registro) {
   anel.style.setProperty("--cor", check.nota >= 80 ? "#2f7d57" : check.nota >= 60 ? "#d9822b" : "#b4452f");
   $("ats-nota").textContent = check.nota;
   const falhas = check.itens.filter((i) => !i.ok).length;
-  $("ats-resumo").textContent = falhas === 0
+  const ader = notaDe(registro.resultado);
+  $("ats-resumo").textContent = `${falhas === 0
     ? "Seu currículo está pronto para ser lido por sistemas de recrutamento."
-    : `${falhas === 1 ? "1 ponto" : `${falhas} pontos`} para ajustar no currículo antes de se candidatar.${ats.nome ? "" : " Cole o link da vaga para o app identificar o sistema."}`;
+    : `${falhas === 1 ? "1 ponto" : `${falhas} pontos`} para ajustar. Toque em Corrigir em cada um.`} Esta nota olha o formato (títulos, contatos, resumo, datas); a aderência à vaga${ader !== null ? `, ${pct(ader)},` : ""} é o placar do topo.`;
   const ul = $("ats-itens");
   ul.replaceChildren();
   for (const i of [...check.itens.filter((x) => !x.ok), ...check.itens.filter((x) => x.ok)]) {
@@ -492,9 +581,60 @@ function desenharATS(registro) {
     li.append(el("span", `marcador ${i.ok ? "ok" : "falta"}`, i.ok ? "✓" : "!"));
     const corpo = el("div");
     corpo.append(el("strong", null, i.titulo), el("p", null, i.detalhe));
+    if (!i.ok) { const acao = correcaoATS(i.id, registro); if (acao) corpo.append(acao); }
     li.append(corpo);
     ul.append(li);
   }
+}
+
+/** Botão de correção para cada ponto da checagem. Corrige sozinho o que dá; o resto leva ao lugar certo. */
+function correcaoATS(id, reg) {
+  const botao = (texto, aoClicar, classe = "botao-secundario pequeno") => {
+    const b = el("button", `${classe} corrigir`, texto);
+    b.addEventListener("click", aoClicar);
+    return b;
+  };
+  const editar = (dica) => botao("Editar o currículo", () => {
+    mostrar("comparar");
+    if (reg.cvId && cvSelecionado() !== reg.cvId) selecionarCv(reg.cvId);
+    $("curriculo").focus();
+    if (dica) avisar(dica);
+  }, "link");
+  if (id === "secoes") return botao("Corrigir os títulos", () => {
+    const { texto, trocas } = padronizarTitulos(textoDoCv(reg), comparador);
+    if (!trocas.length) { mostrar("comparar"); $("curriculo").focus(); avisar("Não achei títulos para trocar. Escreva a seção que falta (por exemplo, Experiência profissional) numa linha própria."); return; }
+    atualizarCurriculoDaVaga(reg, texto, `Títulos ajustados: ${trocas.map(([de, para]) => (de === "(nova seção)" ? `nova seção ${para}` : `${de} → ${para}`)).join(", ")}.`);
+  });
+  if (id === "formato") return botao("Limpar a formatação", () => {
+    const antes = textoDoCv(reg);
+    const texto = limparFormatacao(antes, SIMBOLOS);
+    if (texto === antes) { avisar("Não achei ícones nem barras para tirar no texto. Se o PDF tem colunas, use um dos modelos do app ao gerar o currículo."); return; }
+    atualizarCurriculoDaVaga(reg, texto, "Ícones tirados e barras trocadas por pontos.");
+  });
+  if (id === "resumo") return botao("Colocar um resumo", () => {
+    const resumo = resumoPadrao(reg).texto || montarResumo(reg.resultado, comparador, reg.titulo);
+    if (!resumo) { editar().click(); return; }
+    atualizarCurriculoDaVaga(reg, inserirResumo(textoDoCv(reg), resumo), "Resumo profissional colocado no começo do currículo. Confira e ajuste com as suas palavras.");
+  });
+  if (id === "palavras") return botao("Tenho algumas delas", () => {
+    const primeiro = document.querySelector("#lista-obr .tenho");
+    if (!primeiro) return;
+    primeiro.scrollIntoView({ behavior: "smooth", block: "center" });
+    primeiro.click();
+  });
+  if (id === "numeros") return botao("Montar frase com resultado", () => {
+    mostrar("comparar");
+    const d = document.querySelector("#frase-acao")?.closest("details");
+    if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth" }); $("frase-acao").focus(); }
+  });
+  const dicas = {
+    contatos: "Coloque o e-mail e o telefone no topo, como texto.",
+    perfil: "Coloque o link do seu LinkedIn (e do GitHub ou portfólio, se tiver) no topo.",
+    datas: "Coloque mês e ano de início e fim em cada experiência.",
+    tamanho: "Ajuste o tamanho: 1 a 2 páginas.",
+    legivel: "Cole o texto do currículo ou envie uma foto: o app lê a imagem.",
+  };
+  return editar(dicas[id]);
 }
 
 function desenharSemelhantes(registro) {
@@ -1131,7 +1271,8 @@ async function desenharVagasDoDia() {
   if (!cvs.length) { resumo.textContent = `${dados.vagas.length} vagas novas. Salve seu currículo em Comparar para ver quais combinam com você.`; return; }
   const ocultas = ajustes().vagasOcultas || [];
   const todas = ranquearVagas(dados.vagas, cvs, comparador, { ocultas, jaComparadas: historico().map((h) => h.link) });
-  const cidade = ajustes().perfil?.cidade || "";
+  const perfilAtual = ajustes().perfil || {};
+  const cidade = (perfilAtual.ondePresencial || "cidade") === "cidade" && perfilAtual.modalidade !== "remoto" ? perfilAtual.cidade || "" : "";
   const naCidade = (v) => Boolean(cidade) && !v.remoto && normalizar(`${v.local || ""} ${v.titulo} ${v.descricao || ""}`).includes(normalizar(cidade));
   const filtros = [["todas", "Todas"], ["compativeis", "70% ou mais"], ...(cidade ? [["cidade", `Em ${cidade}`]] : []), ["remotas", "Remotas"], ["locais", "No Brasil"]];
   const editais = (dados.editais || []).filter((e) => !ocultas.includes(e.id));
@@ -1392,11 +1533,29 @@ function desenharSites() {
 ["busca-onde", "busca-uf", "busca-escolaridade"].forEach((id) => $(id).addEventListener("change", salvarBusca));
 
 // ---------- o que o mercado pede ----------
+let periodoMercado = "todas";
 function desenharMercado() {
-  const m = agregarMercado(historico());
-  $("cartao-mercado").hidden = m.total < 2;
-  if (m.total < 2) return;
-  $("mercado-resumo").textContent = `${m.total} vagas comparadas${m.media !== null ? ` · aderência média de ${m.media}% nos requisitos obrigatórios` : ""}.`;
+  // Cada vaga é conferida de novo com o currículo de hoje: o que a pessoa acrescentou já conta.
+  const cvs = curriculos();
+  const limite = Date.now() - 30 * 86400000;
+  const todas = historico().map((h) => {
+    const cv = cvs.find((c) => c.id === h.cvId) || cvs.find((c) => c.id === cvSelecionado());
+    return cv ? { ...h, resultado: comparador.comparar(h.vaga, cv.texto) } : h;
+  });
+  const recentes = todas.filter((h) => new Date(h.data).getTime() >= limite);
+  const m = agregarMercado(periodoMercado === "30" ? recentes : todas);
+  $("cartao-mercado").hidden = todas.length < 2;
+  if (todas.length < 2) return;
+  const chips = $("mercado-periodo");
+  chips.replaceChildren();
+  for (const [id, nome] of [["todas", `Todas (${todas.length})`], ["30", `Últimos 30 dias (${recentes.length})`]]) {
+    const c = el("button", `chip pequeno ${periodoMercado === id ? "ativo" : ""}`, nome);
+    c.setAttribute("aria-pressed", String(periodoMercado === id));
+    c.addEventListener("click", () => { periodoMercado = id; desenharMercado(); });
+    chips.append(c);
+  }
+  if (m.total === 0) { $("mercado-resumo").textContent = "Nenhuma vaga comparada nos últimos 30 dias."; $("mercado-lista").replaceChildren(); $("mercado-prioridades").replaceChildren(); return; }
+  $("mercado-resumo").textContent = `Soma das ${m.total} vagas que você comparou, conferidas com o seu currículo de hoje${m.media !== null ? ` (aderência média de ${m.media}% nos obrigatórios)` : ""}. Muda a cada vaga nova e quando você atualiza o currículo.`;
   const lista = $("mercado-lista");
   lista.replaceChildren();
   for (const i of m.itens.slice(0, 10)) {
@@ -2041,12 +2200,22 @@ const PROVEDORES = {
   openai: { site: "platform.openai.com/api-keys", url: "https://platform.openai.com/api-keys", empresa: "a OpenAI", extra: ". A API do ChatGPT é paga por uso e separada da assinatura do ChatGPT: é preciso colocar créditos na conta. A chave fica guardada só neste aparelho.", aviso: "Cada análise gasta um pouco dos créditos da sua conta." },
   openrouter: { site: "openrouter.ai/keys", url: "https://openrouter.ai/keys", empresa: "o OpenRouter (que repassa para o modelo gratuito escolhido)", extra: ". Os modelos gratuitos não pedem cartão, com limite de cerca de 50 pedidos por dia. A chave fica guardada só neste aparelho.", aviso: "O modelo \"openrouter/free\" escolhe sozinho um modelo gratuito; a qualidade varia, por isso é melhor como reserva." },
 };
+// Passo a passo para quem nunca criou uma chave: o app é público, então cada pessoa usa a própria (grátis no Gemini e na Groq).
+const PASSOS_CHAVE = {
+  gemini: ["Abra o link acima e entre com a sua conta Google (a mesma do Gmail).", "Toque em \"Criar chave de API\" (Create API key).", "Copie a chave e cole no campo Chave da API, acima.", "Marque \"Usar IA nas comparações\". Pronto: é grátis, sem cartão."],
+  groq: ["Abra o link acima e entre com Google ou e-mail.", "Toque em \"Create API Key\" e dê um nome, por exemplo: app de vagas.", "Copie a chave na hora (ela só aparece uma vez) e cole no campo acima.", "Marque \"Usar IA nas comparações\". É grátis, sem cartão."],
+  openrouter: ["Abra o link acima e entre com Google ou e-mail.", "Toque em \"Create Key\".", "Copie e cole no campo acima. Use como segunda opção, se o Gemini ou a Groq falharem."],
+  claude: ["Abra o link acima e crie a conta.", "Coloque créditos em Billing (é pago por uso).", "Crie a chave em API Keys e cole acima."],
+  openai: ["Abra o link acima e crie a conta (é diferente da assinatura do ChatGPT).", "Coloque créditos em Billing (é pago por uso).", "Crie a chave e cole acima."],
+};
 const NOMES_IA = { gemini: "Gemini", groq: "Groq", claude: "Claude", openai: "ChatGPT", openrouter: "OpenRouter" };
 function desenharProvedor(p) {
   const info = PROVEDORES[p] || PROVEDORES.gemini;
   const link = el("a", null, info.site);
   link.href = info.url; link.target = "_blank"; link.rel = "noopener";
   $("ia-onde-criar").replaceChildren("Crie a chave em ", link, info.extra);
+  const passos = PASSOS_CHAVE[p] || PASSOS_CHAVE.gemini;
+  $("ia-passos").replaceChildren(...passos.map((t) => el("li", null, t)));
   const a = ajustes();
   const salvas = Object.keys(a.chaves).filter((k) => a.chaves[k]).map((k) => NOMES_IA[k] || k);
   $("ia-aviso").textContent = `Com a IA ligada, o texto da vaga e do currículo vai para ${info.empresa}. Antes do envio, o app tira e-mail, telefone, CPF e links. ${info.aviso}${salvas.length > 1 ? ` Chaves salvas: ${salvas.join(", ")}. Se uma falhar, o app usa a outra.` : ""}`;

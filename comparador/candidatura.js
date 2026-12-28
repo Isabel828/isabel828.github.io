@@ -219,6 +219,96 @@ export function inserirNaSecao(texto, secao, frase) {
   return linhas.join("\n");
 }
 
+// ---------- correções do currículo, a partir da checagem para sistemas de recrutamento ----------
+
+const PADRAO_TITULOS = [
+  ["Experiência profissional", /^(experiencias?( profissiona(l|is))?|experiencias? de trabalho|historico profissional|atuacao profissional|trajetoria profissional|professional experience|work experience|experience)$/],
+  ["Formação", /^(escolaridade|formacao academica|formacao escolar|educacao|academico|education)$/],
+  ["Competências", /^(habilidades|habilidades tecnicas|conhecimentos|conhecimentos tecnicos|competencias tecnicas|ferramentas|tecnologias|skills|hard skills)$/],
+];
+const pareceTitulo = (l) => {
+  const t = l.trim().replace(/[:\s]+$/, "");
+  return t.length > 2 && t.length <= 40 && !/^[-•·*]/.test(t) && !/[.;,@]$/.test(t);
+};
+
+/**
+ * Troca títulos de seção por nomes que os sistemas de recrutamento reconhecem
+ * ("Histórico profissional" → "Experiência profissional", "Habilidades" → "Competências").
+ * Se não houver seção de competências, cria uma com as competências que o currículo já mostra.
+ */
+export function padronizarTitulos(texto, comparador = null) {
+  const trocas = [];
+  const linhas = texto.split(/\r?\n/).map((l) => {
+    if (!pareceTitulo(l)) return l;
+    const n = normalizar(l.trim().replace(/[:\s]+$/, ""));
+    for (const [nome, re] of PADRAO_TITULOS) {
+      if (re.test(n) && normalizar(nome) !== n) { trocas.push([l.trim().replace(/[:\s]+$/, ""), nome]); return nome; }
+    }
+    return l;
+  });
+  let saida = linhas.join("\n");
+  const temComp = linhas.some((l) => pareceTitulo(l) && /^(competencias|habilidades|conhecimentos)/.test(normalizar(l.trim())));
+  if (!temComp && comparador) {
+    const achadas = [...comparador.encontrar(texto)];
+    if (achadas.length) { saida = `${saida.replace(/\s+$/, "")}\n\nCompetências\n${achadas.join(" · ")}`; trocas.push(["(nova seção)", "Competências"]); }
+  }
+  return { texto: saida, trocas };
+}
+
+/** Tira ícones e emojis e troca as barras verticais por pontos, que os sistemas leem como texto comum. */
+export function limparFormatacao(texto, simbolos) {
+  return texto
+    .split(/\r?\n/)
+    .map((l) => l.replace(simbolos, "").replace(/\s*\|\s*/g, " · ").replace(/\t+/g, " ").replace(/^\s*·\s*|\s*·\s*$/g, "").replace(/ {2,}/g, " ").trim())
+    .join("\n");
+}
+
+/** Coloca a seção "Resumo profissional" logo depois do nome e dos contatos. */
+export function inserirResumo(texto, resumo) {
+  if (!resumo?.trim()) return texto;
+  const linhas = texto.replace(/\s+$/, "").split(/\r?\n/);
+  let i = 0;
+  while (i < linhas.length && i < 8 && !(pareceTitulo(linhas[i]) && i > 0 && /^[A-ZÀ-Ú]/.test(linhas[i].trim()) && linhas[i].trim().split(/\s+/).length <= 4 && !/[@\d|]/.test(linhas[i]))) i += 1;
+  if (i >= linhas.length || i >= 8) i = Math.min(linhas.length, Math.max(1, linhas.findIndex((l, k) => k > 0 && !l.trim())));
+  if (i < 1) i = 1;
+  linhas.splice(i, 0, ...(linhas[i - 1]?.trim() ? [""] : []), "Resumo profissional", resumo.trim(), "");
+  return linhas.join("\n").replace(/\n{3,}/g, "\n\n");
+}
+
+/**
+ * Linha de experiência que a pessoa contou para uma competência que a vaga pede.
+ * termo: a palavra da vaga (ex.: Django); oQueFez: o que ela fez; onde: empresa, projeto ou curso.
+ */
+export function linhaDeExperiencia({ termo, oQueFez, onde = "" }) {
+  let frase = oQueFez.trim().replace(/[.;\s]+$/, "");
+  if (!frase) return "";
+  frase = frase[0].toUpperCase() + frase.slice(1);
+  if (termo && !normalizar(frase).includes(normalizar(termo))) frase += `, com ${termo}`;
+  if (onde.trim()) frase += ` (${onde.trim().replace(/[.;\s]+$/, "")})`;
+  return `${frase}.`;
+}
+
+/** Coloca a palavra no fim da seção de competências (na mesma linha, se ela for uma lista). */
+export function adicionarCompetencia(texto, termo) {
+  const linhas = texto.replace(/\s+$/, "").split(/\r?\n/);
+  const inicio = linhas.findIndex((l) => pareceTitulo(l) && /^(competencias|habilidades|conhecimentos)/.test(normalizar(l.trim())));
+  if (inicio < 0) return `${linhas.join("\n")}\n\nCompetências\n${termo}`;
+  let ultima = inicio;
+  for (let i = inicio + 1; i < linhas.length; i += 1) {
+    const l = linhas[i].trim();
+    if (!l) { if (ultima > inicio) break; continue; }
+    if (pareceTitulo(l) && /^[A-ZÀ-Ú]/.test(l) && !/[·,]/.test(l) && i > inicio + 1) break;
+    ultima = i;
+  }
+  if (ultima === inicio) { linhas.splice(inicio + 1, 0, termo); return linhas.join("\n"); }
+  const l = linhas[ultima];
+  if (normalizar(l).includes(normalizar(termo))) return texto;
+  if (/·/.test(l)) linhas[ultima] = `${l.replace(/[\s.]+$/, "")} · ${termo}`;
+  else if (/,/.test(l)) linhas[ultima] = `${l.replace(/[\s.]+$/, "")}, ${termo}`;
+  else linhas.splice(ultima + 1, 0, /^[-•·*]/.test(l.trim()) ? `- ${termo}` : termo);
+  return linhas.join("\n");
+}
+
 // ---------- perfil do primeiro acesso ----------
 
 export const AREAS = {
@@ -226,12 +316,24 @@ export const AREAS = {
   Desenvolvimento: "desenvolvedor",
   "Suporte e TI": "suporte técnico",
   Administrativo: "assistente administrativo",
+  "Financeiro e contábil": "assistente financeiro",
+  "Recursos humanos": "assistente de RH",
   "Atendimento e vendas": "atendente",
+  Comércio: "vendedor",
+  Saúde: "técnico de enfermagem",
   Educação: "professor",
+  Logística: "auxiliar de logística",
+  Indústria: "operador de produção",
+  "Construção e manutenção": "auxiliar de manutenção",
+  Alimentação: "auxiliar de cozinha",
+  "Serviços gerais": "auxiliar de serviços gerais",
+  "Beleza e estética": "esteticista",
+  Jurídico: "assistente jurídico",
   Engenharia: "engenheiro",
   Marketing: "marketing",
 };
-export const NIVEIS_PERFIL = ["Jovem aprendiz", "Estágio", "Trainee", "Júnior", "Pleno", "Sênior"];
+export const NIVEIS_PERFIL = ["Jovem aprendiz", "Estágio", "Trainee", "Primeiro emprego", "Júnior", "Pleno", "Sênior"];
+export const CONTRATOS_PERFIL = ["Qualquer", "CLT", "PJ", "Freelance", "Temporário"];
 const CONTRATO_DO_NIVEL = { "Jovem aprendiz": "Jovem aprendiz", Estágio: "Estágio", Trainee: "Trainee" };
 
 /** Busca inicial a partir do perfil: termo, onde procurar e tipo de oportunidade. */
@@ -243,12 +345,16 @@ export function buscaDoPerfil(perfil) {
   else if (nivel === "Jovem aprendiz") termo = base ? `jovem aprendiz ${base.replace(/^(analista|assistente|desenvolvedor|engenheiro|professor|atendente) (de |em )?/, "")}`.trim() : "jovem aprendiz";
   else if (nivel === "Trainee") termo = base ? `trainee ${base}` : "trainee";
   else if (["Júnior", "Pleno", "Sênior"].includes(nivel) && base) termo = `${base} ${nivel.toLowerCase()}`;
+  else if (nivel === "Primeiro emprego" && base) termo = `${base} sem experiência`;
+  // Presencial: na cidade escolhida, no estado todo ou em qualquer lugar do Brasil (para quem quer se mudar).
+  const presencial = perfil.ondePresencial || "cidade";
+  const contrato = perfil.contrato && perfil.contrato !== "Qualquer" ? perfil.contrato : "";
   return {
     termo: termo.replace(/\s+/g, " ").trim(),
-    onde: perfil.modalidade === "remoto" ? "remoto" : "local",
-    uf: perfil.uf || "",
-    cidade: perfil.cidade || "",
-    contrato: CONTRATO_DO_NIVEL[nivel] || "",
+    onde: perfil.modalidade === "remoto" ? "remoto" : presencial === "brasil" ? "brasil" : "local",
+    uf: presencial === "brasil" ? "" : perfil.uf || "",
+    cidade: presencial === "cidade" ? perfil.cidade || "" : "",
+    contrato: CONTRATO_DO_NIVEL[nivel] || contrato,
   };
 }
 
