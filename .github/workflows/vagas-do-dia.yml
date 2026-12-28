@@ -37,4 +37,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add comparador/vagas-do-dia.json
-          git diff --cached --quiet || (git commit -m "Vagas do dia" && git push)
+          git diff --cached --quiet && exit 0
+          git commit -m "Vagas do dia"
+          # Se alguém juntou outra mudança enquanto o robô rodava, atualiza e tenta de novo.
+          for tentativa in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 10
+          done
+          exit 1
