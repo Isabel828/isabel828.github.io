@@ -92,7 +92,7 @@ export function tituloNoIdioma(titulo, idioma) {
 // ---------- leitura das linhas do currículo ----------
 
 const MES = "(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\\.?\\s*(?:de\\s*)?\\/?\\s*";
-const DATA = new RegExp(`\\s*[(\\[·|,–-]?\\s*((?:${MES})?(?:\\d{2}\\/)?(?:19|20)\\d{2}\\s*(?:[-–—]|a|até)\\s*(?:(?:${MES})?(?:\\d{2}\\/)?(?:19|20)\\d{2}|atual|o momento|presente|hoje|em andamento)|(?:${MES})?(?:\\d{2}\\/)?(?:19|20)\\d{2})\\s*[)\\]]?\\s*$`, "i");
+const DATA = new RegExp(`\\s*[(\\[·|,–-]?\\s*((?:${MES})?(?:\\d{2}\\/)?(?:19|20)\\d{2}\\s*(?:[-–—]|a|até)\\s*(?:(?:${MES})?(?:\\d{2}\\/)?(?:19|20)\\d{2}|atual|o momento|presente|hoje|em andamento|present|current|now)|(?:${MES})?(?:\\d{2}\\/)?(?:19|20)\\d{2})\\s*[)\\]]?\\s*$`, "i");
 const SECAO_ENTRADAS = /^(experiencia|formacao|educacao|projetos?|cursos|certificac|voluntariado|atividades)/;
 const LATERAL = /^(formacao|educacao|cursos|certificac|idiomas)/;
 

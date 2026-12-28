@@ -32,6 +32,7 @@
     <!-- Comparar -->
     <section id="tela-comparar" class="tela">
       <button class="faixa" id="faixa-lembretes" hidden></button>
+      <button class="faixa faixa-vagas" id="faixa-vagas" hidden></button>
 
       <div class="cartao">
         <div class="cartao-topo">
@@ -385,12 +386,14 @@
           <select id="ia-provedor">
             <option value="gemini">Google Gemini (tem plano gratuito)</option>
             <option value="groq">Groq (tem plano gratuito, bom como reserva)</option>
+            <option value="openrouter">OpenRouter (modelos gratuitos, bom como reserva)</option>
+            <option value="openai">ChatGPT, da OpenAI (pago por uso)</option>
             <option value="claude">Claude, da Anthropic (pago por uso)</option>
           </select>
         </label>
         <label class="lembrar"><input type="checkbox" id="ia-ativa"> Usar IA nas comparações</label>
         <label class="campo" id="ia-chave-rotulo">Chave da API
-          <input type="password" id="ia-chave" autocomplete="off" spellcheck="false" placeholder="Cole a chave criada no Google AI Studio">
+          <input type="password" id="ia-chave" autocomplete="off" spellcheck="false" placeholder="Cole aqui a chave da API">
         </label>
         <label class="campo">Modelo
           <input type="text" id="ia-modelo" spellcheck="false">

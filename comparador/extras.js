@@ -285,3 +285,27 @@ export function juntarListas(locais, vindos) {
   }
   return { lista: [...mapa.values()], novos, atualizados };
 }
+
+// ---------- currículo em inglês ----------
+
+const PALAVRAS_EN = /\b(the|and|you|with|for|our|will|experience|skills|requirements|team|work|years|ability|strong|knowledge|we are|looking)\b/g;
+const PALAVRAS_PT = /\b(de|para|com|voce|experiencia|requisitos|equipe|trabalho|anos|conhecimento|vaga|empresa|nao|sao)\b/g;
+
+/** A vaga está em inglês? Conta palavras comuns de cada língua. */
+export function pareceIngles(texto) {
+  const t = normalizar(texto || "");
+  const en = (t.match(PALAVRAS_EN) || []).length;
+  const pt = (t.match(PALAVRAS_PT) || []).length;
+  return en >= 8 && en > pt * 1.5;
+}
+
+/** Troca os nomes das competências (do catálogo, em português) pelos nomes em inglês no currículo montado. */
+export function competenciasEmIngles(estrutura, mapa) {
+  const trocar = (n) => mapa[n] || n;
+  return {
+    ...estrutura,
+    secoes: estrutura.secoes.map((s) => (s.destaque
+      ? { ...s, linhas: s.linhas.map((l) => l.split(" · ").map(trocar).join(" · ")), destaque: s.destaque.map(trocar) }
+      : s)),
+  };
+}

@@ -442,3 +442,5 @@ textarea:focus, button:focus-visible, .botao-arquivo:focus-within {
 .retorno-treino h4 { margin: 12px 0 0; font-size: .86rem; }
 .nota-treino { font-weight: 700; color: var(--petroleo); margin: 10px 0 0; }
 .gravando { background: var(--vermelho) !important; color: #fff !important; border-color: var(--vermelho) !important; }
+.faixa-vagas { background: var(--petroleo); margin-top: 8px; }
+.prazo-dia { font-size: .8rem; font-weight: 700; color: var(--vermelho); margin-top: 2px; }

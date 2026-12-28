@@ -1,6 +1,6 @@
 import { Comparador, tituloDaVaga, extrairDados, compararSalario, montarResumo } from "./motor.js";
-import { analisarComIA, escreverComIA, perguntasComIA, avaliarRespostaComIA, linkedinComIA, frasesComIA, MODELOS_PADRAO } from "./ia.js";
-import { lembretesDe, quandoFalta, gerarICS, eventosDe, painelDaBusca, avaliarResposta, analisarLinkedin, montarFrase, juntarListas, somarDias } from "./extras.js";
+import { analisarComIA, escreverComIA, perguntasComIA, avaliarRespostaComIA, linkedinComIA, frasesComIA, traduzirCurriculoComIA, MODELOS_PADRAO } from "./ia.js";
+import { lembretesDe, quandoFalta, gerarICS, eventosDe, painelDaBusca, avaliarResposta, analisarLinkedin, montarFrase, juntarListas, somarDias, pareceIngles, competenciasEmIngles } from "./extras.js";
 import { sinaisDeGolpe, extrairCnpj, cnpjValido, consultarCnpj } from "./confianca.js";
 import { montarPdf, MODELOS, CORES, ESTILO_PADRAO } from "./pdf.js";
 import { detectarATS, verificarCurriculoATS, vagasSemelhantes, resumoReaproveitado, separarVagas, ranquearVagas } from "./ats.js";
@@ -43,7 +43,7 @@ function ajustes() {
 }
 /** Outra IA com chave salva, para usar se a escolhida falhar ou atingir o limite. */
 function reservaIA(a = ajustes()) {
-  const outro = ["gemini", "groq", "claude"].find((p) => p !== a.provedor && a.chaves[p]);
+  const outro = ["gemini", "groq", "openrouter", "openai", "claude"].find((p) => p !== a.provedor && a.chaves[p]);
   return outro ? { provedor: outro, chave: a.chaves[outro], modelo: a.modelos[outro] || MODELOS_PADRAO[outro] } : null;
 }
 function salvarAjustes(mudancas) {
@@ -471,7 +471,8 @@ async function candidatar(reg) {
   botao.disabled = true; botao.textContent = "Preparando o currículo...";
   try {
     const cv = textoDoCv(reg);
-    await gerarPdf(montarCurriculoAjustado({ texto: cv, resumo: resumoPadrao(reg).texto, resultado: reg.resultado, comparador }), reg.titulo, modeloAtual());
+    const pronto = curriculoParaPdf(reg, cv, null);
+    await gerarPdf(pronto.estrutura, reg.titulo, modeloAtual(), pronto.extra);
     marcarDoc(reg, "curriculo");
     if (reg.status === "salva") {
       reg.status = "candidatei";
@@ -1010,6 +1011,7 @@ async function desenharVagasDoDia() {
   if (filtroDia === "editais") { desenharEditais(editais); return; }
   const visiveis = todas.filter(passa);
   const boas = todas.filter((v) => (v.nota ?? 0) >= 70).length;
+  marcarVistas(todas);
   resumo.textContent = `${todas.length} vagas de ${dados.fontes?.join(" e ") || "sites de vagas"}, ${boas} com 70% ou mais de aderência. A porcentagem é uma estimativa pelo trecho da vaga: compare para ver a análise completa.`;
   for (const v of visiveis.slice(0, limiteDia)) {
     const li = el("li", "vaga-dia");
@@ -1018,6 +1020,8 @@ async function desenharVagasDoDia() {
     texto.append(el("div", "titulo", v.titulo));
     const info = el("div", "data", [v.empresa, v.local, v.publicada ? dataCurta(v.publicada) : ""].filter(Boolean).join(" · "));
     texto.append(info);
+    const prazoV = v.ia?.prazo || v.prazo;
+    if (prazoV) texto.append(el("div", "prazo-dia", `Inscrições até ${dataCurta(prazoV)}`));
     if (v.ia?.resumo) texto.append(el("p", "resumo-dia", v.ia.resumo));
     const etiquetasDia = [v.ia?.tipo && v.ia.tipo !== "Emprego" ? v.ia.tipo : "", v.ia?.escolaridade || "", v.ia?.modalidade || ""].filter(Boolean);
     if (etiquetasDia.length) { const c = el("div", "etiquetas"); for (const t of etiquetasDia) c.append(el("span", "etiqueta", t)); texto.append(c); }
@@ -1034,6 +1038,7 @@ async function desenharVagasDoDia() {
       const textoVaga = [v.titulo, [v.empresa, v.local].filter(Boolean).join(" · "), v.contrato, "", v.descricao, v.ia?.requisitos?.length ? `\nRequisitos: ${v.ia.requisitos.join(", ")}` : ""].filter((x) => x !== undefined).join("\n");
       const reg = novoRegistro(textoVaga, cv, v.link);
       reg.fonte = reg.fonte || v.fonte || "";
+      reg.prazo = reg.prazo || v.ia?.prazo || v.prazo || "";
       salvarRegistro(reg);
       abrirResultado(reg);
     });
@@ -1056,6 +1061,7 @@ function desenharEditais(editais) {
     const topo = el("div", "vaga-topo");
     const texto = el("div");
     texto.append(el("span", "mini status-proposta", e.tipo), el("div", "titulo", e.titulo), el("div", "data", [e.fonte, e.publicada ? dataCurta(e.publicada) : ""].filter(Boolean).join(" · ")));
+    if (e.prazo) texto.append(el("div", "prazo-dia", `Inscrições até ${dataCurta(e.prazo)}`));
     if (e.trecho) texto.append(el("div", "trecho-diario", `"${e.trecho}"`));
     topo.append(texto);
     const acoes = el("div", "acoes-dia");
@@ -1068,6 +1074,7 @@ function desenharEditais(editais) {
       if (!cv) { avisar("Salve um currículo primeiro"); return; }
       const reg = novoRegistro(`${e.titulo}\n${e.tipo}\nFonte: ${e.fonte}`, cv, e.link);
       reg.fonte = reg.fonte || e.fonte || "";
+      reg.prazo = reg.prazo || e.prazo || "";
       salvarRegistro(reg);
       avisar("Salvo no quadro. Cole o texto do edital em Comparar para ver os requisitos.");
       desenharVagasDoDia();
@@ -1083,6 +1090,41 @@ function desenharEditais(editais) {
   mais.textContent = `Mostrar mais (${editais.length - limiteDia})`;
 }
 $("dia-mais").addEventListener("click", () => { limiteDia += 10; desenharVagasDoDia(); });
+
+/** Vagas do dia com 70% ou mais que a pessoa ainda não viu na lista. */
+async function vagasNovasBoas() {
+  const dados = await carregarVagasDoDia();
+  const cvs = curriculos();
+  if (!dados.vagas?.length || !cvs.length || !comparador) return [];
+  const a = ajustes();
+  const vistas = new Set(a.vagasVistas || []);
+  return ranquearVagas(dados.vagas, cvs, comparador, { ocultas: a.vagasOcultas || [], jaComparadas: historico().map((h) => h.link) })
+    .filter((v) => (v.nota ?? 0) >= 70 && !v.comparada && !vistas.has(v.id));
+}
+function marcarVistas(vagas) {
+  const a = ajustes();
+  const vistas = new Set(a.vagasVistas || []);
+  const novas = vagas.map((v) => v.id).filter((id) => !vistas.has(id));
+  if (novas.length) salvarAjustes({ vagasVistas: [...(a.vagasVistas || []), ...novas].slice(-1500) });
+  $("faixa-vagas").hidden = true;
+}
+async function avisarVagasNovas() {
+  const novas = await vagasNovasBoas();
+  const faixa = $("faixa-vagas");
+  faixa.hidden = !novas.length;
+  if (!novas.length) return;
+  faixa.textContent = `${novas.length === 1 ? "1 vaga nova" : `${novas.length} vagas novas`} com 70% ou mais de aderência ao seu currículo. Toque para ver.`;
+  const a = ajustes();
+  if (a.avisos && a.ultimoAvisoVagas !== hoje() && "Notification" in window && Notification.permission === "granted") {
+    const corpo = novas.slice(0, 3).map((v) => `${v.nota}% · ${v.titulo}`).join("\n");
+    try {
+      const reg = await navigator.serviceWorker?.ready;
+      if (reg?.showNotification) await reg.showNotification(`${novas.length} vagas novas para você`, { body: corpo, tag: "vagas", icon: "icone-192.png" });
+      salvarAjustes({ ultimoAvisoVagas: hoje() });
+    } catch { /* sem permissão para notificar */ }
+  }
+}
+$("faixa-vagas").addEventListener("click", () => { filtroDia = "compativeis"; mostrar("historico"); });
 
 // ---------- quadro de candidaturas ----------
 let vista = "lista";
@@ -1239,6 +1281,17 @@ function desenharMercado() {
 }
 
 // ---------- candidatar-se: PDF, mensagem, carta, entrevista ----------
+/** Tradução guardada na vaga, se ainda vale para o texto atual do currículo. */
+const traducaoValida = (reg, cv) => (reg.cvEn && reg.cvEn.base === cv ? reg.cvEn : null);
+/** Estrutura do PDF no idioma escolhido para a vaga (português, ou inglês se já traduzido). */
+function curriculoParaPdf(reg, cv, resumo) {
+  const en = reg.idiomaCv === "en" ? traducaoValida(reg, cv) : null;
+  if (en) {
+    const r = resumo ?? reg.textos?.resumoPdfEn ?? en.resumo;
+    return { estrutura: competenciasEmIngles(montarCurriculoAjustado({ texto: en.texto, resumo: r, resultado: reg.resultado, comparador }), en.competencias), extra: { idioma: "en" }, ingles: true };
+  }
+  return { estrutura: montarCurriculoAjustado({ texto: cv, resumo: resumo ?? resumoPadrao(reg).texto, resultado: reg.resultado, comparador }), extra: {}, ingles: false };
+}
 let ferramentaAberta = null;
 function textoDoCv(registro) {
   return curriculos().find((c) => c.id === registro.cvId)?.texto || $("curriculo").value;
@@ -1286,6 +1339,42 @@ function abrirFerramenta(tipo) {
 
   if (tipo === "pdf") {
     const padrao = resumoPadrao(reg);
+    const en = traducaoValida(reg, cv);
+    const ingles = reg.idiomaCv === "en" && en;
+    const idiomas = el("div", "seletor");
+    for (const [id, nomeIdioma] of [["pt", "Português"], ["en", "Inglês"]]) {
+      const b = el("button", `chip pequeno ${(id === "en") === Boolean(reg.idiomaCv === "en") ? "ativo" : ""}`, nomeIdioma);
+      b.addEventListener("click", () => { reg.idiomaCv = id; salvarRegistro(reg); abrirFerramenta("pdf"); });
+      idiomas.append(b);
+    }
+    painel.append(el("p", "rotulo-campo", "Idioma do currículo"), idiomas);
+    if (pareceIngles(reg.vaga) && reg.idiomaCv !== "en") painel.append(el("p", "aviso", "Esta vaga está em inglês. Envie o currículo em inglês: toque em Inglês."));
+    if (reg.idiomaCv === "en" && !en) {
+      const caixa = el("div", "aviso");
+      if (reg.cvEn) caixa.append(el("p", null, "Seu currículo mudou depois da tradução. Traduza de novo para ficar igual."));
+      caixa.append(el("p", null, temIA()
+        ? "A IA traduz o seu currículo e o resumo para o inglês, sem acrescentar nada. Os títulos das seções e as competências também vão para o inglês."
+        : "Para traduzir, ligue a IA em Ajustes (Gemini, Groq e OpenRouter são gratuitos)."));
+      if (temIA()) {
+        const traduzir = el("button", "botao-principal pequeno", "Traduzir com IA");
+        traduzir.addEventListener("click", async () => {
+          const a = ajustes();
+          traduzir.disabled = true; traduzir.textContent = "Traduzindo...";
+          const nomesComp = [...reg.resultado.obrigatoriosAtendidos, ...reg.resultado.desejaveisAtendidos, ...reg.resultado.outrasDoCurriculo];
+          try {
+            const t = await traduzirCurriculoComIA({ provedor: a.provedor, reserva: reservaIA(a), chave: a.chave, modelo: a.modelo, curriculo: cv, resumo: reg.textos?.resumoPdf ?? padrao.texto, competencias: nomesComp });
+            reg.cvEn = { base: cv, texto: t.texto, competencias: t.competencias, resumo: t.resumo };
+            if (reg.textos?.resumoPdfEn) delete reg.textos.resumoPdfEn;
+            salvarRegistro(reg);
+            avisar("Currículo traduzido. Confira a prévia antes de enviar.");
+            abrirFerramenta("pdf");
+          } catch (erro) { avisar(erro instanceof TypeError ? "Sem conexão com a IA" : erro.message); traduzir.disabled = false; traduzir.textContent = "Traduzir com IA"; }
+        });
+        caixa.append(traduzir);
+      }
+      painel.append(caixa);
+      return;
+    }
     const escolha = el("div", "galeria");
     for (const m of MODELOS) {
       const c = el("button", `cartao-modelo ${modeloAtual() === m.id ? "ativo" : ""}`);
@@ -1296,32 +1385,37 @@ function abrirFerramenta(tipo) {
     }
     painel.append(el("p", "rotulo-campo", "Modelo (fica salvo para os próximos)"), escolha);
     const caixaPrevia = el("div", "previa");
-    const atualizarPrevia = () => previa(caixaPrevia, montarCurriculoAjustado({ texto: cv, resumo: reg.textos?.resumoPdf ?? padrao.texto, resultado: reg.resultado, comparador }), modeloAtual());
+    const chaveResumo = ingles ? "resumoPdfEn" : "resumoPdf";
+    const resumoInicial = ingles ? (reg.textos?.resumoPdfEn ?? en.resumo) : padrao.texto;
+    const campo = el("label", "campo", ingles ? "Resumo profissional em inglês (vai no topo do PDF)" : "Resumo profissional que vai no topo do PDF");
+    const area = el("textarea");
+    const atualizarPrevia = () => { const p = curriculoParaPdf(reg, cv, area.value); previa(caixaPrevia, p.estrutura, modeloAtual(), p.extra); };
     const estilo = el("details", "estilo-painel");
     estilo.append(el("summary", null, "Cor, fonte, espaçamento e foto"));
     const caixaEstilo = el("div");
     desenharEstilo(caixaEstilo, atualizarPrevia);
     estilo.append(caixaEstilo);
     painel.append(estilo);
-    const campo = el("label", "campo", "Resumo profissional que vai no topo do PDF");
-    const area = el("textarea");
     area.rows = 5;
-    area.value = padrao.texto;
-    area.addEventListener("change", () => guardarTexto(reg, "resumoPdf", area.value));
+    area.value = resumoInicial;
+    area.addEventListener("change", () => guardarTexto(reg, chaveResumo, area.value));
     campo.append(area);
-    if (padrao.origem) campo.append(el("span", "origem", padrao.origem));
-    const estrutura = montarCurriculoAjustado({ texto: cv, resumo: "", resultado: reg.resultado, comparador });
+    if (padrao.origem && !ingles) campo.append(el("span", "origem", padrao.origem));
+    const estrutura = curriculoParaPdf(reg, cv, "").estrutura;
     area.addEventListener("change", atualizarPrevia);
-    painel.append(campo, el("p", "dica", "As competências pedidas pela vaga que você tem vêm primeiro. Experiência, formação e projetos ficam como estão no seu currículo."));
+    painel.append(campo, el("p", "dica", ingles
+      ? "Tradução feita pela IA a partir do seu currículo, sem acrescentar nada. Leia com atenção: cargos e cursos traduzidos são os pontos que mais pedem revisão."
+      : "As competências pedidas pela vaga que você tem vêm primeiro. Experiência, formação e projetos ficam como estão no seu currículo."));
     painel.append(caixaPrevia);
     atualizarPrevia();
     if (estrutura.semTitulos) painel.append(el("p", "aviso", "Não encontrei títulos de seção no seu currículo (como Experiência ou Formação). O PDF vai ter o texto na ordem original."));
     botao("Gerar PDF", "botao-principal pequeno", async (e) => {
       e.target.disabled = true; e.target.textContent = "Gerando...";
-      try { await gerarPdf(montarCurriculoAjustado({ texto: cv, resumo: area.value, resultado: reg.resultado, comparador }), reg.titulo, modeloAtual()); marcarDoc(reg, "curriculo"); avisar("PDF pronto"); }
+      try { const p = curriculoParaPdf(reg, cv, area.value); await gerarPdf(p.estrutura, reg.titulo, modeloAtual(), p.extra); marcarDoc(reg, "curriculo"); avisar("PDF pronto"); }
       catch (erro) { console.error(erro); avisar(navigator.onLine ? "Não consegui gerar o PDF" : "Sem internet, o gerador de PDF só funciona se já foi usado antes"); }
       finally { e.target.disabled = false; e.target.textContent = "Gerar PDF"; }
     });
+    if (ingles) botao("Traduzir de novo", "link", () => { reg.cvEn = null; salvarRegistro(reg); abrirFerramenta("pdf"); });
     painel.append(botoes);
     return;
   }
@@ -1557,11 +1651,11 @@ function desenharEstilo(caixa, aoMudar) {
 }
 
 /** Desenha a primeira página do PDF numa imagem, para ver antes de baixar. */
-async function previa(alvo, cv, modelo) {
+async function previa(alvo, cv, modelo, extra = {}) {
   alvo.replaceChildren(el("p", "carregando", "Montando a prévia..."));
   try {
     const JsPDF = await carregarJsPDF();
-    const doc = await montarPdf(JsPDF, cv, modelo, lerFonte, estiloAtual());
+    const doc = await montarPdf(JsPDF, cv, modelo, lerFonte, { ...estiloAtual(), ...extra });
     const pdfjs = await import(`${PDFJS}/pdf.min.mjs`);
     pdfjs.GlobalWorkerOptions.workerSrc = `${PDFJS}/pdf.worker.min.mjs`;
     const pdf = await pdfjs.getDocument({ data: doc.output("arraybuffer") }).promise;
@@ -1583,9 +1677,9 @@ async function previa(alvo, cv, modelo) {
 }
 
 /** Currículo em PDF no modelo escolhido (ver pdf.js). */
-async function gerarPdf(cv, tituloVaga, modelo = "moderno") {
+async function gerarPdf(cv, tituloVaga, modelo = "moderno", extra = {}) {
   const JsPDF = await carregarJsPDF();
-  const doc = await montarPdf(JsPDF, cv, modelo, lerFonte, estiloAtual());
+  const doc = await montarPdf(JsPDF, cv, modelo, lerFonte, { ...estiloAtual(), ...extra });
   const limpar = (t) => t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40);
   doc.save(`Curriculo_${limpar(cv.nome)}_${limpar(tituloVaga)}.pdf`);
 }
@@ -1670,14 +1764,17 @@ const PROVEDORES = {
   gemini: { site: "aistudio.google.com/apikey", url: "https://aistudio.google.com/apikey", empresa: "o Google", extra: ". Ela fica guardada só neste aparelho.", aviso: "No plano gratuito, o Google pode usar o conteúdo para melhorar os produtos dele." },
   groq: { site: "console.groq.com/keys", url: "https://console.groq.com/keys", empresa: "a Groq", extra: ". Plano gratuito, sem cartão, com limite de pedidos por dia. A chave fica guardada só neste aparelho.", aviso: "O plano gratuito tem limite de pedidos por minuto e por dia; passando dele, o app tenta a outra IA salva." },
   claude: { site: "console.anthropic.com", url: "https://console.anthropic.com/settings/keys", empresa: "a Anthropic", extra: ". A API do Claude é paga por uso: é preciso colocar créditos na conta. A chave fica guardada só neste aparelho.", aviso: "Cada análise gasta um pouco dos créditos da sua conta." },
+  openai: { site: "platform.openai.com/api-keys", url: "https://platform.openai.com/api-keys", empresa: "a OpenAI", extra: ". A API do ChatGPT é paga por uso e separada da assinatura do ChatGPT: é preciso colocar créditos na conta. A chave fica guardada só neste aparelho.", aviso: "Cada análise gasta um pouco dos créditos da sua conta." },
+  openrouter: { site: "openrouter.ai/keys", url: "https://openrouter.ai/keys", empresa: "o OpenRouter (que repassa para o modelo gratuito escolhido)", extra: ". Os modelos gratuitos não pedem cartão, com limite de cerca de 50 pedidos por dia. A chave fica guardada só neste aparelho.", aviso: "O modelo \"openrouter/free\" escolhe sozinho um modelo gratuito; a qualidade varia, por isso é melhor como reserva." },
 };
+const NOMES_IA = { gemini: "Gemini", groq: "Groq", claude: "Claude", openai: "ChatGPT", openrouter: "OpenRouter" };
 function desenharProvedor(p) {
   const info = PROVEDORES[p] || PROVEDORES.gemini;
   const link = el("a", null, info.site);
   link.href = info.url; link.target = "_blank"; link.rel = "noopener";
   $("ia-onde-criar").replaceChildren("Crie a chave em ", link, info.extra);
   const a = ajustes();
-  const salvas = Object.keys(a.chaves).filter((k) => a.chaves[k]).map((k) => ({ gemini: "Gemini", groq: "Groq", claude: "Claude" }[k]));
+  const salvas = Object.keys(a.chaves).filter((k) => a.chaves[k]).map((k) => NOMES_IA[k] || k);
   $("ia-aviso").textContent = `Com a IA ligada, o texto da vaga e do currículo vai para ${info.empresa}. Antes do envio, o app tira e-mail, telefone, CPF e links. ${info.aviso}${salvas.length > 1 ? ` Chaves salvas: ${salvas.join(", ")}. Se uma falhar, o app usa a outra.` : ""}`;
 }
 $("ia-provedor").addEventListener("change", () => {
@@ -1712,7 +1809,7 @@ $("apagar-chave").addEventListener("click", () => {
 function atualizarPrivacidade() {
   const a = ajustes();
   $("privacidade").textContent = a.iaAtiva && a.chave
-    ? `IA ligada: a vaga e o currículo, sem contatos, vão para ${{ claude: "a Anthropic (Claude)", groq: "a Groq", gemini: "o Google Gemini" }[a.provedor] || "o Google Gemini"}. Desligue em Ajustes.`
+    ? `IA ligada: a vaga e o currículo, sem contatos, vão para ${{ claude: "a Anthropic (Claude)", groq: "a Groq", gemini: "o Google Gemini", openai: "a OpenAI (ChatGPT)", openrouter: "o OpenRouter" }[a.provedor] || "o Google Gemini"}. Desligue em Ajustes.`
     : "A comparação é feita no seu aparelho. Nenhum texto é enviado para a internet.";
 }
 
@@ -1800,4 +1897,5 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
   desenharBusca();
   desenharLembretes();
   atualizarPrivacidade();
+  avisarVagasNovas();
 })();
