@@ -139,6 +139,8 @@ export function linksBusca(termo, { onde = "remoto", uf = "", cidade = "", contr
   links.push({ site: "Catho", url: noSite("catho.com.br") });
   if (onde === "remoto") links.push({ site: "Remotar", url: google(`site:remotar.com.br ${t}`) });
   // Sites fortes em vagas locais (lojas, comércio, serviços), úteis para quem procura na própria cidade.
+  // No Maranhão, as vagas do SINE são divulgadas pela SETRES (Secretaria do Trabalho).
+  if (onde === "local" && uf === "MA") links.push({ site: "SINE-MA (SETRES)", url: google(`SETRES SINE Maranhão vagas de emprego ${cidade.trim() || "São Luís"} esta semana`) });
   if (onde === "local" && (cidade.trim() || estado)) {
     links.push({ site: "Empregos.com.br", url: noSite(`empregos.com.br ${cidade.trim() || estado}`) });
     links.push({ site: "OLX Vagas", url: uf ? `https://www.olx.com.br/vagas-de-emprego/estado-${uf.toLowerCase()}?q=${encodeURIComponent(termo.trim())}` : noSite("olx.com.br/vagas-de-emprego") });
@@ -155,6 +157,7 @@ export function linksBusca(termo, { onde = "remoto", uf = "", cidade = "", contr
     links.push({ site: "IEL Carreiras", url: "https://www.ielcarreiras.com.br/" });
     links.push({ site: "Super Estágios", url: "https://www.superestagios.com.br/" });
     links.push({ site: "Nube", url: "https://www.nube.com.br/" });
+    links.push({ site: "Agiel", url: "https://www.agiel.com.br/site/vagas" });
   }
   if (contrato === "Jovem aprendiz") {
     const regiao = estado || "";
@@ -184,6 +187,11 @@ export function linksEditais(termo, { onde = "brasil", uf = "", cidade = "", con
   if (contrato === "Processo seletivo") links.push({ site: "Senac, Senai, Sesc e IEL", url: google(`processo seletivo (Senac OR Senai OR Sesc OR Sesi OR IEL) ${lugar} ${ano}`.replace(/\s+/g, " ")) });
   if (contrato === "Mestrado ou doutorado") links.push({ site: "Editais em PDF", url: google(`${base} filetype:pdf`) });
   if (contrato === "Bolsa") links.push({ site: "Chamadas CNPq", url: google(`chamada pública CNPq bolsa ${termo} ${ano}`) });
+  // Fundação de amparo e secretaria de ciência do Maranhão: bolsas de pesquisa, inovação e apoio técnico por edital.
+  if ((contrato === "Bolsa" || contrato === "Processo seletivo") && (uf === "MA" || /maranh|s[aã]o lu[ií]s/i.test(lugar))) {
+    links.push({ site: "FAPEMA", url: google(`FAPEMA edital bolsa ${termo} ${ano}`) });
+    links.push({ site: "SECTI-MA", url: google(`SECTI Maranhão edital bolsa seleção ${ano}`) });
+  }
   return links;
 }
 

@@ -80,6 +80,22 @@
     {
       "tipo": "Processo seletivo",
       "busca": "Senai Sesi Maranhão processo seletivo"
+    },
+    {
+      "tipo": "Bolsa",
+      "busca": "FAPEMA edital bolsa inscrições abertas"
+    },
+    {
+      "tipo": "Bolsa",
+      "busca": "SECTI Maranhão edital bolsa seleção"
+    },
+    {
+      "tipo": "Vagas em São Luís",
+      "busca": "SETRES SINE São Luís vagas de emprego"
+    },
+    {
+      "tipo": "Estágio",
+      "busca": "Agiel vagas de estágio Maranhão"
     }
   ],
   "dias_editais": 21,
