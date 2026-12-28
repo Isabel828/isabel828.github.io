@@ -845,6 +845,7 @@ function desenharEditais(editais) {
     const topo = el("div", "vaga-topo");
     const texto = el("div");
     texto.append(el("span", "mini status-proposta", e.tipo), el("div", "titulo", e.titulo), el("div", "data", [e.fonte, e.publicada ? dataCurta(e.publicada) : ""].filter(Boolean).join(" · ")));
+    if (e.trecho) texto.append(el("div", "trecho-diario", `"${e.trecho}"`));
     topo.append(texto);
     const acoes = el("div", "acoes-dia");
     const abrir = el("a", "botao-secundario pequeno", "Abrir");

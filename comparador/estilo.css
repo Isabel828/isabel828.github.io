@@ -391,3 +391,5 @@ textarea:focus, button:focus-visible, .botao-arquivo:focus-within {
 .empresa-situacao.bom { color: var(--verde); }
 .empresa-situacao.perigo { color: var(--vermelho); }
 .resumo-dia { margin: 4px 0 0; font-size: .84rem; color: var(--texto); } .vaga-dia .etiquetas { margin-top: 4px; }
+
+.trecho-diario { font-size: .82rem; color: var(--texto); opacity: .8; margin-top: .25rem; font-style: italic; }
