@@ -1,0 +1,287 @@
+// Candidatura passo a passo e ajuste do currículo com IA, abertos como uma folha por cima da vaga.
+// As dependências que ficam em app.js (gerar PDF, abrir ferramentas, textos prontos) chegam por "deps".
+import { el, avisar, copiar, ajustes, salvarRegistro, hoje, temIA, reservaIA } from "./base.js";
+import { detectarATS, contaDaPlataforma } from "./ats.js";
+import { restaurarContatos, competenciasNovas } from "./candidatura.js";
+import { ajustarCurriculoComIA } from "./ia.js";
+
+/** Folha de tela cheia no celular e janela no computador. Fecha com Esc, com "Fechar" ou tocando fora. */
+function abrirFolha(titulo, aoFechar = () => {}) {
+  const fundo = el("div", "folha-fundo");
+  const folha = el("div", "folha");
+  folha.setAttribute("role", "dialog");
+  folha.setAttribute("aria-modal", "true");
+  folha.setAttribute("aria-label", titulo);
+  const topo = el("div", "folha-topo");
+  const fechar = el("button", "link", "Fechar");
+  topo.append(el("h2", null, titulo), fechar);
+  const corpo = el("div", "folha-corpo");
+  folha.append(topo, corpo);
+  fundo.append(folha);
+  document.body.append(fundo);
+  document.body.classList.add("com-folha");
+  const sair = () => { fundo.remove(); document.body.classList.remove("com-folha"); aoFechar(); };
+  fechar.addEventListener("click", sair);
+  fundo.addEventListener("click", (e) => { if (e.target === fundo) sair(); });
+  fundo.addEventListener("keydown", (e) => { if (e.key === "Escape") sair(); });
+  setTimeout(() => fechar.focus(), 0);
+  return { corpo, sair };
+}
+
+const link = (texto, url, classe = "botao-secundario pequeno") => {
+  const a = el("a", classe, texto);
+  a.href = url;
+  a.target = "_blank";
+  a.rel = "noopener";
+  return a;
+};
+
+function buscasDaVaga(reg) {
+  const termo = `${reg.titulo}${reg.empresa ? ` ${reg.empresa}` : ""}`;
+  const q = encodeURIComponent(termo);
+  return [
+    ["Google", `https://www.google.com/search?q=${encodeURIComponent(`vaga "${reg.titulo}" ${reg.empresa || ""}`.trim())}&ibp=htl;jobs`],
+    ["LinkedIn", `https://www.linkedin.com/jobs/search/?keywords=${q}`],
+    ["Gupy", `https://portal.gupy.io/job-search/term=${q}`],
+    ["Indeed", `https://br.indeed.com/jobs?q=${q}`],
+  ];
+}
+
+/**
+ * Candidatura em etapas: currículo, vaga, conta na plataforma, formulário, mensagem e concluir.
+ * Cada etapa pode ser marcada como feita; o progresso fica guardado na vaga.
+ */
+export function abrirCandidatura(reg, deps) {
+  const { corpo, sair } = abrirFolha(`Candidatar-se: ${reg.titulo}`, deps.aoFechar);
+  reg.passos = reg.passos || {};
+  const marcar = (id, feito = true) => { reg.passos[id] = feito ? hoje() : null; salvarRegistro(reg); };
+
+  const desenhar = () => {
+    corpo.replaceChildren();
+    const sistema = detectarATS(reg.link || "", reg.vaga);
+    const conta = sistema ? contaDaPlataforma(sistema.nome) : null;
+    const etapas = [];
+
+    // 1. Currículo
+    etapas.push(["curriculo", "Currículo para esta vaga", (caixa) => {
+      const ia = reg.cvIA && reg.usarCvIA && reg.cvIA.base === deps.cv;
+      caixa.append(el("p", null, ia
+        ? "Vai a versão ajustada com IA para esta vaga."
+        : `Aderência de ${deps.nota(reg)}% aos requisitos. As competências que a vaga pede e você tem vão em destaque.`));
+      const b = el("div", "acoes-painel");
+      const baixar = el("button", "botao-principal pequeno", reg.passos.curriculo ? "Baixar de novo" : "Baixar o PDF");
+      baixar.addEventListener("click", async () => {
+        baixar.disabled = true; baixar.textContent = "Gerando...";
+        try { await deps.baixarPdf(reg); marcar("curriculo"); desenhar(); } catch { avisar("Não consegui gerar o PDF"); baixar.disabled = false; }
+      });
+      const ajustar = el("button", "botao-secundario pequeno", ia ? "Ver o ajuste da IA" : "Ajustar com IA");
+      ajustar.addEventListener("click", () => { sair(); abrirAjusteIA(reg, deps); });
+      const modelo = el("button", "link", "Mudar modelo, cor ou idioma");
+      modelo.addEventListener("click", () => { sair(); deps.abrirFerramenta("pdf"); });
+      b.append(baixar, ajustar, modelo);
+      caixa.append(b);
+    }]);
+
+    // 2. Vaga
+    etapas.push(["vaga", "Abrir a vaga", (caixa) => {
+      if (reg.link) {
+        caixa.append(el("p", null, `A vaga abre ${sistema ? `na ${sistema.nome}` : "no site onde ela foi publicada"}. Anexe o PDF que você baixou.`));
+        const a = link(sistema ? `Abrir a vaga na ${sistema.nome}` : "Abrir a vaga", reg.link, "botao-principal pequeno");
+        a.addEventListener("click", () => { marcar("vaga"); setTimeout(desenhar, 300); });
+        caixa.append(a);
+      } else {
+        caixa.append(el("p", null, "Esta vaga não tem link salvo. Cole o link, ou procure a vaga pelo título nos sites abaixo e copie o endereço."));
+      }
+      const campo = el("label", "campo", reg.link ? "Link da vaga" : "Cole o link da vaga");
+      const entrada = el("input");
+      entrada.type = "url";
+      entrada.placeholder = "https://...";
+      entrada.value = reg.link || "";
+      entrada.addEventListener("change", () => { reg.link = entrada.value.trim(); salvarRegistro(reg); deps.aoMudarLink?.(reg); desenhar(); });
+      campo.append(entrada);
+      caixa.append(campo);
+      if (!reg.link) {
+        const buscas = el("div", "acoes-painel");
+        for (const [nome, url] of buscasDaVaga(reg)) buscas.append(link(`Procurar no ${nome}`, url));
+        caixa.append(buscas);
+      }
+    }]);
+
+    // 3. Conta na plataforma
+    etapas.push(["conta", conta ? `Entrar ou criar conta na ${sistema.nome}` : "Entrar ou criar conta no site", (caixa) => {
+      if (conta) {
+        caixa.append(el("p", null, conta.passo));
+        const b = el("div", "acoes-painel");
+        b.append(link(`Entrar na ${sistema.nome}`, conta.entrar, "botao-principal pequeno"));
+        if (conta.criar !== conta.entrar) b.append(link("Criar conta", conta.criar));
+        caixa.append(b);
+        if (sistema.dicas?.length) caixa.append(el("p", "dica", sistema.dicas[0]));
+      } else {
+        caixa.append(el("p", null, reg.link
+          ? "Se o site pedir, entre ou crie a sua conta com o mesmo e-mail do currículo. Muitas empresas usam um sistema próprio, com cadastro rápido na página da vaga."
+          : "Quando você colar o link, o app reconhece a plataforma (Gupy, LinkedIn, Indeed, InfoJobs, Catho, Vagas.com e outras) e mostra onde entrar ou criar a conta."));
+      }
+      caixa.append(el("p", "dica", "O login e a senha são seus: o app só abre a página e não guarda nem digita senha."));
+    }]);
+
+    // 4. Formulário
+    etapas.push(["formulario", "Preencher o formulário", (caixa) => {
+      caixa.append(el("p", null, "Respostas prontas para as perguntas mais comuns. Toque para copiar e cole no formulário."));
+      const lista = el("div", "respostas-rapidas");
+      for (const r of deps.respostas(reg)) {
+        const b = el("button", "resposta-rapida");
+        b.append(el("strong", null, r.pergunta), el("span", null, r.texto.length > 110 ? `${r.texto.slice(0, 107)}...` : r.texto));
+        b.addEventListener("click", () => {
+          copiar(r.texto, /\[[^\]]+\]/.test(r.texto) ? "Copiada. Complete o que está entre colchetes." : "Resposta copiada");
+          marcar("formulario");
+        });
+        lista.append(b);
+      }
+      const todas = el("button", "link", "Ver e editar todas as respostas");
+      todas.addEventListener("click", () => { sair(); deps.abrirFerramenta("formulario"); });
+      caixa.append(lista, todas);
+    }]);
+
+    // 5. Mensagem
+    etapas.push(["mensagem", "Mandar mensagem ao recrutador", (caixa) => {
+      caixa.append(el("p", null, "Opcional, mas aumenta a chance de ser visto: mande pelo LinkedIn ou pelo e-mail da vaga."));
+      const b = el("div", "acoes-painel");
+      const c = el("button", "botao-secundario pequeno", "Copiar mensagem");
+      c.addEventListener("click", () => { copiar(deps.mensagem(reg), "Mensagem copiada"); marcar("mensagem"); desenhar(); });
+      const editar = el("button", "link", "Editar a mensagem");
+      editar.addEventListener("click", () => { sair(); deps.abrirFerramenta("mensagem"); });
+      b.append(c, editar);
+      caixa.append(b);
+    }]);
+
+    // 6. Concluir
+    etapas.push(["enviada", "Marcar como enviada", (caixa) => {
+      const ja = reg.status && reg.status !== "salva";
+      caixa.append(el("p", null, ja
+        ? "Candidatura registrada. O app lembra de cobrar retorno em 7 dias."
+        : "Depois de enviar no site, marque aqui: o app guarda a data e lembra de cobrar retorno em 7 dias."));
+      if (!ja) {
+        const b = el("button", "botao-principal", "Já enviei a candidatura");
+        b.addEventListener("click", () => { deps.marcarCandidatei(reg); marcar("enviada"); avisar("Candidatura registrada"); desenhar(); });
+        caixa.append(b);
+      }
+    }]);
+
+    const feitos = etapas.filter(([id]) => reg.passos[id] || (id === "enviada" && reg.status && reg.status !== "salva")).length;
+    const progresso = el("div", "progresso-candidatura");
+    const barra = el("div", "barra");
+    const cheia = el("span");
+    cheia.style.width = `${(100 * feitos) / etapas.length}%`;
+    barra.append(cheia);
+    progresso.append(el("span", null, `${feitos} de ${etapas.length} etapas`), barra);
+    corpo.append(progresso);
+
+    const ol = el("ol", "etapas");
+    etapas.forEach(([id, titulo, montar]) => {
+      const feito = Boolean(reg.passos[id]) || (id === "enviada" && reg.status && reg.status !== "salva");
+      const li = el("li", `etapa ${feito ? "feita" : ""}`);
+      const cab = el("div", "etapa-topo");
+      const check = el("button", "etapa-check");
+      check.setAttribute("aria-pressed", String(feito));
+      check.setAttribute("aria-label", feito ? `${titulo}: feito. Toque para desmarcar` : `Marcar ${titulo} como feito`);
+      check.textContent = feito ? "✓" : "";
+      check.addEventListener("click", () => { if (id === "enviada" && !feito) deps.marcarCandidatei(reg); marcar(id, !feito); desenhar(); });
+      cab.append(check, el("h3", null, titulo));
+      const caixa = el("div", "etapa-corpo");
+      montar(caixa);
+      li.append(cab, caixa);
+      ol.append(li);
+    });
+    corpo.append(ol);
+  };
+  desenhar();
+}
+
+/** Ajuste do currículo com IA para a vaga: mostra o que mudou e a nova aderência antes de usar no PDF. */
+export function abrirAjusteIA(reg, deps) {
+  const { corpo, sair } = abrirFolha("Ajustar o currículo com IA", deps.aoFechar);
+  const cv = deps.cv;
+  const desenhar = () => {
+    corpo.replaceChildren();
+    if (!temIA()) {
+      corpo.append(
+        el("p", null, "Para ajustar com IA, ligue a IA em Ajustes com uma chave gratuita (Gemini, Groq ou OpenRouter). Leva uns 2 minutos e não precisa de cartão."),
+        el("p", "dica", "Sem IA, o app já monta o PDF com as competências da vaga em destaque e o resumo para a vaga."),
+      );
+      const ir = el("button", "botao-principal", "Ligar a IA em Ajustes");
+      ir.addEventListener("click", () => { sair(); deps.irParaAjustes(); });
+      corpo.append(ir);
+      return;
+    }
+    const pronto = reg.cvIA && reg.cvIA.base === cv ? reg.cvIA : null;
+    if (!pronto) {
+      corpo.append(
+        el("p", null, "A IA reescreve o seu currículo para esta vaga: destaca o que a vaga pede e você já tem, usa as palavras da vaga e deixa os itens mais diretos."),
+        el("p", "dica", "Ela não acrescenta nada que não esteja no seu currículo. Se aparecer uma competência ou um número novo, o app recusa o ajuste."),
+      );
+      const ir = el("button", "botao-principal", "Ajustar agora");
+      ir.addEventListener("click", async () => {
+        const a = ajustes();
+        ir.disabled = true; ir.textContent = "Ajustando... (uns 20 segundos)";
+        try {
+          const r = await ajustarCurriculoComIA({
+            provedor: a.provedor, reserva: reservaIA(a), chave: a.chave, modelo: a.modelo, curriculo: cv, vaga: reg.vaga,
+            atendidos: [...reg.resultado.obrigatoriosAtendidos, ...reg.resultado.desejaveisAtendidos],
+            faltando: [...reg.resultado.obrigatoriosFaltando, ...reg.resultado.desejaveisFaltando],
+          });
+          const texto = restaurarContatos(cv, r.texto);
+          const inventadas = competenciasNovas(cv, texto, deps.comparador);
+          if (inventadas.length) throw new Error(`A IA colocou ${inventadas.join(", ")}, que não está no seu currículo. Ajuste recusado: tente de novo.`);
+          reg.cvIA = { base: cv, texto, resumo: r.resumo, mudancas: r.mudancas, quando: hoje() };
+          reg.usarCvIA = true;
+          salvarRegistro(reg);
+          desenhar();
+        } catch (erro) {
+          avisar(erro instanceof TypeError ? "Sem conexão com a IA" : erro.message);
+          ir.disabled = false; ir.textContent = "Ajustar agora";
+        }
+      });
+      corpo.append(ir);
+      return;
+    }
+    const antes = deps.nota(reg);
+    const depois = deps.notaCom(reg, pronto.texto);
+    const placar = el("div", "antes-depois");
+    for (const [rot, n] of [["Antes", antes], ["Depois do ajuste", depois]]) {
+      const b = el("div", "numero");
+      b.append(el("strong", null, `${n}%`), el("span", null, rot));
+      placar.append(b);
+    }
+    corpo.append(placar, el("p", "dica", "Aderência aos requisitos obrigatórios. Sobe quando a IA passa a usar as palavras da vaga para o que você já tem."));
+    if (pronto.mudancas.length) {
+      corpo.append(el("h3", "subtitulo", "O que a IA mudou"));
+      const ul = el("ul", "checklist");
+      for (const m of pronto.mudancas) ul.append(el("li", "ok", m));
+      corpo.append(ul);
+    }
+    if (pronto.resumo) corpo.append(el("h3", "subtitulo", "Resumo para esta vaga"), el("p", "texto-sugestao", pronto.resumo));
+    const campo = el("label", "campo", "Currículo ajustado (revise e edite se quiser)");
+    const area = el("textarea");
+    area.rows = 14;
+    area.value = pronto.texto;
+    area.addEventListener("change", () => { reg.cvIA.texto = area.value; salvarRegistro(reg); });
+    campo.append(area);
+    corpo.append(campo);
+    const usar = el("label", "lembrar");
+    const caixa = el("input");
+    caixa.type = "checkbox";
+    caixa.checked = reg.usarCvIA !== false;
+    caixa.addEventListener("change", () => { reg.usarCvIA = caixa.checked; salvarRegistro(reg); });
+    usar.append(caixa, " Usar esta versão no PDF desta vaga");
+    const b = el("div", "acoes-painel");
+    const baixar = el("button", "botao-principal pequeno", "Baixar o PDF ajustado");
+    baixar.addEventListener("click", async () => { reg.usarCvIA = true; caixa.checked = true; salvarRegistro(reg); await deps.baixarPdf(reg); });
+    const seguir = el("button", "botao-secundario pequeno", "Continuar a candidatura");
+    seguir.addEventListener("click", () => { sair(); abrirCandidatura(reg, deps); });
+    const refazer = el("button", "link", "Ajustar de novo");
+    refazer.addEventListener("click", () => { reg.cvIA = null; salvarRegistro(reg); desenhar(); });
+    b.append(baixar, seguir, refazer);
+    corpo.append(usar, b);
+  };
+  desenhar();
+}

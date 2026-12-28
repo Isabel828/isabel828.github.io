@@ -177,3 +177,44 @@ export function idiomaDaVaga(texto) {
   return "pt";
 }
 export { ES as PALAVRAS_ES };
+
+// ---------- ajuste do currículo com IA ----------
+
+const CONTATO = /@|\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}|linkedin|github|portf[oó]lio|https?:\/\/|www\./i;
+
+/**
+ * Antes de ir para a IA, o app tira e-mail, telefone e links do currículo. Depois, recoloca as linhas
+ * de contato do original que sumiram, logo abaixo do nome.
+ */
+export function restaurarContatos(original, ajustado) {
+  const linhasAj = ajustado.split(/\r?\n/);
+  const temAj = new Set(linhasAj.map((l) => l.trim()));
+  const faltam = original.split(/\r?\n/).slice(0, 12).map((l) => l.trim()).filter((l) => l && CONTATO.test(l) && !temAj.has(l));
+  if (!faltam.length) return ajustado;
+  const semPlaceholder = linhasAj.filter((l) => !/\[(e-?mail|telefone|link|contato)[^\]]*\]/i.test(l));
+  return [semPlaceholder[0], ...faltam, ...semPlaceholder.slice(1)].join("\n");
+}
+
+/** Competências do catálogo que aparecem no texto da IA e não estavam no currículo: sinal de invenção. */
+export function competenciasNovas(original, ajustado, comparador) {
+  const antes = comparador.encontrar(original);
+  return [...comparador.encontrar(ajustado)].filter((n) => !antes.has(n));
+}
+
+/** Coloca uma frase como item no fim da seção escolhida do currículo (ou cria a seção, se não existir). */
+export function inserirNaSecao(texto, secao, frase) {
+  const linhas = texto.replace(/\s+$/, "").split(/\r?\n/);
+  const alvo = normalizar(secao);
+  const ehTitulo = (l) => l.trim().length > 2 && l.trim().length < 40 && !/^[-•·*]/.test(l.trim()) && !/[.:;,]$/.test(l.trim()) && /^[A-ZÀ-Ú]/.test(l.trim());
+  const inicio = linhas.findIndex((l) => ehTitulo(l) && normalizar(l.trim()).startsWith(alvo));
+  const item = `- ${frase.replace(/^[-•·*]\s*/, "")}`;
+  if (inicio < 0) return `${linhas.join("\n")}\n\n${secao}\n${item}`;
+  let fim = linhas.length;
+  for (let i = inicio + 1; i < linhas.length; i += 1) {
+    if (ehTitulo(linhas[i]) && /^(experiencia|formacao|educacao|projetos|competencias|habilidades|conhecimentos|idiomas|cursos|certificac|resumo|perfil|objetivo|atividades|voluntariado|premios|publicac)/.test(normalizar(linhas[i].trim()))) { fim = i; break; }
+  }
+  let pos = fim;
+  while (pos > inicio + 1 && !linhas[pos - 1].trim()) pos -= 1;
+  linhas.splice(pos, 0, item);
+  return linhas.join("\n");
+}

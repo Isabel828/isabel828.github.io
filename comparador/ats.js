@@ -43,6 +43,29 @@ const SISTEMAS = [
   { nome: "CIEE", dominios: ["ciee.org.br"], texto: /\bciee\b/, dicas: ["Mantenha o cadastro do CIEE atualizado, com curso, semestre e horário disponível."] },
 ];
 
+/**
+ * Onde a pessoa entra ou cria a conta de candidato em cada plataforma. Quando não há uma página de
+ * cadastro estável, o link leva à página inicial, onde ficam os botões "Entrar" e "Cadastrar".
+ * O app só abre a página: login, senha e cadastro são sempre feitos pela própria pessoa.
+ */
+const CONTAS = {
+  Gupy: { entrar: "https://login.gupy.io/candidates/signin", criar: "https://login.gupy.io/candidates/signin", passo: "Na tela da Gupy, toque em \"Criar conta\" se for a primeira vez. Dá para entrar com Google, LinkedIn ou e-mail. Seu cadastro vale para todas as vagas da Gupy." },
+  LinkedIn: { entrar: "https://www.linkedin.com/login", criar: "https://www.linkedin.com/signup", passo: "Entre na sua conta do LinkedIn. Na vaga, procure \"Candidatura simplificada\" ou \"Candidatar-se\", que pode levar ao site da empresa." },
+  Indeed: { entrar: "https://secure.indeed.com/auth", criar: "https://secure.indeed.com/auth", passo: "Entre ou crie a conta com o seu e-mail. O Indeed pode usar o currículo do perfil ou o PDF que você enviar." },
+  InfoJobs: { entrar: "https://www.infojobs.com.br/", criar: "https://www.infojobs.com.br/", passo: "Na página do InfoJobs, toque em \"Entrar\" ou em \"Cadastrar CV\". O cadastro é gratuito." },
+  Catho: { entrar: "https://www.catho.com.br/", criar: "https://www.catho.com.br/", passo: "Na página da Catho, toque em \"Entrar\" ou crie o cadastro gratuito." },
+  "Vagas.com": { entrar: "https://www.vagas.com.br/", criar: "https://www.vagas.com.br/", passo: "Na página do Vagas.com, toque em \"Entrar\" ou em \"Cadastre seu currículo\"." },
+  "Sólides": { entrar: "https://vagas.solides.com.br/", criar: "https://vagas.solides.com.br/", passo: "As vagas da Sólides pedem um cadastro rápido na própria página da vaga." },
+  CIEE: { entrar: "https://portal.ciee.org.br/", criar: "https://portal.ciee.org.br/", passo: "No portal do CIEE, entre ou faça o cadastro de estudante com curso, semestre e horário." },
+  "99Freelas": { entrar: "https://www.99freelas.com.br/login", criar: "https://www.99freelas.com.br/register", passo: "Entre como freelancer e envie a proposta pelo próprio projeto." },
+  Workana: { entrar: "https://www.workana.com/login", criar: "https://www.workana.com/signup", passo: "Entre como freelancer e envie a proposta pelo próprio projeto." },
+};
+
+/** Conta da plataforma para a candidatura: links de entrar e criar, e o que fazer lá. */
+export function contaDaPlataforma(nome) {
+  return CONTAS[nome] || null;
+}
+
 /** Descobre o sistema de recrutamento pelo link da vaga e, se não houver link, pelo texto. */
 export function detectarATS(link = "", texto = "") {
   let host = "";
