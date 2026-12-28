@@ -1,8 +1,8 @@
 {
- "atualizado": "2026-12-28T21:40+00:00",
+ "atualizado": "2026-12-28T22:47+00:00",
  "meses": {
   "2026-12": {
-   "total": 182,
+   "total": 183,
    "ids": [
     "getonboard-aba-case-coordinator-crewbloom-remote",
     "getonboard-adobe-commerce-admin-support-with-ai-enablement-improving-remote",
@@ -102,6 +102,7 @@
     "jooble--4670825169364551766",
     "jooble--470043520561742778",
     "jooble--4994488516621395171",
+    "jooble--5079685955498779531",
     "jooble--5091901216156298430",
     "jooble--5150480971258117048",
     "jooble--5201577476122372167",
@@ -476,7 +477,7 @@
     "psiquiatria": 1
    },
    "fontes": {
-    "Jooble": 98,
+    "Jooble": 99,
     "Jobicy": 17,
     "Get on Board": 48,
     "GitHub": 2,
@@ -488,7 +489,7 @@
     "Remoto": 63
    },
    "tipos": {
-    "Emprego": 167,
+    "Emprego": 168,
     "Trainee": 12,
     "Estágio": 3
    },
