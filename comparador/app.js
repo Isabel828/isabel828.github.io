@@ -1,5 +1,6 @@
 import { Comparador, tituloDaVaga, extrairDados, compararSalario, montarResumo } from "./motor.js";
-import { analisarComIA, escreverComIA, perguntasComIA, MODELOS_PADRAO } from "./ia.js";
+import { analisarComIA, escreverComIA, perguntasComIA, avaliarRespostaComIA, linkedinComIA, frasesComIA, MODELOS_PADRAO } from "./ia.js";
+import { lembretesDe, quandoFalta, gerarICS, eventosDe, painelDaBusca, avaliarResposta, analisarLinkedin, montarFrase, juntarListas, somarDias } from "./extras.js";
 import { sinaisDeGolpe, extrairCnpj, cnpjValido, consultarCnpj } from "./confianca.js";
 import { montarPdf, MODELOS, CORES, ESTILO_PADRAO } from "./pdf.js";
 import { detectarATS, verificarCurriculoATS, vagasSemelhantes, resumoReaproveitado, separarVagas, ranquearVagas } from "./ats.js";
@@ -54,6 +55,7 @@ const curriculos = () => guardar.ler(K.curriculos, []);
 const historico = () => guardar.ler(K.historico, []);
 
 function salvarRegistro(registro) {
+  registro.atualizado = new Date().toISOString();
   const lista = historico();
   const i = lista.findIndex((h) => h.id === registro.id);
   if (i >= 0) lista[i] = registro; else lista.unshift(registro);
@@ -144,9 +146,12 @@ function salvarCurriculoAtual() {
   let id = cvSelecionado();
   let cv = lista.find((c) => c.id === id);
   const nome = $("cv-nome").value.trim() || cv?.nome || `Currículo ${lista.length + 1}`;
-  if (cv) { cv.texto = texto; cv.nome = nome; } else {
+  if (cv) {
+    if (cv.texto !== texto || cv.nome !== nome) cv.atualizado = new Date().toISOString();
+    cv.texto = texto; cv.nome = nome;
+  } else {
     id = `cv${Date.now()}`;
-    cv = { id, nome, texto };
+    cv = { id, nome, texto, atualizado: new Date().toISOString() };
     lista.push(cv);
   }
   guardar.gravar(K.curriculos, lista);
@@ -262,6 +267,12 @@ function novoRegistro(vaga, cv, link = "") {
     notas: anterior?.notas || "",
     textos: anterior?.textos,
     respostas: anterior?.respostas,
+    docs: anterior?.docs,
+    prazo: anterior?.prazo || "",
+    entrevista: anterior?.entrevista || "",
+    candidatouEm: anterior?.candidatouEm || "",
+    fonte: anterior?.fonte || "",
+    atualizado: new Date().toISOString(),
     ia: null,
   };
 }
@@ -465,6 +476,7 @@ async function candidatar(reg) {
     if (reg.status === "salva") {
       reg.status = "candidatei";
       reg.statusData = hoje();
+      reg.candidatouEm = hoje();
       if (!reg.retorno) { const d = new Date(); d.setDate(d.getDate() + 7); reg.retorno = d.toISOString().slice(0, 10); }
       salvarRegistro(reg);
     }
@@ -490,6 +502,7 @@ function desenharCandidatura(registro) {
     b.addEventListener("click", () => {
       registro.status = s.id;
       registro.statusData = hoje();
+      if (s.id !== "salva" && !registro.candidatouEm) registro.candidatouEm = hoje();
       if (s.id === "candidatei" && !registro.retorno) {
         const d = new Date(); d.setDate(d.getDate() + 7);
         registro.retorno = d.toISOString().slice(0, 10);
@@ -503,12 +516,33 @@ function desenharCandidatura(registro) {
     caixa.append(b);
   }
   $("retorno").value = registro.retorno || "";
+  $("prazo").value = registro.prazo || "";
+  $("entrevista").value = registro.entrevista || "";
   $("notas").value = registro.notas || "";
   const a = $("abrir-link");
   a.hidden = !registro.link;
   if (registro.link) a.href = registro.link;
 }
 $("retorno").addEventListener("change", () => { if (atual) { atual.retorno = $("retorno").value; salvarRegistro(atual); atualizarContador(); } });
+$("prazo").addEventListener("change", () => { if (atual) { atual.prazo = $("prazo").value; salvarRegistro(atual); atualizarContador(); } });
+$("entrevista").addEventListener("change", () => {
+  if (!atual) return;
+  atual.entrevista = $("entrevista").value;
+  if (atual.entrevista && ["salva", "candidatei"].includes(atual.status)) { atual.status = "entrevista"; atual.statusData = hoje(); atual.candidatouEm = atual.candidatouEm || hoje(); desenharCandidatura(atual); avisar("Marcada como Entrevista"); }
+  salvarRegistro(atual);
+  atualizarContador();
+});
+function baixarAgenda(eventos, nome) {
+  if (!eventos.length) { avisar("Preencha uma data primeiro"); return; }
+  const blob = new Blob([gerarICS(eventos)], { type: "text/calendar;charset=utf-8" });
+  const a = el("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${nome}.ics`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  avisar("Abra o arquivo para salvar na sua agenda");
+}
+$("agenda-vaga").addEventListener("click", () => { if (atual) baixarAgenda(eventosDe(atual), "candidatura"); });
 $("notas").addEventListener("change", () => { if (atual) { atual.notas = $("notas").value; salvarRegistro(atual); } });
 
 function desenharCvs(registro) {
@@ -674,8 +708,11 @@ $("refazer-ia").addEventListener("click", () => {
 });
 
 // ---------- vagas e lembretes ----------
+/** Lembretes que pedem atenção agora: retorno vencido, prazo ou entrevista hoje ou amanhã. */
+function urgentes() { return lembretesDe(historico(), hoje()).filter((l) => l.faltam <= 1); }
 function pendentes() {
-  return historico().filter((h) => h.retorno && h.retorno <= hoje() && !["aprovada", "recusada"].includes(h.status));
+  const ids = new Set(urgentes().map((l) => l.id));
+  return historico().filter((h) => ids.has(h.id));
 }
 function atualizarContador() {
   const n = pendentes().length;
@@ -687,8 +724,26 @@ function desenharLembretes() {
   const n = pendentes().length;
   const faixa = $("faixa-lembretes");
   faixa.hidden = n === 0;
-  faixa.textContent = n === 1 ? "1 candidatura para verificar hoje. Toque para ver." : `${n} candidaturas para verificar hoje. Toque para ver.`;
+  $("frase-ia").hidden = !temIA();
+  const u = urgentes();
+  const prazos = u.filter((l) => l.tipo === "prazo").length;
+  const entrevistas = u.filter((l) => l.tipo === "entrevista").length;
+  const partes = [entrevistas && `${entrevistas} entrevista${entrevistas > 1 ? "s" : ""}`, prazos && `${prazos} prazo${prazos > 1 ? "s" : ""} de inscrição terminando`, (u.length - prazos - entrevistas) && `${u.length - prazos - entrevistas} retorno${u.length - prazos - entrevistas > 1 ? "s" : ""} para cobrar`].filter(Boolean);
+  faixa.textContent = `${partes.join(", ")}. Toque para ver.`;
   atualizarContador();
+  notificar(u);
+}
+/** Aviso na barra do celular, uma vez por dia, quando a pessoa abre o app (o app não tem servidor para avisar sozinho). */
+async function notificar(u) {
+  const a = ajustes();
+  if (!u.length || !a.avisos || a.ultimoAviso === hoje() || !("Notification" in window) || Notification.permission !== "granted") return;
+  const corpo = u.slice(0, 4).map((l) => `${l.texto} ${quandoFalta(l.faltam)}: ${l.titulo}`).join("\n");
+  try {
+    const reg = await navigator.serviceWorker?.ready;
+    if (reg?.showNotification) await reg.showNotification("Vaga x Currículo", { body: corpo, tag: "lembretes", icon: "icone-192.png" });
+    else new Notification("Vaga x Currículo", { body: corpo });
+    salvarAjustes({ ultimoAviso: hoje() });
+  } catch { /* sem permissão para notificar */ }
 }
 $("ordem").addEventListener("change", () => { ordem = $("ordem").value; desenharHistorico(); });
 $("atualizar-vagas").addEventListener("click", () => {
@@ -752,7 +807,162 @@ function desenharHistorico() {
   desenharQuadro(visiveis);
   atualizarContador();
   desenharMercado();
+  desenharProximos();
+  desenharPainel();
+  $("li-ia").hidden = !temIA();
 }
+
+function desenharProximos() {
+  const itens = lembretesDe(historico(), hoje(), 14);
+  $("cartao-proximos").hidden = !itens.length;
+  const ul = $("lista-proximos");
+  ul.replaceChildren();
+  for (const l of itens) {
+    const li = el("li", `proximo ${l.faltam <= 1 ? "urgente" : ""}`);
+    const b = el("button");
+    const quando = l.data.length > 10 ? `${quandoFalta(l.faltam)}, ${l.data.slice(11, 16)}` : quandoFalta(l.faltam);
+    b.append(el("span", `mini tipo-${l.tipo}`, l.texto), el("span", "titulo", l.titulo), el("span", "quando", quando));
+    b.addEventListener("click", () => { const h = historico().find((x) => x.id === l.id); if (h) abrirResultado(h); });
+    li.append(b);
+    ul.append(li);
+  }
+}
+$("agenda-tudo").addEventListener("click", () => baixarAgenda(historico().filter((h) => !["aprovada", "recusada"].includes(h.status)).flatMap(eventosDe).filter((e) => e.data.slice(0, 10) >= somarDias(hoje(), -1)), "candidaturas"));
+
+function desenharPainel() {
+  const lista = historico();
+  const p = painelDaBusca(lista, hoje());
+  $("cartao-painel").hidden = lista.length < 2;
+  if (lista.length < 2) return;
+  const funil = $("painel-funil");
+  funil.replaceChildren();
+  const topo = Math.max(1, p.funil[0].valor);
+  for (const f of p.funil) {
+    const linha = el("div", "linha-funil");
+    const barra = el("span", "barra");
+    const cheia = el("span");
+    cheia.style.width = `${Math.max(f.valor ? 3 : 0, (100 * f.valor) / topo)}%`;
+    barra.append(cheia);
+    linha.append(el("span", "m-nome", f.nome), barra, el("strong", "m-num", String(f.valor)));
+    funil.append(linha);
+  }
+  $("painel-taxas").textContent = p.taxaResposta === null ? "" : `Taxa de resposta: ${p.taxaResposta}% · Viraram entrevista: ${p.taxaEntrevista}% das candidaturas.`;
+  const conc = $("painel-conclusoes");
+  conc.replaceChildren(...p.conclusoes.map((c) => el("li", null, c)));
+  const ritmo = $("painel-ritmo");
+  ritmo.replaceChildren();
+  const maior = Math.max(1, ...p.ritmo.map((r) => r.valor));
+  for (const r of p.ritmo) {
+    const col = el("div", "semana");
+    const barra = el("span", "barra-v");
+    barra.style.height = `${(100 * r.valor) / maior}%`;
+    col.title = `${dataCurta(r.inicio)} a ${dataCurta(r.fim)}: ${r.valor} candidatura${r.valor === 1 ? "" : "s"}`;
+    col.append(el("span", "v-num", String(r.valor)), barra, el("span", "v-rotulo", dataCurta(r.inicio)));
+    ritmo.append(col);
+  }
+  const grupos = $("painel-grupos");
+  grupos.replaceChildren();
+  for (const [titulo, itens] of [["Por site da vaga", p.porFonte], ["Por currículo", p.porCurriculo], ["Por modelo de PDF", p.porModelo], ["Por aderência", p.porNota]]) {
+    if (itens.length < 1 || (itens.length === 1 && titulo !== "Por site da vaga")) continue;
+    grupos.append(el("h3", "subtitulo", titulo));
+    const tabela = el("table", "tabela-painel");
+    const cab = el("tr");
+    for (const t of ["", "Candidaturas", "Respostas", "Entrevistas"]) cab.append(el("th", null, t));
+    tabela.append(cab);
+    for (const g of itens.slice(0, 6)) {
+      const tr = el("tr");
+      tr.append(el("td", null, g.nome), el("td", null, String(g.candidaturas)), el("td", null, String(g.respostas)), el("td", null, `${g.entrevistas} (${g.taxa}%)`));
+      tabela.append(tr);
+    }
+    grupos.append(tabela);
+  }
+}
+
+// ---------- perfil do LinkedIn ----------
+function perfilLinkedin() { return { titulo: "", sobre: "", competencias: "", ...(ajustes().linkedin || {}) }; }
+for (const [id, campo] of [["li-titulo", "titulo"], ["li-sobre", "sobre"], ["li-competencias", "competencias"]]) {
+  $(id).value = perfilLinkedin()[campo];
+  $(id).addEventListener("change", () => salvarAjustes({ linkedin: { ...perfilLinkedin(), [campo]: $(id).value } }));
+}
+$("li-analisar").addEventListener("click", () => {
+  const mercado = agregarMercado(historico());
+  const caixa = $("li-resultado");
+  caixa.replaceChildren();
+  if (mercado.total < 1) { caixa.append(el("p", "aviso", "Compare pelo menos uma vaga para o app saber o que o mercado pede.")); return; }
+  const a = analisarLinkedin(perfilLinkedin(), mercado, comparador);
+  const topo = el("p", "resumo-li");
+  topo.append(el("strong", null, a.nota === null ? "" : `${a.nota}%`), ` das ${Math.min(15, mercado.itens.length)} competências mais pedidas nas suas ${a.vagas} vagas aparecem no seu perfil.`);
+  caixa.append(topo);
+  if (a.faltando.length) {
+    caixa.append(el("h3", "subtitulo", "Pedidas nas vagas e ausentes no perfil"));
+    const et = el("div", "etiquetas");
+    for (const f of a.faltando) {
+      const e = el("span", `etiqueta ${f.temNoCv ? "tem-cv" : ""}`, `${f.nome} · ${f.vagas}`);
+      e.title = f.temNoCv ? "Está no seu currículo: inclua no perfil" : "Não está no seu currículo: estude antes de colocar";
+      et.append(e);
+    }
+    caixa.append(et, el("p", "legenda", "Em destaque: está no seu currículo, então pode ir para o perfil agora. As outras, só depois de estudar."));
+  }
+  if (a.alertas.length) {
+    const ul = el("ul", "checklist");
+    for (const t of a.alertas) ul.append(el("li", "falta", t));
+    caixa.append(ul);
+  }
+});
+$("li-ia").addEventListener("click", async (e) => {
+  const cv = curriculos().find((c) => c.id === cvSelecionado())?.texto || $("curriculo").value;
+  if (!cv.trim()) { avisar("Salve um currículo primeiro"); return; }
+  const a = ajustes();
+  const pedidas = agregarMercado(historico()).itens.slice(0, 15).map((i) => i.nome);
+  e.target.disabled = true; e.target.textContent = "Escrevendo...";
+  try {
+    const s = await linkedinComIA({ provedor: a.provedor, reserva: reservaIA(a), chave: a.chave, modelo: a.modelo, perfil: perfilLinkedin(), curriculo: cv, pedidas });
+    const caixa = $("li-resultado");
+    caixa.replaceChildren(el("h3", "subtitulo", "Sugestão da IA (revise antes de colar no LinkedIn)"));
+    for (const [rotulo, texto] of [["Título", s.titulo], ["Sobre", s.sobre], ["Competências", s.competencias.join(", ")]]) {
+      if (!texto) continue;
+      const bloco = el("div", "sugestao");
+      const copiarB = el("button", "link", "Copiar");
+      copiarB.addEventListener("click", () => copiar(texto, `${rotulo} copiado`));
+      const cab = el("div", "cartao-topo");
+      cab.append(el("strong", null, rotulo), copiarB);
+      bloco.append(cab, el("p", "texto-sugestao", texto));
+      caixa.append(bloco);
+    }
+    if (!s.sobre) caixa.append(el("p", "dica", "O \"Sobre\" sugerido tinha um número que não está no seu currículo, então foi descartado. Tente de novo."));
+  } catch (erro) { avisar(erro instanceof TypeError ? "Sem conexão com a IA" : erro.message); }
+  finally { e.target.disabled = false; e.target.textContent = "Sugerir título e Sobre com IA"; }
+});
+
+// ---------- frases de conquista ----------
+const camposFrase = () => ({ acao: $("frase-acao").value, ferramentas: $("frase-ferramentas").value, contexto: $("frase-contexto").value, resultado: $("frase-resultado").value });
+function mostrarFrases(frases, origem) {
+  const ul = $("frase-saida");
+  ul.replaceChildren();
+  for (const f of frases) {
+    const li = el("li");
+    const b = el("button", "link", "Copiar");
+    b.addEventListener("click", () => copiar(`• ${f}`, "Frase copiada. Cole na experiência certa do currículo."));
+    li.append(el("span", null, f), b);
+    ul.append(li);
+  }
+  if (origem) ul.append(el("li", "dica", origem));
+}
+$("frase-montar").addEventListener("click", () => {
+  const f = montarFrase(camposFrase());
+  if (!f) { avisar("Escreva o que você fez"); $("frase-acao").focus(); return; }
+  mostrarFrases([f], camposFrase().resultado.trim() ? "" : "Dica: um resultado, mesmo pequeno, deixa a frase muito mais forte.");
+});
+$("frase-ia").addEventListener("click", async (e) => {
+  const c = camposFrase();
+  if (!c.acao.trim()) { avisar("Escreva o que você fez"); return; }
+  const a = ajustes();
+  const fatos = `O que fiz: ${c.acao}\nFerramentas: ${c.ferramentas}\nPara quem ou onde: ${c.contexto}\nResultado: ${c.resultado}`;
+  e.target.disabled = true; e.target.textContent = "Escrevendo...";
+  try { mostrarFrases(await frasesComIA({ provedor: a.provedor, reserva: reservaIA(a), chave: a.chave, modelo: a.modelo, fatos }), "Frases da IA, conferidas: nenhuma tem número que você não escreveu."); }
+  catch (erro) { avisar(erro instanceof TypeError ? "Sem conexão com a IA" : erro.message); }
+  finally { e.target.disabled = false; e.target.textContent = "3 versões com IA"; }
+});
 
 // ---------- vagas do dia ----------
 let vagasDoDia = null;
@@ -823,6 +1033,7 @@ async function desenharVagasDoDia() {
       const cv = curriculos().find((c) => c.id === v.cvId) || curriculos()[0];
       const textoVaga = [v.titulo, [v.empresa, v.local].filter(Boolean).join(" · "), v.contrato, "", v.descricao, v.ia?.requisitos?.length ? `\nRequisitos: ${v.ia.requisitos.join(", ")}` : ""].filter((x) => x !== undefined).join("\n");
       const reg = novoRegistro(textoVaga, cv, v.link);
+      reg.fonte = reg.fonte || v.fonte || "";
       salvarRegistro(reg);
       abrirResultado(reg);
     });
@@ -856,6 +1067,7 @@ function desenharEditais(editais) {
       const cv = curriculos()[0];
       if (!cv) { avisar("Salve um currículo primeiro"); return; }
       const reg = novoRegistro(`${e.titulo}\n${e.tipo}\nFonte: ${e.fonte}`, cv, e.link);
+      reg.fonte = reg.fonte || e.fonte || "";
       salvarRegistro(reg);
       avisar("Salvo no quadro. Cole o texto do edital em Comparar para ver os requisitos.");
       desenharVagasDoDia();
@@ -1042,7 +1254,7 @@ document.querySelectorAll(".ferramenta").forEach((b) => b.addEventListener("clic
 }));
 const temIA = () => { const a = ajustes(); return a.iaAtiva && a.chave; };
 function marcarDoc(registro, tipo) {
-  registro.docs = { ...(registro.docs || {}), [tipo]: hoje() };
+  registro.docs = { ...(registro.docs || {}), [tipo]: hoje(), ...(tipo === "curriculo" ? { modelo: MODELOS.find((m) => m.id === modeloAtual())?.nome || modeloAtual() } : {}) };
   salvarRegistro(registro);
 }
 function selosDocs(h) {
@@ -1140,7 +1352,7 @@ function abrirFerramenta(tipo) {
   // entrevista
   const perguntas = reg.perguntasIA || perguntasEntrevista(base);
   const respostas = reg.respostas || {};
-  painel.append(el("p", "dica", reg.perguntasIA ? "Perguntas criadas pela IA para esta vaga." : "Perguntas prováveis, a partir dos requisitos da vaga. Escreva sua resposta e treine em voz alta."));
+  painel.append(el("p", "dica", reg.perguntasIA ? "Perguntas criadas pela IA para esta vaga." : "Perguntas prováveis, a partir dos requisitos da vaga. Escreva ou fale sua resposta e peça a avaliação."));
   for (const q of perguntas) {
     const bloco = el("details", "pergunta");
     const resumo = el("summary", null, q.pergunta);
@@ -1152,7 +1364,63 @@ function abrirFerramenta(tipo) {
     area.placeholder = "Sua resposta, em primeira pessoa: eu fiz, eu desenvolvi...";
     area.value = respostas[q.pergunta] || "";
     area.addEventListener("change", () => { reg.respostas = { ...(reg.respostas || {}), [q.pergunta]: area.value }; salvarRegistro(reg); });
-    bloco.append(area);
+    const retorno = el("div", "retorno-treino");
+    const acoesQ = el("div", "acoes-painel");
+    const salvarResposta = () => { reg.respostas = { ...(reg.respostas || {}), [q.pergunta]: area.value }; salvarRegistro(reg); };
+    const Reconhecer = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (Reconhecer) {
+      const falar = el("button", "botao-secundario pequeno", "Responder falando");
+      let ouvindo = null;
+      falar.addEventListener("click", () => {
+        if (ouvindo) { ouvindo.stop(); return; }
+        const rec = new Reconhecer();
+        rec.lang = "pt-BR"; rec.continuous = true; rec.interimResults = false;
+        const antes = area.value.trim();
+        let falado = "";
+        rec.onresult = (ev) => { for (let i = ev.resultIndex; i < ev.results.length; i += 1) if (ev.results[i].isFinal) falado += `${ev.results[i][0].transcript} `; area.value = `${antes ? `${antes} ` : ""}${falado}`.trim(); };
+        rec.onend = () => { ouvindo = null; falar.textContent = "Responder falando"; falar.classList.remove("gravando"); salvarResposta(); };
+        rec.onerror = (ev) => avisar(ev.error === "not-allowed" ? "Libere o microfone para o app" : "Não consegui ouvir. Tente de novo.");
+        rec.start();
+        ouvindo = rec;
+        falar.textContent = "Parar"; falar.classList.add("gravando");
+        avisar("Pode falar. Toque em Parar quando terminar.");
+      });
+      acoesQ.append(falar);
+    }
+    const avaliar = el("button", "botao-secundario pequeno", "Avaliar resposta");
+    avaliar.addEventListener("click", () => {
+      salvarResposta();
+      const r = avaliarResposta(area.value);
+      retorno.replaceChildren(el("p", "nota-treino", `Nota ${r.nota} de 100 · ${r.palavras} palavras`));
+      const ul = el("ul", "checklist");
+      for (const i of r.itens) ul.append(el("li", i.ok ? "ok" : "falta", i.texto));
+      retorno.append(ul);
+    });
+    acoesQ.append(avaliar);
+    if (temIA()) {
+      const ia = el("button", "botao-secundario pequeno", "Retorno da IA");
+      ia.addEventListener("click", async () => {
+        if (area.value.trim().length < 20) { avisar("Escreva ou fale a sua resposta primeiro"); return; }
+        salvarResposta();
+        const a = ajustes();
+        ia.disabled = true; ia.textContent = "Avaliando...";
+        try {
+          const v = await avaliarRespostaComIA({ provedor: a.provedor, reserva: reservaIA(a), chave: a.chave, modelo: a.modelo, pergunta: q.pergunta, resposta: area.value, vaga: reg.vaga, curriculo: cv });
+          retorno.replaceChildren();
+          if (v.fortes.length) { retorno.append(el("h4", null, "Pontos fortes")); const u = el("ul", "checklist"); v.fortes.forEach((t) => u.append(el("li", "ok", t))); retorno.append(u); }
+          if (v.melhorar.length) { retorno.append(el("h4", null, "Para melhorar")); const u = el("ul", "checklist"); v.melhorar.forEach((t) => u.append(el("li", "falta", t))); retorno.append(u); }
+          if (v.sugestao) {
+            retorno.append(el("h4", null, "Versão sugerida (complete o que estiver entre colchetes)"), el("p", "texto-sugestao", v.sugestao));
+            const usar = el("button", "link", "Usar esta versão");
+            usar.addEventListener("click", () => { area.value = v.sugestao; salvarResposta(); avisar("Resposta trocada. Treine em voz alta."); });
+            retorno.append(usar);
+          }
+        } catch (erro) { avisar(erro instanceof TypeError ? "Sem conexão com a IA" : erro.message); }
+        finally { ia.disabled = false; ia.textContent = "Retorno da IA"; }
+      });
+      acoesQ.append(ia);
+    }
+    bloco.append(area, acoesQ, retorno);
     painel.append(bloco);
   }
   if (temIA()) {
@@ -1344,6 +1612,10 @@ function desenharAjustes() {
     modelos.append(b);
   }
   desenharEstilo($("estilo-ajustes"));
+  $("avisos-ativos").checked = Boolean(a.avisos) && "Notification" in window && Notification.permission === "granted";
+  $("avisos-estado").textContent = !("Notification" in window) ? "Este navegador não mostra avisos. Os lembretes continuam aparecendo dentro do app."
+    : Notification.permission === "denied" ? "Os avisos estão bloqueados para este site. Libere nas configurações do navegador." : "";
+  $("ultima-copia").textContent = a.ultimaCopia ? `Última cópia: ${new Date(a.ultimaCopia).toLocaleString("pt-BR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}.` : "Você ainda não salvou nenhuma cópia.";
   let bytes = 0;
   try { for (const k of Object.values(K)) bytes += (localStorage.getItem(k) || "").length * 2; } catch { /* ignore */ }
   $("espaco").textContent = `Espaço usado: ${(bytes / 1024 / 1024).toFixed(2).replace(".", ",")} MB, com ${historico().length} vagas salvas. Não há limite de vagas no app; o navegador costuma liberar cerca de 5 MB, o que dá para milhares de vagas.`;
@@ -1384,6 +1656,14 @@ $("ia-ativa").addEventListener("change", () => {
   if ($("ia-ativa").checked && !ajustes().chave) { avisar("Cole a chave da API antes de ligar"); $("ia-ativa").checked = false; return; }
   salvarAjustes({ iaAtiva: $("ia-ativa").checked });
   atualizarPrivacidade();
+});
+$("avisos-ativos").addEventListener("change", async () => {
+  if (!$("avisos-ativos").checked) { salvarAjustes({ avisos: false }); return; }
+  if (!("Notification" in window)) { $("avisos-ativos").checked = false; return; }
+  const permissao = await Notification.requestPermission();
+  salvarAjustes({ avisos: permissao === "granted", ultimoAviso: null });
+  desenharAjustes();
+  if (permissao === "granted") { avisar("Avisos ligados"); notificar(urgentes()); }
 });
 $("ia-chave").addEventListener("focus", () => { if ($("ia-chave").value.startsWith("•")) $("ia-chave").value = ""; });
 const PROVEDORES = {
@@ -1436,15 +1716,34 @@ function atualizarPrivacidade() {
     : "A comparação é feita no seu aparelho. Nenhum texto é enviado para a internet.";
 }
 
-$("exportar").addEventListener("click", () => {
+function arquivoDeCopia() {
   const { chave, chaves, modelo, ...semChave } = ajustes();
-  const dados = { app: "vaga-x-curriculo", versao: 2, exportado: new Date().toISOString(), curriculos: curriculos(), historico: historico(), ajustes: semChave };
-  const blob = new Blob([JSON.stringify(dados, null, 1)], { type: "application/json" });
+  const dados = { app: "vaga-x-curriculo", versao: 3, exportado: new Date().toISOString(), curriculos: curriculos(), historico: historico(), ajustes: semChave };
+  return new File([JSON.stringify(dados, null, 1)], `vaga-x-curriculo-${hoje()}.json`, { type: "application/json" });
+}
+function baixarCopia() {
+  const arquivo = arquivoDeCopia();
   const a = el("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `vaga-x-curriculo-${hoje()}.json`;
+  a.href = URL.createObjectURL(arquivo);
+  a.download = arquivo.name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  salvarAjustes({ ultimaCopia: new Date().toISOString() });
+}
+$("exportar").addEventListener("click", baixarCopia);
+$("enviar-copia").addEventListener("click", async () => {
+  const arquivo = arquivoDeCopia();
+  if (navigator.canShare?.({ files: [arquivo] })) {
+    try {
+      await navigator.share({ files: [arquivo], title: "Cópia do Vaga x Currículo" });
+      salvarAjustes({ ultimaCopia: new Date().toISOString() });
+      desenharAjustes();
+    } catch (erro) { if (erro.name !== "AbortError") avisar("Não consegui enviar. Use Salvar cópia."); }
+    return;
+  }
+  baixarCopia();
+  avisar("Arquivo salvo. Envie para o Drive ou para o outro aparelho.");
+  desenharAjustes();
 });
 $("importar").addEventListener("change", async (e) => {
   const arquivo = e.target.files[0];
@@ -1453,16 +1752,18 @@ $("importar").addEventListener("change", async (e) => {
   try {
     const dados = JSON.parse(await arquivo.text());
     if (dados.app !== "vaga-x-curriculo") throw new Error();
-    if (!confirm("Restaurar a cópia? Vagas e currículos com o mesmo nome serão substituídos.")) return;
-    const cvs = curriculos().filter((c) => !dados.curriculos.some((d) => d.id === c.id));
-    guardar.gravar(K.curriculos, [...cvs, ...dados.curriculos]);
-    const hs = historico().filter((h) => !dados.historico.some((d) => d.id === h.id));
-    guardar.gravar(K.historico, [...dados.historico, ...hs].sort((a, b) => b.id - a.id));
-    const { chave: _c, chaves: _cs, ...restaurar } = dados.ajustes || {};
-    salvarAjustes(restaurar);
-    selecionarCv(curriculos()[0]?.id ?? null);
+    if (!confirm("Juntar esta cópia com o que está neste aparelho? De cada vaga e currículo, fica a versão mais nova.")) return;
+    const cvs = juntarListas(curriculos(), dados.curriculos || []);
+    guardar.gravar(K.curriculos, cvs.lista);
+    const hs = juntarListas(historico(), dados.historico || []);
+    guardar.gravar(K.historico, hs.lista.sort((a, b) => b.id - a.id));
+    const { chave: _c, chaves: _cs, ultimoAviso: _u, ...restaurar } = dados.ajustes || {};
+    const locais = ajustes();
+    salvarAjustes({ ...restaurar, linkedin: locais.linkedin?.titulo || locais.linkedin?.sobre ? locais.linkedin : restaurar.linkedin });
+    selecionarCv(cvSelecionado() && curriculos().some((c) => c.id === cvSelecionado()) ? cvSelecionado() : curriculos()[0]?.id ?? null);
     desenharAjustes();
-    avisar("Cópia restaurada");
+    const n = (q, um, varios) => `${q} ${q === 1 ? um : varios}`;
+    avisar(`Cópia juntada: ${n(hs.novos, "vaga nova", "vagas novas")}, ${n(hs.atualizados, "atualizada", "atualizadas")}, ${n(cvs.novos + cvs.atualizados, "currículo", "currículos")}`);
   } catch { avisar("Esse arquivo não é uma cópia do app"); }
 });
 $("apagar-tudo").addEventListener("click", () => {

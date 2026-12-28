@@ -176,3 +176,90 @@ export async function perguntasComIA({ provedor, reserva, chave, modelo, vaga, c
   if (!v) throw new Error("A resposta da IA veio fora do formato. As perguntas do app continuam valendo.");
   return v;
 }
+
+function lerJSON(bruto) {
+  try { return JSON.parse(String(bruto).replace(/^```(?:json)?\s*|\s*```$/g, "").trim()); } catch { return null; }
+}
+const textoCurto = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+const listaCurta = (v, n, max) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" && x.trim()).slice(0, max).map((x) => x.trim().slice(0, n)) : []);
+const numeros = (t) => (String(t).match(/\d+(?:[.,]\d+)?/g) || []).map((n) => n.replace(",", "."));
+/** Tira da sugestão qualquer número que não esteja no material de origem (a IA não pode inventar resultado). */
+function semNumeroInventado(texto, origem) {
+  const ok = new Set(numeros(origem));
+  return numeros(texto).every((n) => ok.has(n)) ? texto : "";
+}
+
+export function validarAvaliacao(bruto, origem) {
+  const d = lerJSON(bruto);
+  if (!d || typeof d !== "object") return null;
+  const fortes = listaCurta(d.pontos_fortes, 200, 3);
+  const melhorar = listaCurta(d.melhorar, 240, 4);
+  const sugestao = semNumeroInventado(textoCurto(d.versao_sugerida, 1500), origem);
+  if (!fortes.length && !melhorar.length && !sugestao) return null;
+  return { fortes, melhorar, sugestao };
+}
+
+/** Retorno sobre a resposta de entrevista que a pessoa escreveu ou ditou. */
+export async function avaliarRespostaComIA({ provedor, reserva, chave, modelo, pergunta, resposta, vaga, curriculo }) {
+  const texto = await chamarIA({
+    provedor, reserva, chave, modelo,
+    texto: `Você é recrutador e treina uma pessoa para a entrevista desta vaga. Avalie a resposta dela à pergunta abaixo: clareza, método STAR (situação, tarefa, ação, resultado), ligação com a vaga e tamanho para falar em 1 a 2 minutos. Depois reescreva a resposta melhorada em primeira pessoa, em português do Brasil, usando SOMENTE fatos da resposta e do currículo. Nunca invente número, empresa, ferramenta ou resultado; se faltar um resultado, deixe o trecho entre colchetes para a pessoa completar, como [resultado]. Responda só com JSON: {"pontos_fortes": ["..."], "melhorar": ["..."], "versao_sugerida": "..."}\n\nPERGUNTA:\n${pergunta}\n\nRESPOSTA:\n${anonimizar(resposta)}\n\nVAGA:\n${anonimizar(vaga)}\n\nCURRÍCULO:\n${anonimizar(curriculo)}`,
+  });
+  const v = validarAvaliacao(texto, `${resposta}\n${curriculo}`);
+  if (!v) throw new Error("A resposta da IA veio fora do formato. A avaliação do app continua valendo.");
+  return v;
+}
+
+export function validarLinkedin(bruto, curriculo) {
+  const d = lerJSON(bruto);
+  if (!d || typeof d !== "object") return null;
+  const titulo = semNumeroInventado(textoCurto(d.titulo, 220), curriculo);
+  const sobre = semNumeroInventado(textoCurto(d.sobre, 2600), curriculo);
+  const competencias = listaCurta(d.competencias, 60, 15);
+  if (!titulo && !sobre) return null;
+  return { titulo, sobre, competencias };
+}
+
+/** Sugestão de título e "Sobre" do LinkedIn, só com fatos do currículo. A pessoa copia e edita no LinkedIn. */
+export async function linkedinComIA({ provedor, reserva, chave, modelo, perfil, curriculo, pedidas }) {
+  const texto = await chamarIA({
+    provedor, reserva, chave, modelo,
+    texto: `Você ajuda uma pessoa a melhorar o próprio perfil do LinkedIn para ser encontrada por recrutadores. Escreva em português do Brasil, em primeira pessoa:
+1) um título de até 220 caracteres, começando pelo cargo que ela busca e citando 2 a 4 competências que ela TEM no currículo;
+2) um "Sobre" de 3 a 4 parágrafos curtos (quem é, o que já fez com resultados, ferramentas, o que busca), até 2000 caracteres;
+3) até 12 competências do currículo para a lista de competências do perfil.
+Use as competências mais pedidas pelo mercado SÓ se estiverem no currículo. Nunca invente experiência, empresa, número ou resultado. Responda só com JSON: {"titulo": "...", "sobre": "...", "competencias": ["..."]}
+
+COMPETÊNCIAS MAIS PEDIDAS NAS VAGAS QUE ELA COMPAROU: ${pedidas.join(", ") || "nenhuma"}
+
+PERFIL ATUAL:
+Título: ${perfil.titulo || ""}
+Sobre: ${anonimizar(perfil.sobre || "")}
+Competências: ${perfil.competencias || ""}
+
+CURRÍCULO:
+${anonimizar(curriculo)}`,
+  });
+  const v = validarLinkedin(texto, `${curriculo}\n${perfil.sobre || ""}\n${perfil.titulo || ""}`);
+  if (!v) throw new Error("A resposta da IA veio fora do formato. Tente de novo.");
+  return v;
+}
+
+export function validarFrases(bruto, fatos) {
+  const d = lerJSON(bruto);
+  const lista = Array.isArray(d) ? d : d?.frases;
+  if (!Array.isArray(lista)) return null;
+  const ok = lista.filter((f) => typeof f === "string" && f.trim()).map((f) => f.trim().slice(0, 300)).filter((f) => semNumeroInventado(f, fatos)).slice(0, 3);
+  return ok.length ? ok : null;
+}
+
+/** Três versões da frase de conquista, só com os fatos que a pessoa escreveu. */
+export async function frasesComIA({ provedor, reserva, chave, modelo, fatos }) {
+  const texto = await chamarIA({
+    provedor, reserva, chave, modelo,
+    texto: `Transforme os fatos abaixo em 3 versões de uma frase de conquista para currículo, em português do Brasil, em primeira pessoa no passado (ex.: "Desenvolvi...", "Organizei..."), cada uma com até 2 linhas, no formato ação + o que + como (ferramenta) + resultado. Use SOMENTE os fatos dados; nunca invente número, porcentagem, ferramenta ou resultado. Se não houver resultado, termine pela ação. Responda só com JSON: {"frases": ["...", "...", "..."]}\n\nFATOS:\n${anonimizar(fatos)}`,
+  });
+  const v = validarFrases(texto, fatos);
+  if (!v) throw new Error("A IA não devolveu frases sem dados inventados. Use a frase montada pelo app.");
+  return v;
+}
