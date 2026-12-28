@@ -2,7 +2,7 @@
 // As dependências que ficam em app.js (gerar PDF, abrir ferramentas, textos prontos) chegam por "deps".
 import { el, avisar, copiar, ajustes, salvarRegistro, hoje, temIA, reservaIA } from "./base.js";
 import { detectarATS, contaDaPlataforma } from "./ats.js";
-import { restaurarContatos, competenciasNovas } from "./candidatura.js";
+import { restaurarContatos, competenciasNovas, comoSeCandidatar, textoDeEnvio } from "./candidatura.js";
 import { ajustarCurriculoComIA } from "./ia.js";
 
 /** Folha de tela cheia no celular e janela no computador. Fecha com Esc, com "Fechar" ou tocando fora. */
@@ -55,6 +55,10 @@ export function abrirCandidatura(reg, deps) {
   const { corpo, sair } = abrirFolha(`Candidatar-se: ${reg.titulo}`, deps.aoFechar);
   reg.passos = reg.passos || {};
   const marcar = (id, feito = true) => { reg.passos[id] = feito ? hoje() : null; salvarRegistro(reg); };
+  const canais = comoSeCandidatar(reg.vaga);
+  if (!reg.link && canais.links.length) { reg.link = canais.links[0]; salvarRegistro(reg); deps.aoMudarLink?.(reg); }
+  const assunto = canais.assunto || `Currículo: ${reg.titulo}${deps.nome ? ` | ${deps.nome}` : ""}`;
+  const mensagemEnvio = textoDeEnvio({ titulo: reg.titulo, nome: deps.nome });
 
   const desenhar = () => {
     corpo.replaceChildren();
@@ -69,11 +73,21 @@ export function abrirCandidatura(reg, deps) {
         ? "Vai a versão ajustada com IA para esta vaga."
         : `Aderência de ${deps.nota(reg)}% aos requisitos. As competências que a vaga pede e você tem vão em destaque.`));
       const b = el("div", "acoes-painel");
-      const baixar = el("button", "botao-principal pequeno", reg.passos.curriculo ? "Baixar de novo" : "Baixar o PDF");
+      const compartilha = deps.podeEnviarArquivo();
+      const baixar = el("button", `${compartilha ? "botao-secundario" : "botao-principal"} pequeno`, reg.passos.curriculo ? "Baixar de novo" : "Baixar o PDF");
       baixar.addEventListener("click", async () => {
         baixar.disabled = true; baixar.textContent = "Gerando...";
         try { await deps.baixarPdf(reg); marcar("curriculo"); desenhar(); } catch { avisar("Não consegui gerar o PDF"); baixar.disabled = false; }
       });
+      if (compartilha) {
+        const enviar = el("button", "botao-principal pequeno", "Enviar o PDF");
+        enviar.addEventListener("click", async () => {
+          enviar.disabled = true; enviar.textContent = "Gerando...";
+          try { const r = await deps.enviarPdf(reg, { titulo: assunto, texto: mensagemEnvio }); if (r !== "cancelado") { marcar("curriculo"); desenhar(); } else { enviar.disabled = false; enviar.textContent = "Enviar o PDF"; } }
+          catch { avisar("Não consegui gerar o PDF"); enviar.disabled = false; }
+        });
+        b.append(enviar);
+      }
       const ajustar = el("button", "botao-secundario pequeno", ia ? "Ver o ajuste da IA" : "Ajustar com IA");
       ajustar.addEventListener("click", () => { sair(); abrirAjusteIA(reg, deps); });
       const modelo = el("button", "link", "Mudar modelo, cor ou idioma");
@@ -82,15 +96,54 @@ export function abrirCandidatura(reg, deps) {
       caixa.append(b);
     }]);
 
-    // 2. Vaga
-    etapas.push(["vaga", "Abrir a vaga", (caixa) => {
+    // 2. Enviar: pelo e-mail ou WhatsApp que a vaga pede, ou pelo site da vaga
+    const temDireto = canais.emails.length || canais.whatsapps.length;
+    etapas.push(["vaga", temDireto ? "Enviar a candidatura" : "Abrir a vaga", (caixa) => {
+      for (const email of canais.emails) {
+        const bloco = el("div", "canal");
+        bloco.append(el("p", null, `A vaga pede o currículo por e-mail: ${email}`));
+        const acoes = el("div", "acoes-painel");
+        const enviar = el("button", "botao-principal pequeno", "Enviar currículo por e-mail");
+        enviar.addEventListener("click", async () => {
+          enviar.disabled = true; enviar.textContent = "Gerando o PDF...";
+          try { await navigator.clipboard?.writeText(email); } catch { /* sem acesso à área de transferência */ }
+          try {
+            const r = await deps.enviarPdf(reg, { titulo: assunto, texto: mensagemEnvio });
+            if (r === "enviado") { avisar(`Escolha o Gmail e cole ${email} no campo Para (o endereço já foi copiado).`); marcar("vaga"); }
+            if (r === "baixado") { location.href = `mailto:${email}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(mensagemEnvio)}`; avisar("O e-mail abriu já escrito. Anexe o PDF que acabou de ser baixado."); marcar("vaga"); }
+          } catch { avisar("Não consegui gerar o PDF"); }
+          enviar.disabled = false; enviar.textContent = "Enviar currículo por e-mail";
+          desenhar();
+        });
+        const escrito = link("Abrir e-mail já escrito", `mailto:${email}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(mensagemEnvio)}`);
+        acoes.append(enviar, escrito);
+        bloco.append(acoes, el("p", "dica", `Assunto: ${assunto}${canais.assunto ? " (o que a vaga pediu)" : ""}.`));
+        caixa.append(bloco);
+      }
+      for (const w of canais.whatsapps.slice(0, 2)) {
+        const bloco = el("div", "canal");
+        bloco.append(el("p", null, `${w.certeza ? "WhatsApp da vaga" : "Telefone da vaga"}: ${w.exibir}`));
+        const acoes = el("div", "acoes-painel");
+        const msg = link("Mandar mensagem no WhatsApp", `https://wa.me/${w.numero}?text=${encodeURIComponent(mensagemEnvio.replace("envio meu currículo em anexo", "posso enviar meu currículo por aqui"))}`, "botao-principal pequeno");
+        msg.addEventListener("click", () => marcar("vaga"));
+        acoes.append(msg);
+        if (deps.podeEnviarArquivo()) {
+          const pdf = el("button", "botao-secundario pequeno", "Enviar o PDF no WhatsApp");
+          pdf.addEventListener("click", async () => { const r = await deps.enviarPdf(reg, { titulo: assunto, texto: mensagemEnvio }); if (r === "enviado") { marcar("vaga"); desenhar(); } });
+          acoes.append(pdf);
+        }
+        bloco.append(acoes);
+        caixa.append(bloco);
+      }
       if (reg.link) {
-        caixa.append(el("p", null, `A vaga abre ${sistema ? `na ${sistema.nome}` : "no site onde ela foi publicada"}. Anexe o PDF que você baixou.`));
-        const a = link(sistema ? `Abrir a vaga na ${sistema.nome}` : "Abrir a vaga", reg.link, "botao-principal pequeno");
+        caixa.append(el("p", null, sistema
+          ? `A candidatura é feita no site da ${sistema.nome}: lá você envia o currículo ou preenche o perfil. Nenhum app de fora consegue enviar por você.`
+          : temDireto ? "Também tem o link da vaga:" : "A vaga abre no site onde ela foi publicada. Anexe o PDF lá."));
+        const a = link(sistema ? `Abrir a vaga na ${sistema.nome}` : "Abrir a vaga", reg.link, temDireto ? "botao-secundario pequeno" : "botao-principal pequeno");
         a.addEventListener("click", () => { marcar("vaga"); setTimeout(desenhar, 300); });
         caixa.append(a);
-      } else {
-        caixa.append(el("p", null, "Esta vaga não tem link salvo. Cole o link, ou procure a vaga pelo título nos sites abaixo e copie o endereço."));
+      } else if (!temDireto) {
+        caixa.append(el("p", null, "Esta vaga não tem link, e-mail nem WhatsApp no texto. Cole o link, ou procure a vaga pelo título nos sites abaixo."));
       }
       const campo = el("label", "campo", reg.link ? "Link da vaga" : "Cole o link da vaga");
       const entrada = el("input");
@@ -100,15 +153,15 @@ export function abrirCandidatura(reg, deps) {
       entrada.addEventListener("change", () => { reg.link = entrada.value.trim(); salvarRegistro(reg); deps.aoMudarLink?.(reg); desenhar(); });
       campo.append(entrada);
       caixa.append(campo);
-      if (!reg.link) {
+      if (!reg.link && !temDireto) {
         const buscas = el("div", "acoes-painel");
         for (const [nome, url] of buscasDaVaga(reg)) buscas.append(link(`Procurar no ${nome}`, url));
         caixa.append(buscas);
       }
     }]);
 
-    // 3. Conta na plataforma
-    etapas.push(["conta", conta ? `Entrar ou criar conta na ${sistema.nome}` : "Entrar ou criar conta no site", (caixa) => {
+    // 3. Conta na plataforma (não precisa quando a vaga pede só e-mail ou WhatsApp)
+    if (conta || reg.link || !temDireto) etapas.push(["conta", conta ? `Entrar ou criar conta na ${sistema.nome}` : "Entrar ou criar conta no site", (caixa) => {
       if (conta) {
         caixa.append(el("p", null, conta.passo));
         const b = el("div", "acoes-painel");
