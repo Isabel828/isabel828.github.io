@@ -15,6 +15,10 @@ Fontes:
   como issues abertas. No Actions o robô usa o GITHUB_TOKEN do próprio fluxo, que tem limite maior.
 - Querido Diário (diários oficiais das prefeituras, sem chave): procura concursos e seletivos nos
   diários das cidades configuradas. Nem toda cidade tem diário no projeto; as que não têm voltam vazias.
+- Get on Board (vagas de tecnologia da América Latina, API pública sem chave): só vagas abertas ao
+  Brasil ou remotas. A Get on Board pede o nome dela como fonte e o link para a vaga original.
+- Gupy (busca pública do portal, sem chave): não é uma API documentada, então pode mudar sem aviso;
+  o robô faz poucas buscas por dia e, se ela falhar, segue com as outras fontes.
 - IA (GEMINI_API_KEY e/ou GROQ_API_KEY, opcionais): lê só o texto público das vagas novas e
   devolve requisitos, escolaridade, tipo, modalidade e um resumo em português (traduz as vagas
   em inglês). Se o Gemini falhar, tenta o Groq. Vagas já lidas aproveitam a leitura anterior.
@@ -362,6 +366,108 @@ def buscar_diarios(cfg: dict) -> list[dict]:
         time.sleep(1.5)
     return achados
 
+NIVEIS_GETONBOARD = {1: "Sem experiência", 2: "Júnior", 3: "Pleno", 4: "Sênior", 5: "Especialista"}
+MODALIDADE_GETONBOARD = {"fully_remote": "Remoto", "remote_local": "Remoto", "temporarily_remote": "Remoto", "hybrid": "Híbrido", "no_remote": "Presencial"}
+
+
+def vaga_getonboard(item: dict) -> dict:
+    a = item.get("attributes", {})
+    empresa = (((a.get("company") or {}).get("data") or {}).get("attributes") or {}).get("name", "")
+    nivel = (((a.get("seniority") or {}).get("data") or {}).get("id"))
+    modalidade = MODALIDADE_GETONBOARD.get(a.get("remote_modality") or "", "")
+    remoto = bool(a.get("remote")) or modalidade == "Remoto"
+    paises = ", ".join(a.get("countries") or [])
+    publicada = a.get("published_at")
+    partes = [a.get("description_headline"), a.get("description"), a.get("functions_headline"), a.get("functions"),
+              a.get("desirable_headline"), a.get("desirable")]
+    salario = None
+    if a.get("min_salary") or a.get("max_salary"):
+        salario = f"USD {a.get('min_salary') or '?'} a {a.get('max_salary') or '?'} por mês"
+    return {
+        "id": f"getonboard-{item.get('id')}",
+        "titulo": (a.get("title") or "").strip(),
+        "empresa": empresa,
+        "local": ("Remoto" if remoto else (modalidade or "")) + (f" ({paises})" if paises else ""),
+        "remoto": remoto,
+        "descricao": limpar_html("\n".join(x for x in partes if x)),
+        "link": (item.get("links") or {}).get("public_url", ""),
+        "fonte": "Get on Board",
+        "publicada": datetime.fromtimestamp(publicada, timezone.utc).date().isoformat() if isinstance(publicada, (int, float)) else "",
+        "salario": salario,
+        "contrato": "",
+        "nivel": NIVEIS_GETONBOARD.get(nivel, ""),
+    }
+
+
+def buscar_getonboard(cfg: dict) -> list[dict]:
+    gc = cfg.get("getonboard", {})
+    if not gc.get("ativo", True):
+        return []
+    vagas = []
+    for termo in gc.get("termos", ["python", "dados"]):
+        url = "https://www.getonbrd.com/api/v0/search/jobs?" + urllib.parse.urlencode({"query": termo, "per_page": gc.get("por_busca", 30), "expand": '["company"]'})
+        try:
+            dados = pegar_json(url)
+        except Exception as erro:  # noqa: BLE001
+            print(f"Get on Board falhou para '{termo}': {erro}", file=sys.stderr)
+            continue
+        achadas = [vaga_getonboard(i) for i in dados.get("data", []) if isinstance(i, dict)]
+        achadas = [v for v in achadas if v["remoto"] or re.search(r"bra[sz]il", v["local"], re.I)]
+        print(f"Get on Board: {len(achadas)} vagas para '{termo}'")
+        vagas += achadas
+        time.sleep(1)
+    return vagas
+
+
+TIPOS_GUPY = {"vacancy_type_effective": "CLT", "vacancy_type_internship": "Estágio", "vacancy_type_apprentice": "Jovem aprendiz",
+              "vacancy_type_trainee": "Trainee", "vacancy_legal_entity": "PJ", "vacancy_type_temporary": "Temporário",
+              "vacancy_type_freelancer": "Freelance", "vacancy_type_associate": "Associado", "vacancy_type_autonomous": "Autônomo"}
+MODALIDADE_GUPY = {"remote": "Remoto", "hybrid": "Híbrido", "on-site": "Presencial"}
+
+
+def vaga_gupy(item: dict) -> dict:
+    modalidade = MODALIDADE_GUPY.get(item.get("workplaceType") or "", "")
+    remoto = bool(item.get("isRemoteWork")) or modalidade == "Remoto"
+    cidade = ", ".join(x for x in (item.get("city"), item.get("state")) if x)
+    return {
+        "id": f"gupy-{item.get('id')}",
+        "titulo": (item.get("name") or "").strip(),
+        "empresa": item.get("careerPageName", ""),
+        "local": " - ".join(x for x in (cidade, modalidade) if x) or ("Remoto" if remoto else ""),
+        "remoto": remoto,
+        "descricao": limpar_html(item.get("description") or ""),
+        "link": item.get("jobUrl", ""),
+        "fonte": "Gupy",
+        "publicada": (item.get("publishedDate") or "")[:10],
+        "salario": None,
+        "contrato": TIPOS_GUPY.get(item.get("type") or "", ""),
+    }
+
+
+def buscar_gupy(cfg: dict) -> list[dict]:
+    gc = cfg.get("gupy", {})
+    if not gc.get("ativo", True):
+        return []
+    estados = {e.lower() for e in gc.get("estados", ["Maranhão"])}
+    termos = gc.get("termos") or cfg["termos"]
+    dia = datetime.now(timezone.utc).timetuple().tm_yday
+    por_dia = min(gc.get("buscas_por_dia", 4), len(termos))
+    vagas = []
+    for i in range(por_dia):
+        termo = termos[(dia * por_dia + i) % len(termos)]
+        url = "https://portal.api.gupy.io/api/v1/jobs?" + urllib.parse.urlencode({"jobName": termo, "limit": gc.get("por_busca", 50), "offset": 0})
+        try:
+            dados = pegar_json(url, tentativas=2)
+        except Exception as erro:  # noqa: BLE001
+            print(f"Gupy falhou para '{termo}': {erro}", file=sys.stderr)
+            continue
+        achadas = [vaga_gupy(i) for i in dados.get("data", []) if isinstance(i, dict)]
+        achadas = [v for v in achadas if v["remoto"] or any(e in v["local"].lower() for e in estados)]
+        print(f"Gupy: {len(achadas)} vagas para '{termo}' (remotas ou no Maranhão)")
+        vagas += achadas
+        time.sleep(2)
+    return vagas
+
 # ---------- leitura das vagas por IA ----------
 
 TIPOS = {"Emprego", "Estágio", "Trainee", "Jovem aprendiz", "Concurso público", "Processo seletivo", "Bolsa", "Mestrado ou doutorado"}
@@ -517,6 +623,11 @@ def main() -> int:
     if latam:
         fontes.append("Jobicy")
         vagas += latam
+    for nome, buscar in (("Get on Board", buscar_getonboard), ("Gupy", buscar_gupy)):
+        achadas = buscar(cfg)
+        if achadas:
+            fontes.append(nome)
+            vagas += achadas
     comunidade = buscar_github(cfg, os.environ.get("GITHUB_TOKEN", "").strip())
     if comunidade:
         fontes.append("GitHub")
