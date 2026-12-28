@@ -120,12 +120,12 @@ export function abrirBoasVindas(deps) {
     }
 
     if (passo === 3) {
-      corpo.append(el("h1", null, "Agora, o seu currículo"), el("p", null, "Envie o PDF ou cole o texto. É com ele que o app compara as vagas e monta o currículo ajustado para cada uma."));
+      corpo.append(el("h1", null, "Agora, o seu currículo"), el("p", null, "Envie o PDF (ou uma foto do currículo) ou cole o texto. É com ele que o app compara as vagas e monta o currículo ajustado para cada uma."));
       const estado = el("p", "dica", curriculoPronto ? "Currículo salvo." : "");
       const rotulo = el("label", "botao-secundario bv-arquivo", "Enviar o PDF do currículo");
       const arquivo = el("input");
       arquivo.type = "file";
-      arquivo.accept = ".pdf,.txt,application/pdf,text/plain";
+      arquivo.accept = ".pdf,.txt,.png,.jpg,.jpeg,.webp,application/pdf,text/plain,image/*";
       arquivo.className = "so-leitor";
       rotulo.append(arquivo);
       arquivo.addEventListener("change", async () => {
@@ -133,9 +133,9 @@ export function abrirBoasVindas(deps) {
         if (!f) return;
         estado.textContent = `Lendo ${f.name}...`;
         try {
-          const texto = await deps.lerArquivo(f);
-          if (texto.trim().length < 50) { estado.textContent = "Não encontrei texto nesse PDF (parece uma imagem escaneada). Cole o texto abaixo."; return; }
-          deps.salvarCurriculo(texto, perfil.area === "Outra" ? perfil.areaOutra : perfil.area || f.name.replace(/\.(pdf|txt)$/i, ""));
+          const texto = await deps.lerArquivo(f, (_v, frase) => { estado.textContent = frase; });
+          if (texto.trim().length < 50) { estado.textContent = "Não consegui ler texto nesse arquivo. Tente uma foto mais nítida ou cole o texto abaixo."; return; }
+          deps.salvarCurriculo(texto, perfil.area === "Outra" ? perfil.areaOutra : perfil.area || f.name.replace(/\.(pdf|txt|png|jpe?g|webp)$/i, ""));
           curriculoPronto = true;
           area.value = texto;
           estado.textContent = `${f.name} lido e salvo.`;

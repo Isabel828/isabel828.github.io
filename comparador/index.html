@@ -56,15 +56,15 @@
         <div class="cartao-topo">
           <h2><span class="passo">2</span> Seu currículo</h2>
           <label class="botao-arquivo">
-            <input type="file" id="arquivo" accept=".pdf,.txt,application/pdf,text/plain">
-            Abrir PDF
+            <input type="file" id="arquivo" accept=".pdf,.txt,.png,.jpg,.jpeg,.webp,application/pdf,text/plain,image/*">
+            Abrir PDF ou foto
           </label>
         </div>
         <div class="seletor" id="seletor-cv" role="group" aria-label="Currículos salvos"></div>
         <label class="campo">Nome deste currículo
           <input type="text" id="cv-nome" maxlength="40" placeholder="Ex.: Dados, Desenvolvimento, Suporte">
         </label>
-        <p class="dica" id="estado-arquivo">Envie o PDF ou cole o texto. Você pode salvar uma versão para cada área.</p>
+        <p class="dica" id="estado-arquivo">Envie o PDF (escaneado ou foto também) ou cole o texto. Você pode salvar uma versão para cada área.</p>
         <textarea id="curriculo" rows="8" placeholder="Cole aqui o texto do seu currículo"></textarea>
         <button class="link" id="revisar-cv">Revisar o texto do currículo</button>
         <div id="revisao-cv"></div>
