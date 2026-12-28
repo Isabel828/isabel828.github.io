@@ -185,13 +185,14 @@ export function abrirCandidatura(reg, deps) {
     }]);
 
     // 3. Conta na plataforma (não precisa quando a vaga pede só e-mail ou WhatsApp)
-    if (conta || reg.link || !temDireto) etapas.push(["conta", conta ? `Entrar ou criar conta na ${sistema.nome}` : "Entrar ou criar conta no site", (caixa) => {
+    if (conta || reg.link || !temDireto) etapas.push(["conta", conta ? (conta.entrar ? `Entrar ou criar conta na ${sistema.nome}` : `Inscrição na ${sistema.nome} (sem conta)`) : "Entrar ou criar conta no site", (caixa) => {
       if (conta) {
         caixa.append(el("p", null, conta.passo));
         const b = el("div", "acoes-painel");
-        b.append(link(`Entrar na ${sistema.nome}`, conta.entrar, "botao-principal pequeno"));
-        if (conta.criar !== conta.entrar) b.append(link("Criar conta", conta.criar));
-        caixa.append(b);
+        if (conta.entrar) b.append(link(`Entrar na ${sistema.nome}`, conta.entrar, "botao-principal pequeno"));
+        if (conta.criar && conta.criar !== conta.entrar) b.append(link("Criar conta", conta.criar));
+        if (!conta.entrar && reg.link) b.append(link("Abrir a vaga para se candidatar", reg.link, "botao-principal pequeno"));
+        if (b.children.length) caixa.append(b);
         if (sistema.dicas?.length) caixa.append(el("p", "dica", sistema.dicas[0]));
       } else {
         caixa.append(el("p", null, reg.link

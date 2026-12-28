@@ -20,6 +20,11 @@ const SISTEMAS = [
     "Na candidatura simplificada, o recrutador costuma ver o seu perfil antes do arquivo: deixe o título e as competências do perfil com as palavras da vaga.",
     "Confira as perguntas de triagem (anos de experiência, cidade, pretensão) antes de enviar.",
   ] },
+  { nome: "InHire", dominios: ["inhire.app", "inhire.com.br"], texto: /\binhire\b/, dicas: [
+    "Na InHire não há conta de candidato: a inscrição é pelo formulário da própria vaga, com o PDF e as perguntas de cadastro. Responda as perguntas com as mesmas palavras da vaga, porque a triagem lê currículo e respostas juntos.",
+    "Depois da inscrição, muitas empresas mandam por e-mail uma entrevista por WhatsApp, respondida em áudio e conduzida pela IA da plataforma, com prazo de alguns dias úteis. Responda com exemplos reais: o que aconteceu, o que você fez e qual foi o resultado.",
+    "Algumas vagas têm testes específicos depois do cadastro. Confira o e-mail (e o spam) nos dias seguintes.",
+  ] },
   { nome: "Sólides", dominios: ["solides.com.br", "solides.jobs"], texto: /\bsolides\b/, dicas: [
     "Complete o cadastro na plataforma: as empresas filtram também pelos dados preenchidos lá.",
   ] },
@@ -56,6 +61,7 @@ const CONTAS = {
   Catho: { entrar: "https://www.catho.com.br/", criar: "https://www.catho.com.br/", passo: "Na página da Catho, toque em \"Entrar\" ou crie o cadastro gratuito." },
   "Vagas.com": { entrar: "https://www.vagas.com.br/", criar: "https://www.vagas.com.br/", passo: "Na página do Vagas.com, toque em \"Entrar\" ou em \"Cadastre seu currículo\"." },
   "Sólides": { entrar: "https://vagas.solides.com.br/", criar: "https://vagas.solides.com.br/", passo: "As vagas da Sólides pedem um cadastro rápido na própria página da vaga." },
+  InHire: { entrar: null, criar: null, passo: "Na InHire não precisa criar conta: abra a vaga, toque em se candidatar e preencha o formulário com o seu PDF. Fique de olho no e-mail, porque a próxima etapa costuma ser uma entrevista por WhatsApp em áudio." },
   CIEE: { entrar: "https://portal.ciee.org.br/", criar: "https://portal.ciee.org.br/", passo: "No portal do CIEE, entre ou faça o cadastro de estudante com curso, semestre e horário." },
   "99Freelas": { entrar: "https://www.99freelas.com.br/login", criar: "https://www.99freelas.com.br/register", passo: "Entre como freelancer e envie a proposta pelo próprio projeto." },
   Workana: { entrar: "https://www.workana.com/login", criar: "https://www.workana.com/signup", passo: "Entre como freelancer e envie a proposta pelo próprio projeto." },

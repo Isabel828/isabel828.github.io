@@ -164,5 +164,13 @@
       "gemini-3.8-flash"
     ]
   },
-  "_adzuna": "A Adzuna passou a pedir cartão e plano pago para uso contínuo; sem os segredos ADZUNA_APP_ID e ADZUNA_APP_KEY o robô pula essa fonte."
+  "_adzuna": "A Adzuna passou a pedir cartão e plano pago para uso contínuo; sem os segredos ADZUNA_APP_ID e ADZUNA_APP_KEY o robô pula essa fonte.",
+  "inhire": {
+    "ativo": true,
+    "empresas": [
+      "v360"
+    ],
+    "por_empresa": 20,
+    "_como_usar": "Empresas que usam a InHire: coloque o nome que aparece antes de .inhire.app no link das vagas (ex.: v360.inhire.app vira v360)."
+  }
 }
