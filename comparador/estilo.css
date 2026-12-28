@@ -533,3 +533,15 @@ code { font-size: .85em; background: var(--petroleo-claro); padding: 1px 5px; bo
 /* Foco visível em tudo que é tocável (teclado e leitor de tela). */
 a:focus-visible, .chip:focus-visible, .ferramenta:focus-visible, summary:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--laranja); outline-offset: 2px; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- por que não me chamaram ---------- */
+.barras-taxa { display: grid; gap: 8px; margin-top: 8px; }
+.linha-taxa { display: grid; grid-template-columns: minmax(0, 1.3fr) 1fr 40px 54px; gap: 8px; align-items: center; font-size: .84rem; }
+.linha-taxa .barra { height: 12px; }
+.linha-taxa .m-num { text-align: right; font-weight: 700; }
+.linha-taxa .m-det { color: var(--texto-2); font-size: .76rem; text-align: right; }
+.barra.progresso { height: 10px; margin-top: 12px; }
+.conclusoes-diag li p { margin: 4px 0 0; font-size: .9rem; }
+.detalhes-diag { margin-top: 14px; }
+.detalhes-diag > summary { cursor: pointer; font-weight: 600; color: var(--petroleo-texto); }
+.linha-taxa .m-nome { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
