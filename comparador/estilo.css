@@ -377,3 +377,17 @@ textarea:focus, button:focus-visible, .botao-arquivo:focus-within {
 #dia-filtros { margin-top: 0; }
 .lista-dia { list-style: none; margin: 8px 0 0; padding: 0; }
 .lista-dia .data { font-size: .78rem; color: var(--texto-2); margin-top: 2px; }
+
+/* ---------- versão 9: confiança da vaga ---------- */
+.selo-ats.bom { background: var(--verde-claro); color: var(--verde); }
+.selo-ats.atencao { background: var(--laranja-claro); color: #9a5a17; }
+.selo-ats.perigo { background: var(--vermelho-claro); color: var(--vermelho); }
+.sinal { display: flex; gap: 10px; align-items: flex-start; font-size: .88rem; margin: 8px 0; }
+.marcador.atencao { background: var(--laranja-claro); color: #9a5a17; }
+.linha-cnpj { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.empresa { margin-top: 8px; }
+.empresa .dica { margin: 2px 0; }
+.empresa-situacao { font-weight: 700; margin: 4px 0; }
+.empresa-situacao.bom { color: var(--verde); }
+.empresa-situacao.perigo { color: var(--vermelho); }
+.resumo-dia { margin: 4px 0 0; font-size: .84rem; color: var(--texto); } .vaga-dia .etiquetas { margin-top: 4px; }

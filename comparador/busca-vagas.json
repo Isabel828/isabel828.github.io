@@ -1,20 +1,61 @@
 {
   "_como_usar": "Termos que o robô busca todo dia. Edite aqui e o robô usa na próxima busca. Cada termo em cada local gasta uma chamada da Adzuna (o plano gratuito tem cerca de 1.000 por mês).",
-  "termos": ["estágio em dados", "analista de dados júnior", "desenvolvedor python", "técnico em informática", "trainee", "jovem aprendiz", "tutor EAD"],
-  "locais": ["São Luís"],
+  "termos": [
+    "estágio em dados",
+    "analista de dados júnior",
+    "desenvolvedor python",
+    "técnico em informática",
+    "trainee",
+    "jovem aprendiz",
+    "tutor EAD"
+  ],
+  "locais": [
+    "São Luís"
+  ],
   "buscar_remoto": true,
   "dias": 7,
   "maximo_por_busca": 20,
   "maximo_total": 200,
   "editais": [
-    { "tipo": "Concurso público", "busca": "concurso público Maranhão inscrições abertas" },
-    { "tipo": "Processo seletivo", "busca": "processo seletivo simplificado São Luís inscrições" },
-    { "tipo": "Mestrado ou doutorado", "busca": "seleção mestrado ciência da computação inscrições abertas" },
-    { "tipo": "Mestrado ou doutorado", "busca": "seleção mestrado engenharia elétrica inscrições abertas" },
-    { "tipo": "Especialização", "busca": "especialização gratuita inscrições abertas online" },
-    { "tipo": "Bolsa", "busca": "chamada bolsa pesquisa inscrições abertas" },
-    { "tipo": "Jovem aprendiz", "busca": "jovem aprendiz São Luís inscrições abertas" }
+    {
+      "tipo": "Concurso público",
+      "busca": "concurso público Maranhão inscrições abertas"
+    },
+    {
+      "tipo": "Processo seletivo",
+      "busca": "processo seletivo simplificado São Luís inscrições"
+    },
+    {
+      "tipo": "Mestrado ou doutorado",
+      "busca": "seleção mestrado ciência da computação inscrições abertas"
+    },
+    {
+      "tipo": "Mestrado ou doutorado",
+      "busca": "seleção mestrado engenharia elétrica inscrições abertas"
+    },
+    {
+      "tipo": "Especialização",
+      "busca": "especialização gratuita inscrições abertas online"
+    },
+    {
+      "tipo": "Bolsa",
+      "busca": "chamada bolsa pesquisa inscrições abertas"
+    },
+    {
+      "tipo": "Jovem aprendiz",
+      "busca": "jovem aprendiz São Luís inscrições abertas"
+    }
   ],
   "dias_editais": 21,
-  "maximo_editais": 80
+  "maximo_editais": 80,
+  "jooble": {
+    "url": "https://br.jooble.org/api/",
+    "chamadas_por_dia": 2
+  },
+  "ia": {
+    "modelo_gemini": "gemini-3.8-flash",
+    "modelo_groq": "openai/gpt-oss-20b",
+    "vagas_por_pedido": 20,
+    "pedidos_por_dia": 10
+  }
 }

@@ -1,5 +1,6 @@
 import { Comparador, tituloDaVaga, extrairDados, compararSalario, montarResumo } from "./motor.js";
 import { analisarComIA, escreverComIA, perguntasComIA, MODELOS_PADRAO } from "./ia.js";
+import { sinaisDeGolpe, extrairCnpj, cnpjValido, consultarCnpj } from "./confianca.js";
 import { montarPdf, MODELOS, CORES, ESTILO_PADRAO } from "./pdf.js";
 import { detectarATS, verificarCurriculoATS, vagasSemelhantes, resumoReaproveitado, separarVagas, ranquearVagas } from "./ats.js";
 import { nomeDoCurriculo, montarMensagem, montarCarta, perguntasEntrevista, agregarMercado, linksBusca, montarCurriculoAjustado, UFS, TIPOS_OPORTUNIDADE, ESCOLARIDADES_BUSCA } from "./textos.js";
@@ -38,6 +39,11 @@ function ajustes() {
   const b = { referencia: null, iaAtiva: false, provedor: "gemini", chaves: {}, modelos: {}, ...guardar.ler(K.ajustes, {}) };
   if (b.chave && !b.chaves.gemini) b.chaves = { ...b.chaves, gemini: b.chave };
   return { ...b, chave: b.chaves[b.provedor] || "", modelo: b.modelos[b.provedor] || MODELOS_PADRAO[b.provedor] };
+}
+/** Outra IA com chave salva, para usar se a escolhida falhar ou atingir o limite. */
+function reservaIA(a = ajustes()) {
+  const outro = ["gemini", "groq", "claude"].find((p) => p !== a.provedor && a.chaves[p]);
+  return outro ? { provedor: outro, chave: a.chaves[outro], modelo: a.modelos[outro] || MODELOS_PADRAO[outro] } : null;
 }
 function salvarAjustes(mudancas) {
   const { chave, modelo, ...guardado } = { ...guardar.ler(K.ajustes, {}), ...mudancas };
@@ -340,6 +346,55 @@ function desenharDados(registro) {
   alerta.hidden = dicas.length === 0;
 }
 
+function desenharConfianca(registro) {
+  const sinais = sinaisDeGolpe(registro.vaga);
+  const caixa = $("confianca");
+  caixa.replaceChildren();
+  const altos = sinais.filter((s) => s.nivel === "alto").length;
+  $("confianca-selo").textContent = altos ? "Cuidado" : sinais.length ? "Confira" : "Sem sinais de golpe";
+  $("confianca-selo").className = `selo-ats ${altos ? "perigo" : sinais.length ? "atencao" : "bom"}`;
+  if (!sinais.length) caixa.append(el("p", "dica", "Não encontrei sinais comuns de golpe no texto da vaga. Mesmo assim, desconfie se pedirem dinheiro em qualquer etapa."));
+  for (const s of sinais) {
+    const p = el("p", `sinal ${s.nivel}`);
+    p.append(el("span", `marcador ${s.nivel === "alto" ? "falta" : "atencao"}`, "!"), s.texto);
+    caixa.append(p);
+  }
+  const linha = el("div", "linha-cnpj");
+  const campo = el("input"); campo.type = "text"; campo.inputMode = "numeric"; campo.placeholder = "CNPJ da empresa"; campo.className = "campo-curto";
+  campo.value = registro.cnpj || extrairCnpj(registro.vaga) || "";
+  const botao = el("button", "botao-secundario pequeno", "Conferir empresa");
+  const saida = el("div", "empresa");
+  botao.addEventListener("click", async () => {
+    const n = campo.value.replace(/\D/g, "");
+    if (!cnpjValido(n)) { saida.replaceChildren(el("p", "erro", "Esse CNPJ não é válido. Confira os números.")); return; }
+    botao.disabled = true; botao.textContent = "Consultando...";
+    try {
+      const e = await consultarCnpj(n);
+      registro.cnpj = n; registro.empresa = e; salvarRegistro(registro);
+      desenharEmpresa(saida, e);
+    } catch (erro) {
+      saida.replaceChildren(el("p", "erro", erro instanceof TypeError ? "Sem conexão para consultar agora." : erro.message));
+    } finally { botao.disabled = false; botao.textContent = "Conferir empresa"; }
+  });
+  linha.append(campo, botao);
+  caixa.append(el("p", "rotulo-campo", "Conferir a empresa na Receita Federal (gratuito)"), linha, saida);
+  if (registro.empresa) desenharEmpresa(saida, registro.empresa);
+}
+function desenharEmpresa(caixa, e) {
+  caixa.replaceChildren();
+  const topo = el("p", `empresa-situacao ${e.ativa ? "bom" : "perigo"}`, e.ativa ? `✓ Empresa ativa: ${e.nome}` : `! Situação: ${e.situacao || "desconhecida"} (${e.nome})`);
+  caixa.append(topo);
+  const detalhes = [
+    e.razao && e.razao !== e.nome ? `Razão social: ${e.razao}` : "",
+    e.cidade ? `Cidade: ${e.cidade}` : "",
+    e.abertura ? `Aberta em ${new Date(`${e.abertura}T12:00`).toLocaleDateString("pt-BR")}` : "",
+    e.atividade ? `Atividade: ${e.atividade}` : "",
+    e.porte ? `Porte: ${e.porte}` : "",
+  ].filter(Boolean);
+  for (const d of detalhes) caixa.append(el("p", "dica", d));
+  if (!e.ativa) caixa.append(el("p", "erro", "Empresa que não está ativa não deveria estar contratando. Desconfie."));
+}
+
 function desenharATS(registro) {
   const ats = detectarATS(registro.link, registro.vaga);
   const nome = $("ats-nome");
@@ -509,6 +564,7 @@ function abrirResultado(registro) {
   aviso.textContent = "Não reconheci competências nesse texto. Confira se colou a descrição completa da vaga, com a parte de requisitos.";
 
   desenharDados(registro);
+  desenharConfianca(registro);
   desenharATS(registro);
   desenharCandidatura(registro);
   desenharSemelhantes(registro);
@@ -603,7 +659,7 @@ async function rodarIA(registro, textoCv) {
   try {
     const r = registro.resultado;
     const reconhecidas = [...r.obrigatoriosAtendidos, ...r.obrigatoriosFaltando, ...r.desejaveisAtendidos, ...r.desejaveisFaltando];
-    registro.ia = await analisarComIA({ provedor: a.provedor, chave: a.chave, modelo: a.modelo, vaga: registro.vaga, curriculo: textoCv, reconhecidas });
+    registro.ia = await analisarComIA({ provedor: a.provedor, reserva: reservaIA(a), chave: a.chave, modelo: a.modelo, vaga: registro.vaga, curriculo: textoCv, reconhecidas });
     salvarRegistro(registro);
     if (atual?.id === registro.id) desenharIA(registro);
   } catch (erro) {
@@ -752,6 +808,10 @@ async function desenharVagasDoDia() {
     texto.append(el("div", "titulo", v.titulo));
     const info = el("div", "data", [v.empresa, v.local, v.publicada ? dataCurta(v.publicada) : ""].filter(Boolean).join(" · "));
     texto.append(info);
+    if (v.ia?.resumo) texto.append(el("p", "resumo-dia", v.ia.resumo));
+    const etiquetasDia = [v.ia?.tipo && v.ia.tipo !== "Emprego" ? v.ia.tipo : "", v.ia?.escolaridade || "", v.ia?.modalidade || ""].filter(Boolean);
+    if (etiquetasDia.length) { const c = el("div", "etiquetas"); for (const t of etiquetasDia) c.append(el("span", "etiqueta", t)); texto.append(c); }
+    if (sinaisDeGolpe(`${v.titulo}\n${v.descricao || ""}`).some((x) => x.nivel === "alto")) texto.append(el("div", "falta-dia", "⚠ Sinais de golpe: confira antes de se candidatar"));
     if (v.faltando.length) texto.append(el("div", "falta-dia", `Falta: ${v.faltando.slice(0, 3).join(", ")}`));
     if (v.comparada) texto.append(el("span", "mini status-candidatei", "Já comparada"));
     topo.append(texto, el("span", "nota", pct(v.nota)));
@@ -761,7 +821,7 @@ async function desenharVagasDoDia() {
     const comparar = el("button", "botao-principal pequeno", "Comparar");
     comparar.addEventListener("click", () => {
       const cv = curriculos().find((c) => c.id === v.cvId) || curriculos()[0];
-      const textoVaga = [v.titulo, [v.empresa, v.local].filter(Boolean).join(" · "), v.contrato, "", v.descricao].filter((x) => x !== undefined).join("\n");
+      const textoVaga = [v.titulo, [v.empresa, v.local].filter(Boolean).join(" · "), v.contrato, "", v.descricao, v.ia?.requisitos?.length ? `\nRequisitos: ${v.ia.requisitos.join(", ")}` : ""].filter((x) => x !== undefined).join("\n");
       const reg = novoRegistro(textoVaga, cv, v.link);
       salvarRegistro(reg);
       abrirResultado(reg);
@@ -863,6 +923,7 @@ function desenharBusca() {
   if (!uf.options.length) for (const [sigla, nome] of Object.entries(UFS)) uf.append(new Option(nome, sigla));
   uf.value = b.uf;
   $("busca-cidade").value = b.cidade;
+  carregarCidades(b.uf);
   $("busca-lugar").hidden = b.onde !== "local";
   const contratos = $("busca-contrato");
   contratos.replaceChildren();
@@ -892,9 +953,28 @@ function desenharBusca() {
   }
   desenharSites();
 }
+/** Cidades do estado pela API de localidades do IBGE (gratuita), guardadas no aparelho. */
+async function carregarCidades(uf) {
+  const lista = $("cidades-lista");
+  if (lista.dataset.uf === uf) return;
+  lista.dataset.uf = uf;
+  const chave = `vxc.cidades.${uf}`;
+  let nomes = guardar.ler(chave, null);
+  if (!nomes) {
+    try {
+      const r = await fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${uf}/municipios?orderBy=nome`);
+      nomes = (await r.json()).map((m) => m.nome);
+      guardar.gravar(chave, nomes);
+    } catch { nomes = []; }
+  }
+  if (lista.dataset.uf !== uf) return;
+  lista.replaceChildren(...nomes.map((n) => { const o = document.createElement("option"); o.value = n; return o; }));
+  $("busca-cidade").placeholder = nomes.length ? `Cidade (${nomes.length} em ${UFS[uf]})` : "Cidade (opcional)";
+}
 function salvarBusca() {
   salvarAjustes({ busca: { ...buscaSalva(), termo: $("busca-termo").value, onde: $("busca-onde").value, uf: $("busca-uf").value, cidade: $("busca-cidade").value, escolaridade: $("busca-escolaridade").value } });
   $("busca-lugar").hidden = $("busca-onde").value !== "local";
+  carregarCidades($("busca-uf").value);
   desenharSites();
 }
 function desenharSites() {
@@ -1045,7 +1125,7 @@ function abrirFerramenta(tipo) {
       botao("Escrever com IA", "botao-secundario pequeno", async (e) => {
         const a = ajustes();
         e.target.disabled = true; e.target.textContent = "Escrevendo...";
-        try { area.value = await escreverComIA({ tipo, provedor: a.provedor, chave: a.chave, modelo: a.modelo, vaga: reg.vaga, curriculo: cv }); guardarTexto(reg, tipo, area.value); avisar("Confira o texto antes de enviar"); }
+        try { area.value = await escreverComIA({ tipo, provedor: a.provedor, reserva: reservaIA(a), chave: a.chave, modelo: a.modelo, vaga: reg.vaga, curriculo: cv }); guardarTexto(reg, tipo, area.value); avisar("Confira o texto antes de enviar"); }
         catch (erro) { avisar(erro instanceof TypeError ? "Sem conexão com a IA" : erro.message); }
         finally { e.target.disabled = false; e.target.textContent = "Escrever com IA"; }
       });
@@ -1078,7 +1158,7 @@ function abrirFerramenta(tipo) {
     botao(reg.perguntasIA ? "Gerar outras com IA" : "Perguntas específicas com IA", "botao-secundario pequeno", async (e) => {
       const a = ajustes();
       e.target.disabled = true; e.target.textContent = "Criando perguntas...";
-      try { reg.perguntasIA = await perguntasComIA({ provedor: a.provedor, chave: a.chave, modelo: a.modelo, vaga: reg.vaga, curriculo: cv }); salvarRegistro(reg); abrirFerramenta("entrevista"); }
+      try { reg.perguntasIA = await perguntasComIA({ provedor: a.provedor, reserva: reservaIA(a), chave: a.chave, modelo: a.modelo, vaga: reg.vaga, curriculo: cv }); salvarRegistro(reg); abrirFerramenta("entrevista"); }
       catch (erro) { avisar(erro instanceof TypeError ? "Sem conexão com a IA" : erro.message); e.target.disabled = false; e.target.textContent = "Perguntas específicas com IA"; }
     });
   }
@@ -1305,17 +1385,19 @@ $("ia-ativa").addEventListener("change", () => {
   atualizarPrivacidade();
 });
 $("ia-chave").addEventListener("focus", () => { if ($("ia-chave").value.startsWith("•")) $("ia-chave").value = ""; });
+const PROVEDORES = {
+  gemini: { site: "aistudio.google.com/apikey", url: "https://aistudio.google.com/apikey", empresa: "o Google", extra: ". Ela fica guardada só neste aparelho.", aviso: "No plano gratuito, o Google pode usar o conteúdo para melhorar os produtos dele." },
+  groq: { site: "console.groq.com/keys", url: "https://console.groq.com/keys", empresa: "a Groq", extra: ". Plano gratuito, sem cartão, com limite de pedidos por dia. A chave fica guardada só neste aparelho.", aviso: "O plano gratuito tem limite de pedidos por minuto e por dia; passando dele, o app tenta a outra IA salva." },
+  claude: { site: "console.anthropic.com", url: "https://console.anthropic.com/settings/keys", empresa: "a Anthropic", extra: ". A API do Claude é paga por uso: é preciso colocar créditos na conta. A chave fica guardada só neste aparelho.", aviso: "Cada análise gasta um pouco dos créditos da sua conta." },
+};
 function desenharProvedor(p) {
-  const onde = $("ia-onde-criar");
-  const link = el("a", null, p === "claude" ? "console.anthropic.com" : "aistudio.google.com/apikey");
-  link.href = p === "claude" ? "https://console.anthropic.com/settings/keys" : "https://aistudio.google.com/apikey";
-  link.target = "_blank"; link.rel = "noopener";
-  onde.replaceChildren("Crie a chave em ", link, p === "claude"
-    ? ". A API do Claude é paga por uso: é preciso colocar créditos na conta. A chave fica guardada só neste aparelho."
-    : ". Ela fica guardada só neste aparelho.");
-  $("ia-aviso").textContent = p === "claude"
-    ? "Com a IA ligada, o texto da vaga e do currículo vai para a Anthropic. Antes do envio, o app tira e-mail, telefone, CPF e links. Cada análise gasta um pouco dos créditos da sua conta."
-    : "Com a IA ligada, o texto da vaga e do currículo vai para o Google. Antes do envio, o app tira e-mail, telefone, CPF e links. No plano gratuito, o Google pode usar o conteúdo para melhorar os produtos dele.";
+  const info = PROVEDORES[p] || PROVEDORES.gemini;
+  const link = el("a", null, info.site);
+  link.href = info.url; link.target = "_blank"; link.rel = "noopener";
+  $("ia-onde-criar").replaceChildren("Crie a chave em ", link, info.extra);
+  const a = ajustes();
+  const salvas = Object.keys(a.chaves).filter((k) => a.chaves[k]).map((k) => ({ gemini: "Gemini", groq: "Groq", claude: "Claude" }[k]));
+  $("ia-aviso").textContent = `Com a IA ligada, o texto da vaga e do currículo vai para ${info.empresa}. Antes do envio, o app tira e-mail, telefone, CPF e links. ${info.aviso}${salvas.length > 1 ? ` Chaves salvas: ${salvas.join(", ")}. Se uma falhar, o app usa a outra.` : ""}`;
 }
 $("ia-provedor").addEventListener("change", () => {
   salvarAjustes({ provedor: $("ia-provedor").value });
@@ -1349,7 +1431,7 @@ $("apagar-chave").addEventListener("click", () => {
 function atualizarPrivacidade() {
   const a = ajustes();
   $("privacidade").textContent = a.iaAtiva && a.chave
-    ? `IA ligada: a vaga e o currículo, sem contatos, vão para ${a.provedor === "claude" ? "a Anthropic (Claude)" : "o Google Gemini"}. Desligue em Ajustes.`
+    ? `IA ligada: a vaga e o currículo, sem contatos, vão para ${{ claude: "a Anthropic (Claude)", groq: "a Groq", gemini: "o Google Gemini" }[a.provedor] || "o Google Gemini"}. Desligue em Ajustes.`
     : "A comparação é feita no seu aparelho. Nenhum texto é enviado para a internet.";
 }
 

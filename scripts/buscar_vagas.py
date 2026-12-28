@@ -7,6 +7,12 @@ Fontes:
   e um link de volta para a vaga original, que o app mostra em cada vaga.
 - Google Notícias (RSS público, sem chave): notícias recentes de editais de concursos,
   seletivos, mestrado, especialização e bolsas. O app mostra a notícia com o link para ler.
+- Jooble (JOOBLE_API_KEY, opcional): a chave gratuita tem poucas chamadas no total, então o robô
+  usa só "chamadas_por_dia" (2 por padrão), trocando o termo a cada dia.
+- IA (GEMINI_API_KEY e/ou GROQ_API_KEY, opcionais): lê só o texto público das vagas novas e
+  devolve requisitos, escolaridade, tipo, modalidade e um resumo em português (traduz as vagas
+  em inglês). Se o Gemini falhar, tenta o Groq. Vagas já lidas aproveitam a leitura anterior.
+  O currículo nunca passa por aqui: a comparação com ele é feita no celular.
 
 Só a biblioteca padrão do Python, para rodar no GitHub Actions sem instalar nada.
 """
@@ -189,6 +195,139 @@ def buscar_editais(cfg: dict) -> list[dict]:
     return saida[: cfg.get("maximo_editais", 80)]
 
 
+def vaga_jooble(item: dict) -> dict:
+    titulo = (item.get("title") or "").strip()
+    descricao = limpar_html(item.get("snippet", ""))
+    local = item.get("location", "")
+    return {
+        "id": f"jooble-{item.get('id')}",
+        "titulo": titulo,
+        "empresa": item.get("company", ""),
+        "local": local,
+        "remoto": bool(re.search(r"remot|home.?office", f"{titulo} {descricao} {local}", re.I)),
+        "descricao": descricao,
+        "link": item.get("link", ""),
+        "fonte": "Jooble",
+        "publicada": (item.get("updated") or "")[:10],
+        "salario": None,
+        "contrato": item.get("type", ""),
+    }
+
+
+def buscar_jooble(cfg: dict, chave_api: str) -> list[dict]:
+    jc = cfg.get("jooble", {})
+    termos, locais = cfg["termos"], cfg["locais"] or ["Brasil"]
+    dia = datetime.now(timezone.utc).timetuple().tm_yday
+    vagas = []
+    for i in range(jc.get("chamadas_por_dia", 2)):
+        termo = termos[(dia * jc.get("chamadas_por_dia", 2) + i) % len(termos)]
+        corpo = json.dumps({"keywords": termo, "location": locais[i % len(locais)], "page": "1"}).encode("utf-8")
+        pedido = urllib.request.Request(jc.get("url", "https://br.jooble.org/api/") + chave_api, data=corpo,
+                                        headers={"Content-Type": "application/json", "User-Agent": AGENTE}, method="POST")
+        try:
+            with urllib.request.urlopen(pedido, timeout=30) as resposta:
+                dados = json.loads(resposta.read().decode("utf-8"))
+        except Exception as erro:  # noqa: BLE001
+            print(f"Jooble falhou para '{termo}': {erro}", file=sys.stderr)
+            continue
+        achadas = [vaga_jooble(j) for j in dados.get("jobs", [])]
+        print(f"Jooble: {len(achadas)} vagas para '{termo}'")
+        vagas += achadas
+    return vagas
+
+
+# ---------- leitura das vagas por IA ----------
+
+TIPOS = {"Emprego", "Estágio", "Trainee", "Jovem aprendiz", "Concurso público", "Processo seletivo", "Bolsa", "Mestrado ou doutorado"}
+MODALIDADES = {"Remoto", "Híbrido", "Presencial"}
+
+
+def pedido_ia(lote: list[dict]) -> str:
+    vagas = [{"id": v["id"], "titulo": v["titulo"], "texto": v["descricao"][:1500]} for v in lote]
+    return (
+        "Leia as vagas abaixo e responda só com JSON no formato "
+        '{"vagas": [{"id": "...", "requisitos": ["..."], "escolaridade": "...", "tipo": "...", "modalidade": "...", "resumo": "..."}]}.\n'
+        "Regras: requisitos = até 10 competências, ferramentas ou formações pedidas, curtas e em português "
+        "(mantenha nomes de ferramentas como SQL, Power BI, Excel); escolaridade = a exigida, em português, ou vazio; "
+        f"tipo = um de {sorted(TIPOS)}; modalidade = Remoto, Híbrido, Presencial ou vazio; "
+        "resumo = uma frase em português dizendo o que a pessoa vai fazer. Use só o que está no texto; não invente.\n\n"
+        + json.dumps(vagas, ensure_ascii=False)
+    )
+
+
+def validar_ia(bruto: str, ids: set[str]) -> dict[str, dict]:
+    try:
+        dados = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", bruto.strip()))
+    except (json.JSONDecodeError, AttributeError):
+        return {}
+    saida = {}
+    for v in (dados.get("vagas") if isinstance(dados, dict) else None) or []:
+        if not isinstance(v, dict) or v.get("id") not in ids:
+            continue
+        lista = v.get("requisitos") if isinstance(v.get("requisitos"), list) else []
+        req = [r.strip()[:40] for r in lista if isinstance(r, str) and r.strip()][:10]
+        tipo = v.get("tipo") if v.get("tipo") in TIPOS else ""
+        modalidade = v.get("modalidade") if v.get("modalidade") in MODALIDADES else ""
+        escolaridade = v.get("escolaridade").strip()[:60] if isinstance(v.get("escolaridade"), str) else ""
+        resumo = v.get("resumo").strip()[:240] if isinstance(v.get("resumo"), str) else ""
+        saida[v["id"]] = {"requisitos": req, "tipo": tipo, "modalidade": modalidade, "escolaridade": escolaridade, "resumo": resumo}
+    return saida
+
+
+def chamar_gemini(texto: str, chave_api: str, modelo: str) -> str:
+    corpo = json.dumps({"contents": [{"role": "user", "parts": [{"text": texto}]}],
+                        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1}}).encode("utf-8")
+    pedido = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent", data=corpo,
+                                    headers={"Content-Type": "application/json", "x-goog-api-key": chave_api}, method="POST")
+    with urllib.request.urlopen(pedido, timeout=90) as resposta:
+        dados = json.loads(resposta.read().decode("utf-8"))
+    return "".join(p.get("text", "") for p in dados["candidates"][0]["content"]["parts"])
+
+
+def chamar_groq(texto: str, chave_api: str, modelo: str) -> str:
+    corpo = json.dumps({"model": modelo, "temperature": 0.1, "response_format": {"type": "json_object"},
+                        "messages": [{"role": "user", "content": texto}]}).encode("utf-8")
+    pedido = urllib.request.Request("https://api.groq.com/openai/v1/chat/completions", data=corpo,
+                                    headers={"Content-Type": "application/json", "Authorization": f"Bearer {chave_api}", "User-Agent": AGENTE}, method="POST")
+    with urllib.request.urlopen(pedido, timeout=90) as resposta:
+        dados = json.loads(resposta.read().decode("utf-8"))
+    return dados["choices"][0]["message"]["content"]
+
+
+def ler_com_ia(vagas: list[dict], cfg: dict, anteriores: dict[str, dict]) -> int:
+    ic = cfg.get("ia", {})
+    provedores = []
+    if os.environ.get("GEMINI_API_KEY", "").strip():
+        provedores.append(("Gemini", lambda t: chamar_gemini(t, os.environ["GEMINI_API_KEY"].strip(), ic.get("modelo_gemini", "gemini-3.8-flash"))))
+    if os.environ.get("GROQ_API_KEY", "").strip():
+        provedores.append(("Groq", lambda t: chamar_groq(t, os.environ["GROQ_API_KEY"].strip(), ic.get("modelo_groq", "openai/gpt-oss-20b"))))
+    for v in vagas:
+        if v["id"] in anteriores:
+            v["ia"] = anteriores[v["id"]]
+    novas = [v for v in vagas if "ia" not in v]
+    if not provedores:
+        print("Sem chave de IA nos segredos: as vagas vão sem leitura por IA.")
+        return 0
+    lidas, tamanho = 0, ic.get("vagas_por_pedido", 20)
+    for inicio in range(0, min(len(novas), tamanho * ic.get("pedidos_por_dia", 10)), tamanho):
+        lote = novas[inicio:inicio + tamanho]
+        texto = pedido_ia(lote)
+        for nome, chamar in provedores:
+            try:
+                resultado = validar_ia(chamar(texto), {v["id"] for v in lote})
+            except Exception as erro:  # noqa: BLE001 - limite ou falha: tenta a outra IA
+                print(f"{nome} falhou: {erro}", file=sys.stderr)
+                continue
+            for v in lote:
+                if v["id"] in resultado:
+                    v["ia"] = resultado[v["id"]]
+                    lidas += 1
+            print(f"{nome}: {len(resultado)} de {len(lote)} vagas lidas")
+            break
+        time.sleep(4)
+    return lidas
+
+
 def juntar(vagas: list[dict], maximo: int) -> list[dict]:
     vistas, saida = set(), []
     for v in sorted(vagas, key=lambda v: v.get("publicada", ""), reverse=True):
@@ -209,11 +348,25 @@ def main() -> int:
         vagas += buscar_adzuna(cfg, app_id, app_key)
     else:
         print("Sem chave da Adzuna nos segredos: pulando as vagas do Brasil.")
+    chave_jooble = os.environ.get("JOOBLE_API_KEY", "").strip()
+    if chave_jooble:
+        achadas = buscar_jooble(cfg, chave_jooble)
+        if achadas:
+            fontes.append("Jooble")
+            vagas += achadas
     remotas = buscar_remotive(cfg)
     if remotas:
         fontes.append("Remotive")
         vagas += remotas
     resultado = juntar(vagas, cfg.get("maximo_total", 200))
+    anteriores = {}
+    if SAIDA.exists():
+        try:
+            anteriores = {v["id"]: v["ia"] for v in json.loads(SAIDA.read_text(encoding="utf-8")).get("vagas", []) if v.get("ia")}
+        except (json.JSONDecodeError, KeyError):
+            anteriores = {}
+    lidas = ler_com_ia(resultado, cfg, anteriores)
+    print(f"IA: {lidas} vagas novas lidas; {sum(1 for v in resultado if v.get('ia'))} com leitura no total")
     editais = buscar_editais(cfg)
     if editais:
         fontes.append("Google Notícias")
