@@ -363,11 +363,14 @@ def buscar_diarios(cfg: dict) -> list[dict]:
         params = [("territory_ids", c) for c in dc["cidades_ibge"]]
         params += [("querystring", b["busca"]), ("published_since", desde), ("size", dc.get("por_busca", 10)),
                    ("excerpt_size", 400), ("number_of_excerpts", 1), ("sort_by", "descending_date")]
-        url = "https://api.queridodiario.ok.org.br/gazettes?" + urllib.parse.urlencode(params)
-        try:
-            dados = pegar_json(url, compativel=True)
-        except Exception as erro:  # noqa: BLE001
-            print(f"Querido Diário falhou para '{b['busca']}': {erro}", file=sys.stderr)
+        dados = None
+        for base in dc.get("enderecos", ["https://queridodiario.ok.org.br/api/gazettes", "https://api.queridodiario.ok.org.br/gazettes"]):
+            try:
+                dados = pegar_json(f"{base}?{urllib.parse.urlencode(params)}", tentativas=1, compativel=True)
+                break
+            except Exception as erro:  # noqa: BLE001
+                print(f"Querido Diário falhou em {base} para '{b['busca']}': {erro}", file=sys.stderr)
+        if dados is None:
             continue
         itens = [edital_diario(g, b["tipo"], b["busca"]) for g in dados.get("gazettes", [])]
         print(f"Querido Diário: {len(itens)} diários para '{b['busca']}'")
