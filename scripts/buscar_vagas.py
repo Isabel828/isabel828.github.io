@@ -50,6 +50,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 CONFIG = RAIZ / "comparador" / "busca-vagas.json"
 SAIDA = RAIZ / "comparador" / "vagas-do-dia.json"
+RSS = RAIZ / "comparador" / "vagas.xml"
 MERCADO = RAIZ / "comparador" / "mercado.json"
 AGENTE = "VagaXCurriculo/1.0 (+https://isabel828.github.io/comparador/)"
 
@@ -563,6 +564,76 @@ def buscar_inhire(cfg: dict) -> list[dict]:
     return vagas
 
 
+# ---------- avisos fora do app, sem servidor: ntfy (notificação no celular) e feed RSS ----------
+APP = "https://isabel828.github.io/comparador/"
+
+
+def linha_da_vaga(v: dict) -> str:
+    extra = " · ".join(x for x in (v.get("empresa"), "Remoto" if v.get("remoto") else v.get("local")) if x)
+    return f"{v['titulo']}" + (f" ({extra})" if extra else "")
+
+
+def avisar_ntfy(cfg: dict, novas: list[dict], enviar=None) -> bool:
+    """Manda uma notificação com as vagas novas para o tópico público do ntfy.sh (grátis, sem conta)."""
+    nc = cfg.get("ntfy", {})
+    topico = (nc.get("topico") or "").strip()
+    if not topico or not novas or not nc.get("ativo", True):
+        return False
+    maximo = nc.get("maximo", 5)
+    linhas = [f"• {linha_da_vaga(v)}" for v in novas[:maximo]]
+    if len(novas) > maximo:
+        linhas.append(f"e mais {len(novas) - maximo} no app")
+    corpo = {
+        "topic": topico,
+        "title": f"{len(novas)} vaga{'s' if len(novas) > 1 else ''} nova{'s' if len(novas) > 1 else ''} hoje",
+        "message": "\n".join(linhas),
+        "click": nc.get("app", APP + "?tela=historico"),
+        "tags": ["briefcase"],
+    }
+    if enviar is None:
+        def enviar(dados: dict) -> None:
+            pedido = urllib.request.Request(nc.get("servidor", "https://ntfy.sh/"), data=json.dumps(dados).encode("utf-8"),
+                                            headers={"Content-Type": "application/json", "User-Agent": AGENTE}, method="POST")
+            with urllib.request.urlopen(pedido, timeout=20):
+                pass
+    try:
+        enviar(corpo)
+        print(f"Aviso enviado ao ntfy ({topico}): {len(novas)} vagas novas")
+        return True
+    except Exception as erro:  # noqa: BLE001 - o aviso não pode derrubar a busca
+        print(f"Aviso do ntfy falhou: {erro}", file=sys.stderr)
+        return False
+
+
+def montar_rss(vagas: list[dict], agora: datetime, maximo: int = 60) -> str:
+    """Feed RSS das vagas do dia: dá para seguir em qualquer leitor de RSS ou receber por e-mail."""
+    from email.utils import format_datetime
+    itens = []
+    for v in vagas[:maximo]:
+        try:
+            data = datetime.fromisoformat(v["publicada"]).replace(tzinfo=timezone.utc) if v.get("publicada") else agora
+        except ValueError:
+            data = agora
+        resumo = " · ".join(x for x in (v.get("empresa"), v.get("local"), v.get("contrato")) if x)
+        texto = (v.get("descricao") or "")[:400]
+        itens.append(
+            "<item>"
+            f"<title>{html.escape(v['titulo'])}</title>"
+            f"<link>{html.escape(v.get('link') or APP)}</link>"
+            f"<guid isPermaLink=\"false\">{html.escape(v['id'])}</guid>"
+            f"<pubDate>{format_datetime(data)}</pubDate>"
+            f"<description>{html.escape((resumo + '. ' if resumo else '') + texto)}</description>"
+            "</item>"
+        )
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'
+            "<title>Vagas do dia - Vaga x Currículo</title>"
+            f"<link>{APP}</link>"
+            "<description>Vagas encontradas todo dia pelo robô do app Vaga x Currículo.</description>"
+            "<language>pt-BR</language>"
+            f"<lastBuildDate>{format_datetime(agora)}</lastBuildDate>"
+            + "".join(itens) + "</channel></rss>\n")
+
+
 def buscar_gupy(cfg: dict) -> list[dict]:
     gc = cfg.get("gupy", {})
     if not gc.get("ativo", True):
@@ -792,10 +863,12 @@ def main() -> int:
     resultado = juntar(vagas, cfg.get("maximo_total", 200))
     for v in resultado:
         v["prazo"] = prazo_do_texto(f"{v['titulo']}\n{v['descricao']}")
-    anteriores = {}
+    anteriores, ids_anteriores = {}, set()
     if SAIDA.exists():
         try:
-            anteriores = {v["id"]: v["ia"] for v in json.loads(SAIDA.read_text(encoding="utf-8")).get("vagas", []) if v.get("ia")}
+            lista_anterior = json.loads(SAIDA.read_text(encoding="utf-8")).get("vagas", [])
+            anteriores = {v["id"]: v["ia"] for v in lista_anterior if v.get("ia")}
+            ids_anteriores = {v["id"] for v in lista_anterior if v.get("id")}
         except (json.JSONDecodeError, KeyError):
             anteriores = {}
     lidas = ler_com_ia(resultado, cfg, anteriores)
@@ -823,6 +896,12 @@ def main() -> int:
         "editais": editais,
     }, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(resultado)} vagas e {len(editais)} editais salvos em {SAIDA.name}")
+    agora = datetime.now(timezone.utc)
+    RSS.write_text(montar_rss(resultado, agora), encoding="utf-8")
+    # Só avisa quando há uma lista anterior para comparar, e só no robô do GitHub (não em testes locais).
+    novas = [v for v in resultado if v["id"] not in ids_anteriores]
+    if ids_anteriores and os.environ.get("GITHUB_ACTIONS") == "true":
+        avisar_ntfy(cfg, novas)
     return 0
 
 

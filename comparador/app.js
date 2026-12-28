@@ -2371,6 +2371,16 @@ $("favorito").addEventListener("click", (e) => { e.preventDefault(); avisar("Arr
 $("copiar-favorito").addEventListener("click", () => copiar(codigoDoFavorito(), "Código copiado. Cole no endereço de um favorito."));
 window.addEventListener("hashchange", lerCompartilhado);
 
+// ---------- aviso de vagas novas fora do app (ntfy, grátis e sem servidor próprio) ----------
+fetch("busca-vagas.json").then((r) => (r.ok ? r.json() : null)).then((cfg) => {
+  const topico = cfg?.ntfy?.ativo !== false && cfg?.ntfy?.topico;
+  if (!topico) return;
+  $("ntfy-topico").textContent = topico;
+  $("ntfy-abrir").href = `https://ntfy.sh/${encodeURIComponent(topico)}`;
+  $("ntfy-copiar").addEventListener("click", () => copiar(topico, "Tópico copiado. Cole no app ntfy."));
+  $("avisos-fora").hidden = false;
+}).catch(() => {});
+
 // ---------- início ----------
 (async () => {
   comparador = new Comparador(await fetch("catalogo.json").then((r) => r.json()));

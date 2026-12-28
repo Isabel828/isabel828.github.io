@@ -455,6 +455,19 @@
         <p class="dica">Quando você abre o app, ele avisa sobre prazos de inscrição, entrevistas e retornos para cobrar. Com os avisos do celular ligados, o aviso aparece também na barra de notificações.</p>
         <label class="lembrar"><input type="checkbox" id="avisos-ativos"> Mostrar avisos do celular</label>
         <p class="dica" id="avisos-estado"></p>
+        <div id="avisos-fora" hidden>
+          <h3 class="subtitulo">Vagas novas mesmo com o app fechado</h3>
+          <p class="dica">Grátis e sem cadastro: todo dia, quando o robô acha vagas novas nas Vagas do dia, ele manda um aviso pelo app ntfy (Android e iPhone).</p>
+          <ol class="passos-chave">
+            <li>Instale o app <strong>ntfy</strong> na loja do celular.</li>
+            <li>No ntfy, toque em + e assine o tópico <strong id="ntfy-topico"></strong> (ou toque em Abrir no ntfy).</li>
+          </ol>
+          <div class="acoes-painel">
+            <a class="botao-secundario pequeno" id="ntfy-abrir" target="_blank" rel="noopener">Abrir no ntfy</a>
+            <button class="link" id="ntfy-copiar">Copiar o nome do tópico</button>
+          </div>
+          <p class="dica">Prefere leitor de notícias ou e-mail? Siga o <a id="rss-link" href="vagas.xml" target="_blank" rel="noopener">feed RSS das Vagas do dia</a>.</p>
+        </div>
       </div>
 
       <div class="cartao">
