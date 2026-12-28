@@ -6,6 +6,10 @@
   <title>Comparador de Vaga x Currículo</title>
   <meta name="description" content="Cole a vaga e o seu currículo e veja quais requisitos você cobre, o que falta, os dados da vaga e acompanhe suas candidaturas.">
   <meta name="theme-color" content="#1f4e63">
+  <script>
+    // Aplica o tema salvo antes de desenhar a página, para não piscar claro no modo escuro.
+    try { const t = JSON.parse(localStorage.getItem("vxc.ajustes") || "{}").tema; if (t === "escuro" || t === "claro") document.documentElement.dataset.tema = t; } catch (e) { /* sem acesso ao armazenamento */ }
+  </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icone-192.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -56,12 +60,14 @@
             Abrir PDF
           </label>
         </div>
-        <div class="seletor" id="seletor-cv" role="tablist" aria-label="Currículos salvos"></div>
+        <div class="seletor" id="seletor-cv" role="group" aria-label="Currículos salvos"></div>
         <label class="campo">Nome deste currículo
           <input type="text" id="cv-nome" maxlength="40" placeholder="Ex.: Dados, Desenvolvimento, Suporte">
         </label>
         <p class="dica" id="estado-arquivo">Envie o PDF ou cole o texto. Você pode salvar uma versão para cada área.</p>
         <textarea id="curriculo" rows="8" placeholder="Cole aqui o texto do seu currículo"></textarea>
+        <button class="link" id="revisar-cv">Revisar o texto do currículo</button>
+        <div id="revisao-cv"></div>
       </div>
 
       <details class="cartao recolhivel" id="cartao-frases">
@@ -157,6 +163,7 @@
           </label>
         </div>
         <button class="link" id="agenda-vaga">Adicionar estas datas à agenda</button>
+        <div id="mensagens-candidatura"></div>
         <label class="campo">Anotações
           <textarea id="notas" rows="3" placeholder="Ex.: entrevista dia 10 às 14h, falar com Ana do RH"></textarea>
         </label>
@@ -165,11 +172,12 @@
       <div class="cartao">
         <h2>Candidatar-se</h2>
         <p class="dica">Tudo montado só com o que está no seu currículo. Revise antes de enviar.</p>
-        <div class="ferramentas" role="tablist">
+        <div class="ferramentas" role="group" aria-label="Ferramentas para se candidatar">
           <button class="ferramenta" data-ferramenta="pdf"><strong>Currículo em PDF</strong><span>ajustado para a vaga</span></button>
           <button class="ferramenta" data-ferramenta="mensagem"><strong>Mensagem</strong><span>para o recrutador</span></button>
           <button class="ferramenta" data-ferramenta="carta"><strong>Carta</strong><span>de apresentação</span></button>
-          <button class="ferramenta" data-ferramenta="entrevista"><strong>Entrevista</strong><span>treinar respostas</span></button>
+          <button class="ferramenta" data-ferramenta="formulario"><strong>Formulário</strong><span>respostas e pretensão</span></button>
+          <button class="ferramenta" data-ferramenta="entrevista"><strong>Entrevista</strong><span>treinar e simulado</span></button>
         </div>
         <div id="painel-ferramenta" class="painel-ferramenta" hidden></div>
       </div>
@@ -242,6 +250,7 @@
           <span class="selo-ats fraco" id="dia-atualizado"></span>
         </div>
         <p class="dica" id="dia-resumo">Carregando as vagas de hoje...</p>
+        <p class="aviso" id="dia-atrasado" hidden></p>
         <div class="seletor" id="dia-filtros"></div>
         <ul class="lista-dia" id="dia-lista"></ul>
         <button class="link" id="dia-mais" hidden>Mostrar mais</button>
@@ -301,6 +310,28 @@
         <div id="painel-grupos"></div>
       </div>
 
+      <div class="cartao" id="cartao-tendencia" hidden>
+        <h2>Tendência do mercado</h2>
+        <p class="dica" id="tendencia-resumo"></p>
+        <div class="ritmo meses" id="tendencia-meses"></div>
+        <h3 class="subtitulo">Mais pedidos nas vagas do robô este mês</h3>
+        <div class="mercado" id="tendencia-lista"></div>
+        <p class="legenda">A seta compara com o mês anterior (pontos percentuais das vagas).</p>
+      </div>
+
+      <div class="cartao">
+        <details class="recolhivel" id="cartao-termos">
+          <summary><h2>Termos que o robô busca</h2><span class="dica-inline">ajuste pelo que você procura</span></summary>
+          <p class="dica" id="termos-atuais"></p>
+          <div id="termos-sugeridos"></div>
+          <p class="dica">Para mudar: toque em "Abrir no GitHub", no lápis (Editar), cole a lista no lugar de <code>"termos"</code> e toque em "Commit changes". O robô usa os termos novos na mesma hora.</p>
+          <div class="botoes">
+            <button class="botao-principal pequeno" id="termos-copiar">Copiar lista nova</button>
+            <a class="botao-secundario pequeno" id="termos-github" target="_blank" rel="noopener" href="https://github.com/Isabel828/isabel828.github.io/edit/main/comparador/busca-vagas.json">Abrir no GitHub</a>
+          </div>
+        </details>
+      </div>
+
       <div class="cartao" id="cartao-linkedin">
         <details class="recolhivel">
           <summary><h2>Seu perfil do LinkedIn</h2><span class="dica-inline">compare com o que as vagas pedem</span></summary>
@@ -330,13 +361,13 @@
             <option value="compativeis">Mais compatíveis</option>
           </select>
         </label>
-        <div class="seletor vistas" role="tablist" aria-label="Jeito de ver">
+        <div class="seletor vistas" role="group" aria-label="Jeito de ver">
           <button class="chip pequeno ativo" data-vista="lista">Lista</button>
           <button class="chip pequeno" data-vista="quadro">Quadro</button>
         </div>
       </div>
       <button class="link" id="atualizar-vagas">Atualizar comparações com meus currículos</button>
-      <div class="filtros" id="filtros" role="tablist" aria-label="Filtrar vagas"></div>
+      <div class="filtros" id="filtros" role="group" aria-label="Filtrar vagas"></div>
       <div class="cartao">
         <ul id="historico" class="historico"></ul>
         <div id="quadro" class="quadro" hidden></div>
@@ -364,6 +395,17 @@
         <h2>Estilo do currículo</h2>
         <p class="dica">Vale para todos os modelos. Na hora de gerar o PDF você vê a prévia.</p>
         <div id="estilo-ajustes"></div>
+      </div>
+
+      <div class="cartao">
+        <h2>Aparência</h2>
+        <label class="campo">Tema
+          <select id="tema">
+            <option value="">Automático (igual ao celular)</option>
+            <option value="claro">Claro</option>
+            <option value="escuro">Escuro</option>
+          </select>
+        </label>
       </div>
 
       <div class="cartao">
@@ -420,6 +462,7 @@
       </div>
 
       <button class="link perigo centro" id="apagar-tudo">Apagar todos os dados deste aparelho</button>
+      <p class="dica centro"><a class="link" href="privacidade.html">Política de privacidade</a></p>
     </section>
   </main>
 

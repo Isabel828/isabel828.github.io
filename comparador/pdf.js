@@ -29,7 +29,7 @@ export const ESTILO_PADRAO = {
   espLinhas: 1,         // 0,85 a 1,3
   margem: 1,            // 0,7 a 1,4
   justificado: false,
-  idioma: "pt",         // pt | en (só os títulos das seções)
+  idioma: "pt",         // pt | en | es (só os títulos das seções)
   foto: null,           // imagem PNG quadrada já recortada em círculo (data URL)
   tamanhoFoto: 1,       // 0,7 a 1,3
 };
@@ -83,16 +83,31 @@ const EM_INGLES = [
   [/^contato/, "Contact"],
 ];
 const semAcento = (t) => t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const EM_ESPANHOL = [
+  [/^resumo|^perfil|^objetivo|^sobre/, "Perfil profesional"],
+  [/^competencias|^habilidades|^conhecimentos/, "Habilidades"],
+  [/^experiencia/, "Experiencia"],
+  [/^formacao|^educacao/, "Formación"],
+  [/^projetos?/, "Proyectos"],
+  [/^idiomas/, "Idiomas"],
+  [/^cursos/, "Cursos"],
+  [/^certificac/, "Certificaciones"],
+  [/^atividades/, "Actividades"],
+  [/^voluntariado/, "Voluntariado"],
+  [/^premios/, "Premios"],
+  [/^contato/, "Contacto"],
+];
 export function tituloNoIdioma(titulo, idioma) {
-  if (idioma !== "en") return titulo;
-  const achado = EM_INGLES.find(([re]) => re.test(semAcento(titulo)));
+  const tabela = idioma === "en" ? EM_INGLES : idioma === "es" ? EM_ESPANHOL : null;
+  if (!tabela) return titulo;
+  const achado = tabela.find(([re]) => re.test(semAcento(titulo)));
   return achado ? achado[1] : titulo;
 }
 
 // ---------- leitura das linhas do currículo ----------
 
 const MES = "(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*\\.?\\s*(?:de\\s*)?\\/?\\s*";
-const DATA = new RegExp(`\\s*[(\\[·|,–-]?\\s*((?:${MES})?(?:\\d{2}\\/)?(?:19|20)\\d{2}\\s*(?:[-–—]|a|até)\\s*(?:(?:${MES})?(?:\\d{2}\\/)?(?:19|20)\\d{2}|atual|o momento|presente|hoje|em andamento|present|current|now)|(?:${MES})?(?:\\d{2}\\/)?(?:19|20)\\d{2})\\s*[)\\]]?\\s*$`, "i");
+const DATA = new RegExp(`\\s*[(\\[·|,–-]?\\s*((?:${MES})?(?:\\d{2}\\/)?(?:19|20)\\d{2}\\s*(?:[-–—]|a|até)\\s*(?:(?:${MES})?(?:\\d{2}\\/)?(?:19|20)\\d{2}|atual|o momento|presente|hoje|em andamento|present|current|now|actualidad|actual)|(?:${MES})?(?:\\d{2}\\/)?(?:19|20)\\d{2})\\s*[)\\]]?\\s*$`, "i");
 const SECAO_ENTRADAS = /^(experiencia|formacao|educacao|projetos?|cursos|certificac|voluntariado|atividades)/;
 const LATERAL = /^(formacao|educacao|cursos|certificac|idiomas)/;
 

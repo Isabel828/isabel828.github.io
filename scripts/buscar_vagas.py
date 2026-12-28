@@ -19,6 +19,8 @@ Fontes:
   Brasil ou remotas. A Get on Board pede o nome dela como fonte e o link para a vaga original.
 - Gupy (busca pública do portal, sem chave): não é uma API documentada, então pode mudar sem aviso;
   o robô faz poucas buscas por dia e, se ela falhar, segue com as outras fontes.
+- Histórico do mercado (comparador/mercado.json): por mês, quantas vagas novas apareceram, de onde vieram
+  e os requisitos mais pedidos. O app mostra a tendência de um mês para o outro.
 - IA (GEMINI_API_KEY e/ou GROQ_API_KEY, opcionais): lê só o texto público das vagas novas e
   devolve requisitos, escolaridade, tipo, modalidade e um resumo em português (traduz as vagas
   em inglês). Se o Gemini falhar, tenta o Groq. Vagas já lidas aproveitam a leitura anterior.
@@ -48,6 +50,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 CONFIG = RAIZ / "comparador" / "busca-vagas.json"
 SAIDA = RAIZ / "comparador" / "vagas-do-dia.json"
+MERCADO = RAIZ / "comparador" / "mercado.json"
 AGENTE = "VagaXCurriculo/1.0 (+https://isabel828.github.io/comparador/)"
 
 
@@ -643,6 +646,38 @@ def ler_com_ia(vagas: list[dict], cfg: dict, anteriores: dict[str, dict]) -> int
     return lidas
 
 
+def atualizar_mercado(vagas: list[dict], anterior: dict, hoje: datetime, meses: int = 12) -> dict:
+    """Soma, por mês, quantas vagas novas apareceram e o que elas pedem. Cada vaga conta uma vez por mês."""
+    mes = hoje.strftime("%Y-%m")
+    todos = dict(anterior.get("meses", {}))
+    atual = todos.get(mes) or {"total": 0, "ids": [], "requisitos": {}, "fontes": {}, "modalidades": {}, "tipos": {}, "remotas": 0}
+    vistos = set(atual.get("ids", []))
+    for v in vagas:
+        if v["id"] in vistos:
+            continue
+        vistos.add(v["id"])
+        atual["total"] += 1
+        atual["remotas"] += 1 if v.get("remoto") else 0
+        ia = v.get("ia") or {}
+        for nome, chave in (("GitHub" if v.get("fonte", "").startswith("GitHub") else (v.get("fonte") or "Outra"), "fontes"), (ia.get("modalidade"), "modalidades"), (ia.get("tipo"), "tipos")):
+            if nome:
+                atual[chave][nome] = atual[chave].get(nome, 0) + 1
+        for r in {r.strip() for r in ia.get("requisitos", []) if isinstance(r, str) and r.strip()}:
+            atual["requisitos"][r] = atual["requisitos"].get(r, 0) + 1
+    atual["ids"] = sorted(vistos)
+    todos[mes] = atual
+    ordem = sorted(todos)[-meses:]
+    # Só o mês corrente precisa dos ids; os anteriores guardam só as contagens, com os 40 requisitos mais pedidos.
+    saida = {}
+    for m in ordem:
+        d = dict(todos[m])
+        if m != mes:
+            d.pop("ids", None)
+            d["requisitos"] = dict(sorted(d.get("requisitos", {}).items(), key=lambda x: -x[1])[:40])
+        saida[m] = d
+    return {"atualizado": hoje.isoformat(timespec="minutes"), "meses": saida}
+
+
 def juntar(vagas: list[dict], maximo: int) -> list[dict]:
     vistas, saida = set(), []
     for v in sorted(vagas, key=lambda v: v.get("publicada", ""), reverse=True):
@@ -707,6 +742,11 @@ def main() -> int:
     if not resultado and not editais and SAIDA.exists():
         print("Nenhuma vaga nova encontrada: mantendo a lista anterior.")
         return 0
+    try:
+        anterior_mercado = json.loads(MERCADO.read_text(encoding="utf-8")) if MERCADO.exists() else {}
+    except json.JSONDecodeError:
+        anterior_mercado = {}
+    MERCADO.write_text(json.dumps(atualizar_mercado(resultado, anterior_mercado, datetime.now(timezone.utc)), ensure_ascii=False, indent=1), encoding="utf-8")
     SAIDA.write_text(json.dumps({
         "atualizado": datetime.now(timezone.utc).isoformat(timespec="minutes"),
         "fontes": fontes,

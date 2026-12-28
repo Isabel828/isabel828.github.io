@@ -1,0 +1,179 @@
+// Respostas prontas para formulários, pretensão salarial, mensagens de acompanhamento,
+// revisão do texto do currículo e idioma da vaga. Funções puras; a tela fica em app.js.
+import { normalizar } from "./motor.js";
+
+// ---------- respostas prontas ----------
+
+/**
+ * Perguntas que quase todo formulário de candidatura faz (Gupy, Sólides, InfoJobs...).
+ * {cargo}, {empresa} e {pretensao} são trocados pelos dados da vaga na hora de copiar.
+ */
+export const PERGUNTAS_FORMULARIO = [
+  { id: "sobre", pergunta: "Fale um pouco sobre você" },
+  { id: "porque", pergunta: "Por que você quer trabalhar aqui?" },
+  { id: "pretensao", pergunta: "Qual é a sua pretensão salarial?" },
+  { id: "inicio", pergunta: "Quando você pode começar?" },
+  { id: "horario", pergunta: "Qual é a sua disponibilidade de horário?" },
+  { id: "forte", pergunta: "Qual é o seu ponto forte?" },
+  { id: "melhorar", pergunta: "Qual é um ponto que você está desenvolvendo?" },
+  { id: "futuro", pergunta: "Onde você se vê daqui a alguns anos?" },
+];
+
+const lista = (itens) => (itens.length <= 1 ? itens.join("") : `${itens.slice(0, -1).join(", ")} e ${itens.at(-1)}`);
+
+/** Primeiras versões das respostas, montadas só com o que está no currículo. A pessoa edita e o app guarda. */
+export function respostasModelo({ cvTexto = "", competencias = [] }) {
+  const linhas = cvTexto.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const formacao = linhas.find((l) => /bacharel|graduac|tecnolog|engenharia|licenciatura|tecnico|técnico|curso superior|especializa/i.test(l)) || "";
+  const top = competencias.slice(0, 4);
+  return {
+    sobre: `Sou ${formacao ? `formada em ${formacao.replace(/^[-•·]\s*/, "").replace(/\s*[|(].*$/, "")}` : "profissional da área"}${top.length ? ` e trabalho com ${lista(top)}` : ""}. [Conte em uma frase sua experiência mais ligada à vaga e um resultado.] Busco uma oportunidade como {cargo} para aplicar e ampliar esses conhecimentos.`,
+    porque: "Quero trabalhar na {empresa} porque [o que te atrai na empresa: o produto, o setor, a forma de trabalhar]. A vaga de {cargo} combina com o que já fiz" + (top.length ? `, principalmente com ${lista(top.slice(0, 2))},` : "") + " e com o que quero desenvolver agora.",
+    pretensao: "{pretensao}",
+    inicio: "Posso começar imediatamente.",
+    horario: "Tenho disponibilidade [integral / pela manhã / pela tarde], de segunda a sexta.",
+    forte: top.length ? `Aprender rápido e aplicar na prática: [um exemplo real usando ${top[0]}].` : "[Um ponto forte com um exemplo real.]",
+    melhorar: "[Um ponto real que você está desenvolvendo] e o que você já está fazendo para melhorar (curso, prática, projeto).",
+    futuro: "Quero estar mais experiente como {cargo}, assumindo projetos maiores e ajudando a equipe com [área que você quer aprofundar].",
+  };
+}
+
+/** Troca os campos da resposta pelos dados da vaga. Colchetes ficam para a pessoa completar. */
+export function preencherResposta(texto, { cargo = "", empresa = "", pretensao = "" }) {
+  return (texto || "")
+    .replace(/\{cargo\}/g, cargo || "esta vaga")
+    .replace(/\{empresa\}/g, empresa || "empresa")
+    .replace(/\{pretensao\}/g, pretensao || "[sua pretensão salarial]")
+    .replace(/na empresa\b/g, "nesta empresa");
+}
+
+/** Nome da empresa na vaga, quando o texto diz ("Empresa: X", "sobre a X", segunda linha "X · Cidade"). */
+export function empresaDaVaga(texto) {
+  const t = texto || "";
+  const m = t.match(/^\s*(?:empresa|company|contratante)\s*[:\-]\s*(.{2,60})$/im) || t.match(/^[^\n]*\n\s*([^\n·|]{2,50})\s*[·|]/);
+  return m ? m[1].trim().replace(/[.,;]$/, "") : "";
+}
+
+// ---------- pretensão salarial ----------
+
+const PALAVRAS_VAZIAS = new Set(["de", "da", "do", "em", "e", "a", "o", "para", "com", "jr", "junior", "pleno", "senior", "i", "ii", "iii", "vaga", "estagio", "estagiario", "estagiaria"]);
+const palavras = (t) => new Set(normalizar(t || "").split(/[^a-z0-9]+/).filter((p) => p.length > 1 && !PALAVRAS_VAZIAS.has(p)));
+
+function parecido(a, b) {
+  const x = palavras(a);
+  const y = palavras(b);
+  if (!x.size || !y.size) return 0;
+  const comuns = [...x].filter((p) => y.has(p)).length;
+  return comuns / Math.min(x.size, y.size);
+}
+
+const percentil = (ordenados, p) => {
+  const i = (ordenados.length - 1) * p;
+  const a = Math.floor(i);
+  return Math.round(ordenados[a] + (ordenados[Math.ceil(i)] - ordenados[a]) * (i - a));
+};
+
+/**
+ * Faixa de salário para um cargo, a partir das vagas com salário que a pessoa já viu.
+ * Usa só vagas de título parecido; com menos de 3, usa todas e avisa.
+ */
+export function faixaSalarial(cargo, vagas) {
+  const comSalario = vagas.filter((v) => v.salario?.minimo > 0);
+  const parecidas = comSalario.filter((v) => parecido(cargo, v.titulo) >= 0.5);
+  const base = parecidas.length >= 3 ? parecidas : comSalario;
+  if (base.length < 2) return null;
+  const valores = base.map((v) => (v.salario.minimo + (v.salario.maximo || v.salario.minimo)) / 2).sort((a, b) => a - b);
+  return {
+    n: base.length,
+    parecidas: parecidas.length >= 3,
+    minimo: percentil(valores, 0.25),
+    mediana: percentil(valores, 0.5),
+    maximo: percentil(valores, 0.75),
+  };
+}
+
+export function textoPretensao(faixa, referencia, formatar) {
+  if (faixa) return `Minha pretensão é de ${formatar(faixa.mediana)} a ${formatar(faixa.maximo)} por mês, mas estou aberta a conversar sobre o pacote completo de benefícios.`;
+  if (referencia) return `Minha pretensão é a partir de ${formatar(referencia)} por mês, mas estou aberta a conversar sobre o pacote completo de benefícios.`;
+  return "";
+}
+
+// ---------- mensagens ----------
+
+/** Mensagem de acompanhamento para quem se candidatou e ainda não teve resposta. */
+export function mensagemAcompanhamento({ titulo, nome = "", dias = 7 }) {
+  return `Olá! Tudo bem?
+
+Me candidatei à vaga de ${titulo} há ${dias === 1 ? "1 dia" : `${dias} dias`} e queria saber se o processo seletivo já tem novidades. Continuo muito interessada na oportunidade e fico à disposição para enviar qualquer informação ou conversar.
+
+Obrigada pela atenção!${nome ? `\n${nome}` : ""}`;
+}
+
+/** Agradecimento depois da entrevista, para enviar no mesmo dia ou no dia seguinte. */
+export function mensagemAgradecimento({ titulo, nome = "" }) {
+  return `Olá! Tudo bem?
+
+Obrigada pela conversa sobre a vaga de ${titulo}. Gostei de conhecer mais sobre a equipe e o trabalho, e fiquei ainda mais interessada na oportunidade. [Cite um ponto da conversa que chamou sua atenção.]
+
+Fico à disposição para os próximos passos.${nome ? `\n${nome}` : ""}`;
+}
+
+// ---------- revisão do texto do currículo ----------
+
+const REGRAS = [
+  { re: /\bresponsavel (por|pelo|pela)\b/, problema: "\"Responsável por\" descreve a função, não o que você fez.", sugestao: "Comece com um verbo de ação: gerenciei, organizei, coordenei, desenvolvi." },
+  { re: /\b(auxiliar|auxiliei|auxiliava|ajudava|ajudei) (no|na|em|a)\b/, problema: "\"Auxiliei\" ou \"ajudei\" esconde a sua parte no trabalho.", sugestao: "Diga exatamente o que você fez: \"conferi\", \"atualizei\", \"montei\", \"atendi\"." },
+  { re: /\bparticipei (de|do|da)\b/, problema: "\"Participei de\" não mostra a sua contribuição.", sugestao: "Diga qual foi a sua parte: \"desenvolvi o módulo X\", \"apresentei os resultados\"." },
+  { re: /\b(proativ[oa]|dinamic[oa]|comunicativ[oa]|esforcad[oa]|dedicad[oa]|focad[oa] em resultados?|perfeccionista|apaixonad[oa])\b/, lista: true, problema: "Adjetivo que todo currículo usa e que não prova nada.", sugestao: "Troque por um fato que mostre a qualidade: um prazo cumprido, um elogio recebido, um resultado." },
+  { re: /\b(boa|otima|excelente) comunicacao\b|\btrabalho em equipe\b|\bfacilidade (de|em) aprend/, lista: true, problema: "Competência comportamental sem exemplo.", sugestao: "Mostre com um caso: \"treinei 3 colegas no sistema novo\", \"apresentei o relatório para a diretoria\"." },
+  { re: /\ba nivel de\b/, problema: "\"A nível de\" é considerado erro na norma culta.", sugestao: "Use \"em nível de\", \"quanto a\" ou só tire a expressão." },
+  { re: /\betc\.?\b|\bentre outr[oa]s\b/, problema: "\"Etc.\" e \"entre outros\" deixam a lista vaga.", sugestao: "Cite só o que importa para a vaga e corte o resto." },
+  { re: /\b(conhecimento basico|nocoes de|nocao de)\b/, problema: "\"Noções\" ou \"conhecimento básico\" enfraquece a competência.", sugestao: "Diga o que você já fez com ela, ou deixe só o nome da ferramenta." },
+  { re: /\btenho experiencia\b|\bpossuo\b/, problema: "\"Possuo\" e \"tenho experiência\" deixam a frase passiva.", sugestao: "Mostre a experiência com um verbo no passado: \"analisei\", \"desenvolvi\"." },
+];
+
+/** Aponta frases fracas do currículo, com a linha e uma sugestão. Não reescreve nada sozinho. */
+export function revisarTexto(texto) {
+  const achados = [];
+  const linhas = (texto || "").split(/\r?\n/);
+  let experiencia = false;
+  let itensExperiencia = 0;
+  let comNumero = 0;
+  linhas.forEach((original, i) => {
+    const l = original.trim();
+    if (!l) return;
+    const n = normalizar(l);
+    if (/^(experiencia|historico profissional)/.test(n) && l.length < 40) { experiencia = true; return; }
+    if (/^(formacao|educacao|projetos|idiomas|cursos|competencias|habilidades|certificac)/.test(n) && l.length < 40) { experiencia = false; return; }
+    const listaDeCompetencias = (l.match(/[,;·|]/g) || []).length >= 3;
+    for (const r of REGRAS) if (!(listaDeCompetencias && r.lista) && r.re.test(n)) achados.push({ linha: i + 1, trecho: l.length > 90 ? `${l.slice(0, 87)}...` : l, problema: r.problema, sugestao: r.sugestao });
+    if (l.split(/\s+/).length > 40) achados.push({ linha: i + 1, trecho: `${l.slice(0, 87)}...`, problema: "Frase muito longa (mais de 40 palavras).", sugestao: "Divida em dois itens curtos, cada um com uma ação e um resultado." });
+    if (experiencia && /^[-•·*]/.test(l)) {
+      itensExperiencia += 1;
+      if (/\d/.test(l)) comNumero += 1;
+    }
+  });
+  if (itensExperiencia >= 3 && comNumero === 0) {
+    achados.push({ linha: null, trecho: "", problema: "Nenhum item da experiência tem número.", sugestao: "Inclua números reais em pelo menos 2 itens: quantidade, tempo economizado, porcentagem, pessoas atendidas." });
+  }
+  return achados;
+}
+
+// ---------- idioma da vaga ----------
+
+const EN = /\b(the|and|you|with|for|our|will|experience|skills|requirements|team|work|years|ability|strong|knowledge|we are|looking)\b/g;
+const ES = /\b(el|los|las|del|para|con|experiencia|conocimientos|requisitos|equipo|trabajo|anos|buscamos|empresa|ofrecemos|habilidades|usted|tu|y)\b/g;
+const PT = /\b(de|para|com|voce|experiencia|requisitos|equipe|trabalho|anos|conhecimento|vaga|empresa|nao|sao|e|ou)\b/g;
+const SO_ES = /\b(el|los|las|del|buscamos|ofrecemos|conocimientos|equipo|usted|y|desarrollo|trabajar|nuestro|nuestra)\b/g;
+
+/** "pt", "en" ou "es", contando palavras comuns de cada língua. */
+export function idiomaDaVaga(texto) {
+  const t = normalizar(texto || "");
+  const en = (t.match(EN) || []).length;
+  const pt = (t.match(PT) || []).length;
+  const so = (t.match(SO_ES) || []).length;
+  if (en >= 8 && en > pt * 1.5) return "en";
+  if (so >= 6 && so * 2 > (t.match(/\b(nao|sao|voce|equipe|conhecimento|desenvolvimento|trabalhar|nosso|nossa)\b/g) || []).length * 3) return "es";
+  return "pt";
+}
+export { ES as PALAVRAS_ES };

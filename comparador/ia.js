@@ -308,17 +308,22 @@ export function validarTraducao(bruto, curriculo, resumo, nomes) {
 }
 
 /** Currículo em inglês, só com o que já está nele. Os títulos das seções ficam em português: o PDF traduz os títulos. */
-export async function traduzirCurriculoComIA({ provedor, reserva, chave, modelo, curriculo, resumo, competencias }) {
+const IDIOMAS = {
+  en: { nome: "inglês", atual: "Present", exemplo: "\"Comunicação\" → \"Communication\"" },
+  es: { nome: "espanhol", atual: "Actualidad", exemplo: "\"Comunicação\" → \"Comunicación\"" },
+};
+export async function traduzirCurriculoComIA({ provedor, reserva, chave, modelo, curriculo, resumo, competencias, idioma = "en" }) {
+  const alvo = IDIOMAS[idioma] || IDIOMAS.en;
   const texto = await chamarIA({
     provedor, reserva, chave, modelo,
-    texto: `Traduza para o inglês profissional (de currículo) o currículo e o resumo abaixo. Regras:
+    texto: `Traduza para o ${alvo.nome} profissional (de currículo) o currículo e o resumo abaixo. Regras:
 - Traduza fielmente. Não acrescente, não tire e não melhore fatos: nenhuma experiência, número, ferramenta ou resultado novo.
 - Mantenha os TÍTULOS DAS SEÇÕES exatamente em português, como estão (ex.: Experiência, Formação, Competências, Projetos, Idiomas), cada um sozinho na sua linha.
 - Mantenha nome, e-mail, telefone e links como estão. Mantenha a mesma ordem e as mesmas quebras de linha.
-- Datas no formato MM/AAAA (ex.: 03/2024 – 06/2025); trabalho atual termina em "Present".
-- Nomes de instituições e empresas ficam no original; cursos e cargos vão para o inglês.
-- Traduza também cada competência da lista, curta (ex.: "Comunicação" → "Communication"; ferramentas como SQL e Power BI ficam iguais).
-Responda só com JSON: {"curriculo": "...", "resumo": "...", "competencias": {"nome em português": "nome em inglês"}}
+- Datas no formato MM/AAAA (ex.: 03/2024 – 06/2025); trabalho atual termina em "${alvo.atual}".
+- Nomes de instituições e empresas ficam no original; cursos e cargos vão para o ${alvo.nome}.
+- Traduza também cada competência da lista, curta (ex.: ${alvo.exemplo}; ferramentas como SQL e Power BI ficam iguais).
+Responda só com JSON: {"curriculo": "...", "resumo": "...", "competencias": {"nome em português": "nome em ${alvo.nome}"}}
 
 COMPETÊNCIAS: ${competencias.join(" | ")}
 
