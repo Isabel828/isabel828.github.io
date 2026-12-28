@@ -146,6 +146,8 @@ export function linksBusca(termo, { onde = "remoto", uf = "", cidade = "", contr
   if (onde === "remoto") links.push({ site: "Remotar", url: google(`site:remotar.com.br ${t}`) });
   // Sites fortes em vagas locais (lojas, comércio, serviços), úteis para quem procura na própria cidade.
   // No Maranhão, as vagas do SINE são divulgadas pela SETRES (Secretaria do Trabalho).
+  // Radar Vagas SLZ: vagas, estágio e jovem aprendiz da Grande São Luís, cada uma com o canal da empresa.
+  if (onde === "local" && uf === "MA") links.push({ site: "Radar Vagas SLZ", url: noSite("radarvagasslz.app/vagas") });
   if (onde === "local" && uf === "MA") links.push({ site: "SINE-MA (SETRES)", url: google(`SETRES SINE Maranhão vagas de emprego ${cidade.trim() || "São Luís"} esta semana`) });
   if (onde === "local" && (cidade.trim() || estado)) {
     links.push({ site: "Empregos.com.br", url: noSite(`empregos.com.br ${cidade.trim() || estado}`) });
@@ -197,6 +199,10 @@ export function linksEditais(termo, { onde = "brasil", uf = "", cidade = "", con
   if ((contrato === "Bolsa" || contrato === "Processo seletivo") && (uf === "MA" || /maranh|s[aã]o lu[ií]s/i.test(lugar))) {
     links.push({ site: "FAPEMA", url: google(`FAPEMA edital bolsa ${termo} ${ano}`) });
     links.push({ site: "SECTI-MA", url: google(`SECTI Maranhão edital bolsa seleção ${ano}`) });
+  }
+  // Concursos e cursos gratuitos do Maranhão reunidos na página de avisos do Radar Vagas SLZ.
+  if ((contrato === "Concurso público" || contrato === "Processo seletivo") && (uf === "MA" || /maranh|s[aã]o lu[ií]s/i.test(lugar))) {
+    links.push({ site: "Radar Vagas SLZ (avisos)", url: "https://radarvagasslz.app/avisos" });
   }
   return links;
 }
