@@ -54,6 +54,11 @@ const SISTEMAS = [
     "Na Super Estágios, cadastro incompleto costuma ser eliminado: preencha curso, semestre, horário e endereço.",
     "Em estágios de órgãos públicos, a seleção costuma ter prova online: confira o edital da vaga.",
   ] },
+  { nome: "Agiel", dominios: ["agiel.com.br"], texto: /\bagiel\b/, dicas: ["Na Agiel, cadastre o currículo de estudante no site antes de se candidatar: a agência indica pelo cadastro."] },
+  { nome: "FAPEMA", dominios: ["fapema.br"], texto: /\bfapema\b/, dicas: [
+    "Editais da FAPEMA são enviados pela plataforma Patronage: crie o cadastro com antecedência e confira a lista de documentos do edital.",
+    "Atualize o Currículo Lattes antes de se inscrever: a maioria das bolsas avalia o Lattes.",
+  ] },
   { nome: "Senac", dominios: ["senac.br"], texto: null, dicas: ["Os processos seletivos do Senac saem em edital no site do Senac do seu estado: confira requisitos, prazos e etapas lá."] },
 ];
 
@@ -73,6 +78,8 @@ const CONTAS = {
   InHire: { entrar: null, criar: null, passo: "Na InHire não precisa criar conta: abra a vaga, toque em se candidatar e preencha o formulário com o seu PDF. Fique de olho no e-mail, porque a próxima etapa costuma ser uma entrevista por WhatsApp em áudio." },
   IEL: { entrar: "https://www.ielcarreiras.com.br/", criar: "https://www.ielcarreiras.com.br/", passo: "No IEL Carreiras, entre ou faça o cadastro de estudante com curso, período, turno e cidade. Depois, candidate-se pelo código da vaga." },
   "Super Estágios": { entrar: "https://www.superestagios.com.br/", criar: "https://www.superestagios.com.br/", passo: "Na Super Estágios, entre ou faça o cadastro de estudante completo (curso, semestre, horário e endereço): cadastro incompleto é eliminado." },
+  Agiel: { entrar: "https://www.agiel.com.br/site/entrar", criar: "https://www.agiel.com.br/site/cadastro-de-curriculo", passo: "Na Agiel, entre ou cadastre o currículo de estudante. Depois, veja as vagas em Novas vagas e candidate-se." },
+  FAPEMA: { entrar: "https://patronage.fapema.br/", criar: "https://patronage.fapema.br/", passo: "As inscrições da FAPEMA são pela plataforma Patronage: entre ou crie o cadastro e envie a proposta com os documentos do edital." },
   CIEE: { entrar: "https://portal.ciee.org.br/", criar: "https://portal.ciee.org.br/", passo: "No portal do CIEE, entre ou faça o cadastro de estudante com curso, semestre e horário." },
   "99Freelas": { entrar: "https://www.99freelas.com.br/login", criar: "https://www.99freelas.com.br/register", passo: "Entre como freelancer e envie a proposta pelo próprio projeto." },
   Workana: { entrar: "https://www.workana.com/login", criar: "https://www.workana.com/signup", passo: "Entre como freelancer e envie a proposta pelo próprio projeto." },
