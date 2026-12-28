@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-28T03:35+00:00",
+ "atualizado": "2026-12-28T11:21+00:00",
  "fontes": [
   "Remotive",
   "Google Notícias"
@@ -14,30 +14,6 @@
   "tutor EAD"
  ],
  "vagas": [
-  {
-   "id": "remotive-2091138",
-   "titulo": "Senior React Full-stack Developer",
-   "empresa": "Lemon.io",
-   "local": "Remoto (USA, Canada, South Africa, Morocco, Europe, APAC, Latin America (LATAM), Western Asia (Middle East))",
-   "remoto": true,
-   "descricao": "Lemon.io helps companies in the US and Europe hire experienced engineers, from funded startups to teams like Klarna, Retool, and Pinterest. We’ve been doing this since 2015, and more than 1,500 companies have hired engineers through us.\nWhat you get\n- Competitive rate, based on your seniority and skills\n- We find the projects. No client hunting or rate negotiations. We match you manually based on your skills and preferences.\n- Flexible schedule. Work async or with a small overlap with the team’s hours.\n- No micromanagement, no screen trackers\n- Direct work with clients, most of them with technical backgrounds\n- Ongoing support from your application through every project, plus a community of engineers from 75+ countries\nWho we’re looking for\nSenior Node & React Developers with:\n- 5+ years of software development experience\n- Relevant commercial experience, meeting one of these combinations:\nReact.js: 3+ years, Node.js: 5+ years\nReact.js: 5+ years, Node.js: 3+ years\n- 2+ years of commercial experience with Next.js\n- Expertise in TypeScript, AWS and AI-assisted coding is a must.\nOther requirements:\n- You own problems end-to-end: you identify the issue, design and build the solution, and ship it to production.\n- You can demonstrate business impact with concrete results (e.g., faster processing, lower costs, more users, fewer incidents).\n- You have advanced English: you discuss business topics, explain your decisions, raise issues early, and present yourself and your results confidently on client calls.\n- You work remotely on a full-time basis and deliver independently, without close supervision.\n- You ramp up quickly and start shipping within your first few weeks.\nNOT YOUR TECH STACK?\nWe’re placing senior tech professionals with 4+ years of commercial experience in the following roles: AI Automation Architect, AI Engineer, Animator, Architect (Golang), Architect (Python), BAS Integration Engineer, Back-end: Golang Developer, Back-end: Magento 2 / Adobe Commerce Developer, Back-end: Node & TypeScript Developer, Back-end: Python & LLM Developer, Back-end: Python & Node Developer, Back-end: Rust Developer, Back-end: TypeScript Developer, Blockchain: Solana Developer, Blockchain: Solidity Developer, C++ Developer, Data Annotator, Data Architect, Data Engineer, DevOps, Electron Developer, Embedded Software Engineer, Front-end: Vue & Nuxt Developer, Full-Stack: Angular & .NET Developer, Full-Stack: Angular & Node Developer, Full-Stack: Java & React Developer, Full-Stack: PHP & Angular Developer, Full-Stack: Python & React Developer, Full-Stack: Python & Vue Developer, Full-Stack: React & .NET Developer, Full-Stack: React & Golang Developer, Full-Stack: React & Ruby Developer, Full-Stack: Svelte Developer, Full-Stack: Vue & .NET Developer, Full-Stack/Mobile: React Native & Node Developer, Full-Stack/Mobile: React Native & Python Developer, Full-Stack/Mobile: React Native & Ruby Developer, Infrastructure Security Engineer, Machine Learning Engineer, Manual QA, Mobile: Android & iOS Developer, MLOps, Network Operations Engineer, Observability Engineer, Platform Engineer, Product Manager, Project Manager, Scala Developer, Senior Product Director, Shopify Developer, Site Reliability Engineer, Software Engineer for AI Data Center Infrastructure, Software Engineer for Infra Agent Systems, Solutions Architect, Storage Engineer, Storage Infrastructure Engineer – Ceph Platform, UI/UX Designer, Unreal Engine Engineer, Web & Blockchain Developer, and WordPress Developer. Reach out!\nWe do not provide visa assistance, and our cooperation model does not include the benefits typically offered with direct hire.\nWe work with developers based in 75+ eligible countries across Europe, Latin America and the Caribbean, the U.S. and Canada, selected countries in Asia and the Middle East (Japan, Singapore, South Korea, the Philippines, Indonesia, Malaysia, Vietnam, Thailand, Saudi Arabia, the UAE, and Israel), Oceania (Australia, New Zealand, and Papua New Guin",
-   "link": "https://remotive.com/remote-jobs/software-development/senior-react-full-stack-developer-2091138",
-   "fonte": "Remotive",
-   "publicada": "2026-12-18",
-   "salario": null,
-   "contrato": "full_time",
-   "ia": {
-    "requisitos": [
-     "React.js",
-     "Node.js",
-     "Desenvolvimento de software"
-    ],
-    "tipo": "Emprego",
-    "modalidade": "",
-    "escolaridade": "",
-    "resumo": "Você vai trabalhar como desenvolvedor full-stack sênior em projetos com clientes."
-   }
-  },
   {
    "id": "remotive-2091220",
    "titulo": "Relentlessly Curious Payments Operations Specialist",
@@ -285,6 +261,14 @@
    "publicada": "2026-12-27"
   },
   {
+   "id": "edital-concursosabertosdeprefeiturasmaisde40editais|estrategiaconcursos",
+   "titulo": "Concursos Abertos de Prefeituras: mais de 40 editais",
+   "tipo": "Concurso público",
+   "fonte": "Estratégia Concursos",
+   "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5feUdzdE5GaUllRGRhaEdoNzVIYVZueHU1cW1fZDJMVklXaHhUT1RUR0F3aGhwUC1MMENxZUItTzZybUktcHplQXFmR2ZhejRvSkFWbVZneVFneEtYdUVzTUVobzRGZ3ZkekJ1a0Q2WHk3UzRpYnF4WEpR0gF_QVVfeXFMTTVWNjlyVWo1NlNhS3A2TW1FR3NiS2cweHBpOERBX0pwTkM0RXUwX0dYeUxheE5hTkFNTVYwejV0X3p0dmZUcjlKYkdqemVycF94ZXdKcDY0THEwbDc3RzFSN19xQTVMeV83MTlaRHlXUGlOR29IQVV3bFhnRUJhRQ?oc=5",
+   "publicada": "2026-12-26"
+  },
+  {
    "id": "edital-saoluizdoparaitingaspabreselecaoparaprofessorescomsalariosdeater378034|meuprepar",
    "titulo": "São Luiz do Paraitinga (SP) abre seleção para professores com salários de até R$ 3.780,34",
    "tipo": "Processo seletivo",
@@ -317,6 +301,14 @@
    "publicada": "2026-12-25"
   },
   {
+   "id": "edital-ifnmgabre117vagasgratuitasemgraduacaoeespecializacaopara2027|pebsp",
+   "titulo": "IFNMG abre 117 vagas gratuitas em graduação e especialização para 2027",
+   "tipo": "Especialização",
+   "fonte": "PEBSP",
+   "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxOdzlRY01pTXd3eWpSQXRIaFVtZGxjc1pJWDRBNE4xN3pHTERsQUJMb2diSHBwdzBFOUxSbUlIU1ZSZGFjT2JzaHJCOGE2cERYNWg1Q1hYT25zTlRma0hDcGpUT2QtRnRoRERaT3R3bV9PM2ZIcWpRUUNudzdUTmRRclJ5TmlSWDJVWlk3a3MyWllfeHhULXJJa29WdVl0QQ?oc=5",
+   "publicada": "2026-12-25"
+  },
+  {
    "id": "edital-fundacaoitauabre30vagasemmestradoprofissionalgratuitocomaulasonlinesincronas|inf",
    "titulo": "Fundação Itaú abre 30 vagas em mestrado profissional gratuito com aulas online síncronas",
    "tipo": "Especialização",
@@ -325,19 +317,11 @@
    "publicada": "2026-12-25"
   },
   {
-   "id": "edital-concursosabertosdeprefeiturasmaisde40editais|estrategiaconcursos",
-   "titulo": "Concursos Abertos de Prefeituras: mais de 40 editais",
-   "tipo": "Concurso público",
-   "fonte": "Estratégia Concursos",
-   "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5feUdzdE5GaUllRGRhaEdoNzVIYVZueHU1cW1fZDJMVklXaHhUT1RUR0F3aGhwUC1MMENxZUItTzZybUktcHplQXFmR2ZhejRvSkFWbVZneVFneEtYdUVzTUVobzRGZ3ZkekJ1a0Q2WHk3UzRpYnF4WEpR0gHWAUFVX3lxTE51b1YxTGIzdG10bFdBb0lJcEVkMmMxcWUtdGhqZjk2R1phWjhTVVN6YVZBaXAyTkttemhzdWFrSHRjcVJpLWpLQjQ3ZFo1eDJ1cjRqc0lXNHhkRy1Ea21IQUwzV2otcS1MY09zWTJDUWlHbTVOZDQ3ZktHbEhmSXJELUxreWRNTmZZTUNRVHhRN3Z6aG9idTV6c2s1MjNJSWJFS09mSEZtbjhZV2J6ZkwzcE8wWG1vYjkxdWwtNllLdjhPY05aSkNqQ3g5OHQzdVUtbWpkSlE?oc=5",
-   "publicada": "2026-12-24"
-  },
-  {
    "id": "edital-concursosabertosmilharesdevagaseiniciaisdeater32mil|estrategiaconcursos",
    "titulo": "Concursos Abertos: milhares de vagas e iniciais de até R$ 32 mil",
    "tipo": "Concurso público",
    "fonte": "Estratégia Concursos",
-   "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTFB0ZnZMdGlnNXBRellQaFZtb3ZrLTBWdGtJRmxJalZVVUZEcTZOZGkyeGtlN3hKbnlTWVpMbzI5ZXRrR3NJMkJmRmN1ZUs5UXlGNGd4WVV0dUVXRVUxQlA2LWlfNlNPN0gzMGfSAW9BVV95cUxPXzgyYkJXQWNFcklodlZGVTVvNHlGMnN3MHlDVWVmcWliVmhSbGUwYk5wNU9RQ3RPNXB2YmFGbUxSUVo2NHJmWGZwZExJZUhJLVJLN185R0l3N1g5ekpDV3VBTW8xTEpYX1ZCNU8tMWs?oc=5",
+   "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTFB0ZnZMdGlnNXBRellQaFZtb3ZrLTBWdGtJRmxJalZVVUZEcTZOZGkyeGtlN3hKbnlTWVpMbzI5ZXRrR3NJMkJmRmN1ZUs5UXlGNGd4WVV0dUVXRVUxQlA2LWlfNlNPN0gzMGfSAaYBQVVfeXFMTW1HTXNVNGtFYm12VWVGZWE5ZUtrdzdtOW9sb0RvRURhYVlVMEF6VHlQLUJtWDVfWkRLaXBnYmM1cVdpcWJtZ0tzR1RaSGtLWnNOMkNjU2tobzFWWkFUZXk1WW1tWHdGSzJpN0U2bm9BcldmOVl0YllsbkZxWHJ3SlVabWZIZE5lYXdRbVE1TGs4R2c1ZnE5cDFrYW5jZERWeHAxNDdTQQ?oc=5",
    "publicada": "2026-12-24"
   },
   {
@@ -361,7 +345,7 @@
    "titulo": "Concursos 2027: mais de 50 mil vagas previstas!",
    "tipo": "Concurso público",
    "fonte": "Estratégia Concursos",
-   "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE45bTZKREpqaHRteDBOQXJUS202OWN2YjVkaGxGeXprWDVFcFdrNHNoTWJRc2FVVGx3eTFjM1VJREwxSTY5bXhPOHUwNkVjTHhwem14RXo0UnBuNTVweEJld0dJc3Y4QdIBogFBVV95cUxNVHhxbnNGWUZlVS0wLW1ZaTFGQ3hVZy00U0RyMDVlc0Ewd3JZVlNsM09rMkp4UXVXTjl5Q251ZVFqcHJUdXM3bUUzdy1zVm8yYXZ4blFsMDd4ZzNyczRKbHBMT2JVcjRyY3lta3NkM3RsNElyU1E3UkJhd2lnajF2bXhUN2p2T25QZXQzSWxwQXVzX2wteVRMT0xGUlU3Z1UweUE?oc=5",
+   "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE45bTZKREpqaHRteDBOQXJUS202OWN2YjVkaGxGeXprWDVFcFdrNHNoTWJRc2FVVGx3eTFjM1VJREwxSTY5bXhPOHUwNkVjTHhwem14RXo0UnBuNTVweEJld0dJc3Y4QdIBfkFVX3lxTE5wQm95Ql9JSnAzUUF6WVVKMVhkN05USkYxN253VmFPVWM5OGJ2d2VtWGhPTnVZcTBWVWRqd1hBa2s3aWhNam9FVXBIOTlpUE5MWHlGNXVYVnI3YUU4R2syRG5Ta2JJbE9sVlFtcjlMbkRxSC0yazk1bTUtYUFUdw?oc=5",
    "publicada": "2026-12-23"
   },
   {
@@ -402,14 +386,6 @@
    "tipo": "Especialização",
    "fonte": "InfoEducação",
    "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQWFBMY2NEWllaXzgtcmMtTUY2ZzVWT202c2VVN0Z1OFNiNE9vWDlacm5wQkdCWXBTSUtMc3Fsc1Jid0NTRGVETDdOLUxFUUhEN1NDcHAyY2lqZG90S0FqRkZsbjlvRzhpbUktZmJNdUFZUlgzbHhSZEw5aWdEMlVwZEJzR3NBOE81MENQbFNUSl9tY3dBT1lGbw?oc=5",
-   "publicada": "2026-12-23"
-  },
-  {
-   "id": "edital-grupohiperfarmaotivaeoutrasempresastemmaisdemilvagasnomaranhao|agenciasertao",
-   "titulo": "Grupo Hiper Farma, Otiva e outras empresas têm mais de mil vagas no Maranhão",
-   "tipo": "Jovem aprendiz",
-   "fonte": "Agência Sertão",
-   "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPaU1md1p2X1QyWmloeXZZUjRNSUxDVzlkTWFrV2JJbGdZbE1QUk10YU5vZnJkaFI5a1FxdW1tN2FfQWUxTHNsWk1STXgxWjVkM20zRXRZbkl3X2hHN1VJc3Ewd1JSVVBKWFNvQ2paa3lJSjhYd2RrcTFhNlNjU2Nvb082VDkzU3VFMVMxVThicV9kd3BUSDVOLWN4QU01V0FRa1UtWFBtbWg2dm1sYzlLUmZmNjd6azFjdVBBZg?oc=5",
    "publicada": "2026-12-23"
   },
   {
@@ -539,14 +515,6 @@
    "fonte": "Agência Sertão",
    "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOM2h2TmN2dERucDkzWFAza1Z5QzNXZGVzVEdTS0pfN3IxRHotTndLU3lVY3pkZFpZVVdpbXhzZkRFZGUxb3NQNWE3NmF2eTRRcFFac0pSWkZnUGlGM0d2RnhubHN0eFlWVmxEb3haanRnNk9Fb2pHeHVqRVRWWjJnNzJYRkpLbGctcTF3d2tEV2xJLUs5ZFVjdVAzN3ZRaTJUUEVJUHNvTWhqQ3dLb3Rtc0RlLU8yZEZhVHJDN0xPSQ?oc=5",
    "publicada": "2026-12-18"
-  },
-  {
-   "id": "edital-sesimaabreprocessoseletivoparapedagogoemsaoluis|omaranhense",
-   "titulo": "SESI-MA abre processo seletivo para pedagogo em São Luís",
-   "tipo": "Jovem aprendiz",
-   "fonte": "O Maranhense",
-   "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOZnotcTB1RDUzc2JyT0w1TXh1MzRER2VHaVFDcjdFMDg4U3c3dHZyYS1hYURTa0d1RkZQX0tYaF8yQUtSWm5wS1BzTGZScXZpeDg4dEhadTU0Qy1pLTFNRUNJb0tjQzE3US1oMlJZcHRjUGhnaENkeG1qajdJaWQ3emxBM3J5Uy1U?oc=5",
-   "publicada": "2026-12-15"
   },
   {
    "id": "edital-concursounificadomainscricoesabertaspara2317vagas|estrategiaconcursos",
@@ -691,14 +659,6 @@
    "fonte": "JORNAL DA REGIÃO",
    "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxNaGVxWGdXRXFaRnRqR0tpcTdiTG8ybWZDYnhIU1VfVEdkM0dVX255TmpTcmppOGM1bFFMd01SY2NfRm9VZHcyaEtxa2xNWXVjbjZpaWtad18wQkhiZ0ZOa2RHY20xd0VPRzJ0Z21hWHZXTlQ1M2ZfSlQxRUJoWUVKVTBLdHZacWhuRjF1emxWN0tEX0t1OENLR000NXZJZw?oc=5",
    "publicada": "2026-12-07"
-  },
-  {
-   "id": "edital-prefeituradesaojosederibamarabreseletivocomsalariosentrer28miler35mil|g1",
-   "titulo": "Prefeitura de São José de Ribamar abre seletivo com salários entre R$ 2,8 mil e R$ 3,5 mil",
-   "tipo": "Processo seletivo",
-   "fonte": "G1",
-   "link": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxQRFBMTFY1anhENFNKYmw2Y2lQVkpOQmcwOG9xZTk1OVNsUmlxRWRJMDY1ajFuQWRHdm81UDBrcFhXcko1S0wySjJkVVgyNW53TE12MWdPdzNVVWo5VFZ6TmNjcFJYMG52NWtkN2NUVldEd3JLRjJwMXYxMlgyS3RTcFpjakFXNUlYQXQ2WnNMYzlPdFU5U3pnX2xWMXlJdk5HR2dXUDdrOXJnbW8wVDE1R1BpTFdhWmR4R0lDeU9xSDFaWExfQlFDTXB4bDJ6eVdENHdoZmNnMVl4dEk20gHrAUFVX3lxTFBPREtxS19KS3A4NnlybllPTnNXZ1NDRVNaWG9HWENhVkdyTEpYUGZnLWtmZzZ3MEVXS3NUWnNNQWZZdDgxTGp2ekZYX2Q2X29kLXNidnBtbVFGZEpFQkdkSFBGTGV2Z01jVy1uVmdfMEctSFJTeHRNeDB5TmhDYkpmQVlWdTd6QkxTdC14M21seEhHVW5vd0xvaGZudXhJNlNDLVFVMWxZRGxFSEYzcmNhSU9VeW9BTFRLbWxFUDZjM1E0djhNaDNRNTI2cjBMd2tKRUFIeG02VjktNF9OMnB1TEY3WmNBeU1kT1E?oc=5",
-   "publicada": "2026-12-06"
   }
  ]
 }
