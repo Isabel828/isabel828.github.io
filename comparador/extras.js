@@ -309,3 +309,66 @@ export function competenciasEmIngles(estrutura, mapa) {
       : s)),
   };
 }
+
+// ---------- termos de busca do robô ----------
+
+/** Cargo limpo do título da vaga: sem empresa, cidade, código ou modalidade. */
+export function cargoDoTitulo(titulo) {
+  return (titulo || "")
+    .split(/\s[|–—-]\s|\s@\s|\(|\[|:/)[0]
+    .replace(/\b(remoto|remote|h[ií]brido|presencial|vaga|urgente|pcd|home office)\b/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+/**
+ * Termos novos para o robô, tirados das vagas em que a pessoa se candidatou ou que combinaram (70% ou mais).
+ * Volta os mais frequentes que o robô ainda não busca.
+ */
+export function sugerirTermos(historico, atuais = [], maximo = 6) {
+  const jaBusca = new Set(atuais.map((t) => normalizar(t).trim()));
+  const contagem = new Map();
+  for (const h of historico) {
+    const nota = h.resultado?.coberturaObrigatoria ?? h.resultado?.coberturaDesejavel ?? 0;
+    const interessou = ["candidatei", "entrevista", "proposta", "aprovada"].includes(h.status) || nota >= 70;
+    if (!interessou) continue;
+    const cargo = cargoDoTitulo(h.titulo);
+    if (cargo.length < 4 || cargo.split(" ").length > 6 || jaBusca.has(normalizar(cargo))) continue;
+    contagem.set(cargo, (contagem.get(cargo) || 0) + 1);
+  }
+  return [...contagem.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, maximo).map(([termo, vezes]) => ({ termo, vezes }));
+}
+
+// ---------- tendência do mercado (histórico do robô) ----------
+
+/** Compara o mês atual com o anterior: requisitos que mais cresceram e o total de vagas por mês. */
+export function tendenciaMercado(mercado, quantos = 10) {
+  const meses = Object.keys(mercado?.meses || {}).sort();
+  if (!meses.length) return null;
+  const atual = mercado.meses[meses.at(-1)];
+  const anterior = meses.length > 1 ? mercado.meses[meses.at(-2)] : null;
+  const fatia = (m, n) => (m?.total ? (100 * n) / m.total : 0);
+  const requisitos = Object.entries(atual.requisitos || {})
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, quantos)
+    .map(([nome, n]) => {
+      const pct = Math.round(fatia(atual, n));
+      const antes = anterior ? Math.round(fatia(anterior, anterior.requisitos?.[nome] || 0)) : null;
+      return { nome, vagas: n, pct, variacao: antes === null ? null : pct - antes };
+    });
+  return {
+    mes: meses.at(-1),
+    total: atual.total,
+    remotas: atual.total ? Math.round((100 * (atual.remotas || 0)) / atual.total) : 0,
+    porMes: meses.map((m) => ({ mes: m, total: mercado.meses[m].total })),
+    requisitos,
+    fontes: Object.entries(atual.fontes || {}).sort((a, b) => b[1] - a[1]),
+  };
+}
+
+/** Dias desde a última atualização da lista do robô. */
+export function diasSemAtualizar(atualizado, agora = new Date()) {
+  if (!atualizado) return null;
+  return Math.floor((agora - new Date(atualizado)) / 86400000);
+}

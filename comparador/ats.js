@@ -172,10 +172,17 @@ export function ranquearVagas(vagas, curriculos, comparador, { ocultas = [], jaC
       // Quando o robô usou IA, os requisitos que ela listou entram na comparação (a descrição costuma vir cortada).
       const extra = v.ia?.requisitos?.length ? `\nRequisitos: ${v.ia.requisitos.join(", ")}` : "";
       const texto = `${v.titulo}\n${v.descricao || ""}${extra}`;
+      // Requisitos da IA que o catálogo não conhece (ex.: "licença médica") também contam como não atendidos,
+      // para uma vaga de outra área não aparecer com 100% só porque pediu "comunicação".
+      const desconhecidos = (v.ia?.requisitos || []).filter((q) => !comparador.encontrar(q).size).length;
       let melhor = null;
       for (const cv of curriculos) {
         const r = comparador.comparar(texto, cv.texto);
-        const nota = r.coberturaObrigatoria ?? r.coberturaDesejavel;
+        const usaObrigatorios = r.coberturaObrigatoria !== null && r.coberturaObrigatoria !== undefined;
+        const reconhecidos = usaObrigatorios ? r.obrigatoriosAtendidos.length + r.obrigatoriosFaltando.length : r.desejaveisAtendidos.length + r.desejaveisFaltando.length;
+        const bruta = r.coberturaObrigatoria ?? r.coberturaDesejavel;
+        // Com menos de 2 competências reconhecidas não dá para dizer se combina.
+        const nota = bruta === null || bruta === undefined || reconhecidos < 2 ? null : Math.round((bruta * reconhecidos) / (reconhecidos + desconhecidos));
         if (melhor === null || (nota ?? -1) > (melhor.nota ?? -1)) melhor = { nota, cvId: cv.id, cvNome: cv.nome, faltando: r.obrigatoriosFaltando };
       }
       return { ...v, texto, nota: melhor?.nota ?? null, cvId: melhor?.cvId, cvNome: melhor?.cvNome, faltando: melhor?.faltando || [], comparada: links.has(v.link) };
