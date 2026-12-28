@@ -244,7 +244,7 @@ MODALIDADES = {"Remoto", "Híbrido", "Presencial"}
 
 
 def pedido_ia(lote: list[dict]) -> str:
-    vagas = [{"id": v["id"], "titulo": v["titulo"], "texto": v["descricao"][:1500]} for v in lote]
+    vagas = [{"id": v["id"], "titulo": v["titulo"], "texto": v["descricao"][:1000]} for v in lote]
     return (
         "Leia as vagas abaixo e responda só com JSON no formato "
         '{"vagas": [{"id": "...", "requisitos": ["..."], "escolaridade": "...", "tipo": "...", "modalidade": "...", "resumo": "..."}]}.\n'
@@ -285,6 +285,12 @@ def com_novas_tentativas(chamar, tentativas: int = 3, espera: float = 8):
                 raise
             print(f"  serviço ocupado ({erro.code}), tentando de novo em {espera * (i + 1):.0f}s", file=sys.stderr)
             time.sleep(espera * (i + 1))
+        except (TimeoutError, urllib.error.URLError) as erro:
+            # Demorou demais para responder: tenta de novo (e depois outro modelo).
+            if i == tentativas - 1:
+                raise
+            print(f"  sem resposta a tempo ({erro}), tentando de novo", file=sys.stderr)
+            time.sleep(espera)
     return None
 
 
@@ -296,14 +302,14 @@ def chamar_gemini(texto: str, chave_api: str, modelo: str, reservas: tuple[str, 
         def uma_vez(nome=nome):
             pedido = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{nome}:generateContent", data=corpo,
                                             headers={"Content-Type": "application/json", "x-goog-api-key": chave_api}, method="POST")
-            with urllib.request.urlopen(pedido, timeout=90) as resposta:
+            with urllib.request.urlopen(pedido, timeout=180) as resposta:
                 return json.loads(resposta.read().decode("utf-8"))
         try:
             dados = com_novas_tentativas(uma_vez)
             return "".join(p.get("text", "") for p in dados["candidates"][0]["content"]["parts"])
-        except urllib.error.HTTPError as erro:
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as erro:
             ultimo_erro = erro
-            print(f"  Gemini {nome} falhou ({erro.code}); tentando o próximo modelo", file=sys.stderr)
+            print(f"  Gemini {nome} falhou ({getattr(erro, 'code', erro)}); tentando o próximo modelo", file=sys.stderr)
     raise ultimo_erro
 
 

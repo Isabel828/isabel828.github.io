@@ -53,12 +53,12 @@
     "chamadas_por_dia": 2
   },
   "ia": {
-    "modelo_gemini": "gemini-3.8-flash",
+    "modelo_gemini": "gemini-3.5-flash-lite",
     "modelo_groq": "openai/gpt-oss-20b",
-    "vagas_por_pedido": 20,
-    "pedidos_por_dia": 10,
+    "vagas_por_pedido": 8,
+    "pedidos_por_dia": 25,
     "modelos_reserva_gemini": [
-      "gemini-3.5-flash-lite"
+      "gemini-3.8-flash"
     ]
   }
 }
