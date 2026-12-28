@@ -3,7 +3,7 @@
 import { el, avisar, copiar, ajustes, salvarRegistro, hoje, temIA, reservaIA } from "./base.js";
 import { detectarATS, contaDaPlataforma } from "./ats.js";
 import { restaurarContatos, competenciasNovas, comoSeCandidatar, textoDeEnvio } from "./candidatura.js";
-import { ajustarCurriculoComIA } from "./ia.js";
+import { ajustarCurriculoComIA, TEMPO_LIMITE_MS } from "./ia.js";
 
 /** Folha de tela cheia no celular e janela no computador. Fecha com Esc, com "Fechar" ou tocando fora. */
 function abrirFolha(titulo, aoFechar = () => {}) {
@@ -300,6 +300,7 @@ export function abrirCandidatura(reg, deps) {
 export function abrirAjusteIA(reg, deps) {
   const { corpo, sair } = abrirFolha("Ajustar o currículo com IA", deps.aoFechar);
   const cv = deps.cv;
+  let erroAnterior = "";
   const desenhar = () => {
     corpo.replaceChildren();
     if (!temIA()) {
@@ -318,13 +319,31 @@ export function abrirAjusteIA(reg, deps) {
         el("p", null, "A IA reescreve o seu currículo para esta vaga: destaca o que a vaga pede e você já tem, usa as palavras da vaga e deixa os itens mais diretos."),
         el("p", "dica", "Ela não acrescenta nada que não esteja no seu currículo. Se aparecer uma competência ou um número novo, o app recusa o ajuste."),
       );
-      const ir = el("button", "botao-principal", "Ajustar agora");
+      const ir = el("button", "botao-principal", erroAnterior ? "Tentar de novo" : "Ajustar agora");
+      if (erroAnterior) corpo.append(el("p", "aviso", erroAnterior));
       ir.addEventListener("click", async () => {
         const a = ajustes();
-        ir.disabled = true; ir.textContent = "Ajustando... (uns 20 segundos)";
+        const controle = new AbortController();
+        const inicio = Date.now();
+        ir.disabled = true;
+        const progresso = el("div", "ajustando");
+        const contador = el("p", null, "Ajustando... 0 s");
+        contador.setAttribute("role", "status");
+        const barra = el("progress");
+        barra.max = TEMPO_LIMITE_MS / 1000; barra.value = 0;
+        barra.setAttribute("aria-label", "Tempo do ajuste");
+        const cancelar = el("button", "botao-secundario pequeno", "Cancelar");
+        cancelar.addEventListener("click", () => controle.abort());
+        progresso.append(contador, barra, el("p", "dica", `Costuma levar de 10 a 40 segundos. Se passar de ${TEMPO_LIMITE_MS / 1000}, o app para sozinho e você pode tentar de novo.`), cancelar);
+        ir.replaceWith(progresso);
+        const relogio = setInterval(() => {
+          const seg = Math.round((Date.now() - inicio) / 1000);
+          contador.textContent = `Ajustando... ${seg} s`;
+          barra.value = Math.min(seg, barra.max);
+        }, 1000);
         try {
           const r = await ajustarCurriculoComIA({
-            provedor: a.provedor, reserva: reservaIA(a), chave: a.chave, modelo: a.modelo, curriculo: cv, vaga: reg.vaga,
+            provedor: a.provedor, reserva: reservaIA(a), chave: a.chave, modelo: a.modelo, curriculo: cv, vaga: reg.vaga, sinal: controle.signal,
             atendidos: [...reg.resultado.obrigatoriosAtendidos, ...reg.resultado.desejaveisAtendidos],
             faltando: [...reg.resultado.obrigatoriosFaltando, ...reg.resultado.desejaveisFaltando],
           });
@@ -334,13 +353,20 @@ export function abrirAjusteIA(reg, deps) {
           reg.cvIA = { base: cv, texto, resumo: r.resumo, mudancas: r.mudancas, quando: hoje() };
           reg.usarCvIA = true;
           salvarRegistro(reg);
-          desenhar();
+          erroAnterior = "";
         } catch (erro) {
-          avisar(erro instanceof TypeError ? "Sem conexão com a IA" : erro.message);
-          ir.disabled = false; ir.textContent = "Ajustar agora";
+          erroAnterior = erro.name === "Cancelado" ? "" : erro instanceof TypeError ? "Sem conexão com a IA. Confira a internet e tente de novo." : erro.message;
+          if (erro.name === "Cancelado") avisar("Ajuste cancelado");
+        } finally {
+          clearInterval(relogio);
+          desenhar();
         }
       });
-      corpo.append(ir);
+      const voltar = el("button", "link", "Voltar para a candidatura");
+      voltar.addEventListener("click", () => { sair(); abrirCandidatura(reg, deps); });
+      const acoes = el("div", "acoes-painel");
+      acoes.append(ir, voltar);
+      corpo.append(acoes);
       return;
     }
     const antes = deps.nota(reg);
