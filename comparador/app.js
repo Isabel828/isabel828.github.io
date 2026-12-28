@@ -88,7 +88,7 @@ function salvarCurriculoAtual() {
   }
   guardar.gravar(K.curriculos, lista);
   guardar.gravar(K.cvAtual, id);
-  $("cv-nome").value = nome;
+  // O nome padrão ("Currículo 1") não é escrito no campo: assim quem vai digitar o nome não precisa apagar.
   desenharSeletor();
   return cv;
 }
@@ -191,6 +191,14 @@ function lerCompartilhado() {
   }
   aviso.hidden = false;
   history.replaceState(null, "", location.pathname);
+}
+
+/** Atalhos do ícone do app (segurar o ícone no Android): ?tela=historico abre direto em Vagas. */
+function abrirAtalho() {
+  const tela = new URLSearchParams(location.search).get("tela");
+  if (!["comparar", "historico", "ajustes"].includes(tela)) return;
+  history.replaceState(null, "", location.pathname);
+  mostrar(tela);
 }
 
 // ---------- comparação ----------
@@ -1858,6 +1866,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
   const id = lista.some((c) => c.id === cvSelecionado()) ? cvSelecionado() : lista[0]?.id ?? null;
   selecionarCv(id);
   lerCompartilhado();
+  abrirAtalho();
   desenharBusca();
   aplicarTema(ajustes().tema || "");
   desenharLembretes();
