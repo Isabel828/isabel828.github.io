@@ -1,8 +1,8 @@
 {
- "atualizado": "2026-12-28T20:08+00:00",
+ "atualizado": "2026-12-28T21:13+00:00",
  "meses": {
   "2026-12": {
-   "total": 167,
+   "total": 180,
    "ids": [
     "getonboard-aba-case-coordinator-crewbloom-remote",
     "getonboard-adobe-commerce-admin-support-with-ai-enablement-improving-remote",
@@ -54,6 +54,13 @@
     "getonboard-technical-support-engineer-laravel-php-fansapi-remote",
     "github-backend-br-vagas-12512",
     "github-frontendbr-vagas-8582",
+    "inhire-v360-234bf9b8-41a1-433d-a3e7-697e20417249",
+    "inhire-v360-2d8315d5-dfab-4e45-808b-a1a8fb640285",
+    "inhire-v360-39c5d949-7150-4afa-9a5c-5866d9de47bf",
+    "inhire-v360-8cf1fe6b-9f92-4ad6-ae82-d9fa12b5e70c",
+    "inhire-v360-f83aae51-b17a-4786-a4db-19dcc68c01c3",
+    "inhire-v360-f90f63f6-b422-4a89-9d7a-a6b36df0f8f4",
+    "inhire-v360-f980d23e-ffbc-4132-9467-62d44a87eca7",
     "jobicy-151013",
     "jobicy-170563",
     "jobicy-171400",
@@ -70,6 +77,7 @@
     "jobicy-172108",
     "jobicy-172231",
     "jobicy-172446",
+    "jobicy-172533",
     "jooble--1295704140004880703",
     "jooble--1462532044440183274",
     "jooble--2019565880337989216",
@@ -79,6 +87,7 @@
     "jooble--2570572969233976588",
     "jooble--2622293204116408136",
     "jooble--2822099703130307492",
+    "jooble--3050584445654249261",
     "jooble--3192617528120429989",
     "jooble--3371016603835933681",
     "jooble--3426482567593843351",
@@ -103,6 +112,7 @@
     "jooble--5530122876517653159",
     "jooble--5539669812543742397",
     "jooble--5851834834278955314",
+    "jooble--63371408598126023",
     "jooble--6879097817937836344",
     "jooble--6977916605450221264",
     "jooble--7062641801574799601",
@@ -135,9 +145,11 @@
     "jooble-4252295089915273532",
     "jooble-4317656830162307415",
     "jooble-4438859630914195230",
+    "jooble-4463305102497710000",
     "jooble-4519141124946835386",
     "jooble-4554010491222579165",
     "jooble-4607494266795099628",
+    "jooble-5091510662585592565",
     "jooble-5139576637519581654",
     "jooble-5158504446901167422",
     "jooble-5178093295743562780",
@@ -150,6 +162,7 @@
     "jooble-6664905301466568200",
     "jooble-677231797121776790",
     "jooble-6835406433643086368",
+    "jooble-6841897082936422555",
     "jooble-6953899631898011684",
     "jooble-6998773826097929413",
     "jooble-7463034578102374044",
@@ -310,7 +323,7 @@
     "Symfony": 1,
     "Atendimento ao cliente": 2,
     "Cobrança": 1,
-    "Suporte técnico": 1,
+    "Suporte técnico": 2,
     "Resolução de problemas": 1,
     "Apache Airflow": 3,
     "Google Cloud Platform (GCP)": 1,
@@ -441,7 +454,7 @@
     "Biomedical Imaging": 1,
     "Filosofia Política": 1,
     "EMS": 1,
-    "BLS": 1,
+    "BLS": 2,
     "EMT Certification": 1,
     "CNA": 1,
     "Italiano": 1,
@@ -451,24 +464,33 @@
     "Trabalho em equipe": 1,
     "Vontade de aprender": 1,
     "Desenvolvimento web full-stack": 1,
-    "Espanhol": 1
+    "Espanhol": 1,
+    "Gestão de contas": 1,
+    "Sistemas POS": 1,
+    "Informática básica": 1,
+    "Matemática": 1,
+    "EMT": 1,
+    "saúde mental": 1,
+    "psiquiatria": 1
    },
    "fontes": {
-    "Jooble": 91,
-    "Jobicy": 16,
+    "Jooble": 96,
+    "Jobicy": 17,
     "Get on Board": 48,
     "GitHub": 2,
-    "Remotive": 10
+    "Remotive": 10,
+    "InHire": 7
    },
    "modalidades": {
     "Presencial": 22,
     "Remoto": 63
    },
    "tipos": {
-    "Emprego": 155,
-    "Trainee": 12
+    "Emprego": 165,
+    "Trainee": 12,
+    "Estágio": 3
    },
-   "remotas": 76
+   "remotas": 84
   }
  }
 }
