@@ -68,6 +68,25 @@
     ],
     "por_busca": 30
   },
+  "getonboard": {
+    "ativo": true,
+    "termos": [
+      "python",
+      "dados",
+      "suporte",
+      "junior"
+    ],
+    "por_busca": 30
+  },
+  "gupy": {
+    "ativo": true,
+    "_aviso": "Busca pública do portal da Gupy, não documentada: pode parar de funcionar sem aviso.",
+    "estados": [
+      "Maranhão"
+    ],
+    "buscas_por_dia": 4,
+    "por_busca": 50
+  },
   "github_vagas": {
     "repositorios": [
       "backend-br/vagas",
