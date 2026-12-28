@@ -49,7 +49,8 @@
   "dias_editais": 21,
   "maximo_editais": 80,
   "jooble": {
-    "url": "https://br.jooble.org/api/",
+    "url": "https://jooble.org/api/",
+    "local": "São Luís, MA, Brasil",
     "chamadas_por_dia": 2
   },
   "ia": {
@@ -60,5 +61,6 @@
     "modelos_reserva_gemini": [
       "gemini-3.8-flash"
     ]
-  }
+  },
+  "_adzuna": "A Adzuna passou a pedir cartão e plano pago para uso contínuo; sem os segredos ADZUNA_APP_ID e ADZUNA_APP_KEY o robô pula essa fonte."
 }
