@@ -90,6 +90,14 @@
         <p class="dica" id="dados-alerta" hidden></p>
       </div>
 
+      <div class="cartao" id="cartao-confianca">
+        <div class="cartao-topo">
+          <h2>Confiança da vaga</h2>
+          <span class="selo-ats" id="confianca-selo"></span>
+        </div>
+        <div id="confianca"></div>
+      </div>
+
       <div class="cartao" id="cartao-ats">
         <div class="cartao-topo">
           <h2>Currículo x sistema da vaga</h2>
@@ -228,7 +236,8 @@
         </label>
         <div class="linha-busca" id="busca-lugar" hidden>
           <select id="busca-uf" class="campo-curto" aria-label="Estado"></select>
-          <input type="text" id="busca-cidade" class="campo-curto" placeholder="Cidade (opcional)">
+          <input type="text" id="busca-cidade" class="campo-curto" placeholder="Cidade (opcional)" list="cidades-lista" autocomplete="off">
+          <datalist id="cidades-lista"></datalist>
         </div>
         <div class="sites" id="busca-sites"></div>
       </div>
@@ -298,6 +307,7 @@
         <label class="campo">Provedor
           <select id="ia-provedor">
             <option value="gemini">Google Gemini (tem plano gratuito)</option>
+            <option value="groq">Groq (tem plano gratuito, bom como reserva)</option>
             <option value="claude">Claude, da Anthropic (pago por uso)</option>
           </select>
         </label>

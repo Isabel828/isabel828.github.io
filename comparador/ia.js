@@ -1,7 +1,7 @@
 // Análise opcional com IA (Gemini), usando a chave da própria pessoa, guardada só no aparelho.
 import { normalizar, anonimizar } from "./motor.js";
 
-export const MODELOS_PADRAO = { gemini: "gemini-3.8-flash", claude: "claude-haiku-5-5" };
+export const MODELOS_PADRAO = { gemini: "gemini-3.8-flash", claude: "claude-haiku-5-5", groq: "openai/gpt-oss-20b" };
 export const MODELO_PADRAO = MODELOS_PADRAO.gemini;
 
 export function montarPedido(vaga, curriculo, reconhecidas) {
@@ -102,12 +102,39 @@ async function chamarClaude({ chave, modelo, texto, json }) {
   return (dados?.content || []).filter((c) => c.type === "text").map((c) => c.text).join("");
 }
 
-function chamarIA({ provedor = "gemini", json = true, ...resto }) {
-  return provedor === "claude" ? chamarClaude({ ...resto, json }) : chamarGemini({ ...resto, json });
+async function chamarGroq({ chave, modelo, texto, json }) {
+  const resposta = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${chave}` },
+    body: JSON.stringify({
+      model: modelo || MODELOS_PADRAO.groq,
+      temperature: json ? 0.2 : 0.4,
+      messages: [{ role: "user", content: texto }],
+      ...(json ? { response_format: { type: "json_object" } } : {}),
+    }),
+  });
+  if (!resposta.ok) {
+    const erro = await resposta.json().catch(() => ({}));
+    throw new Error(mensagemDeErro(resposta.status, erro?.error?.message || ""));
+  }
+  const dados = await resposta.json();
+  return dados?.choices?.[0]?.message?.content || "";
 }
 
-export async function analisarComIA({ provedor, chave, modelo, vaga, curriculo, reconhecidas }) {
-  const texto = await chamarIA({ provedor, chave, modelo, texto: montarPedido(anonimizar(vaga), anonimizar(curriculo), reconhecidas) });
+const CHAMADAS = { gemini: chamarGemini, claude: chamarClaude, groq: chamarGroq };
+
+/** Chama a IA escolhida; se ela falhar e houver outra configurada (reserva), tenta a outra. */
+async function chamarIA({ provedor = "gemini", json = true, reserva = null, ...resto }) {
+  try {
+    return await (CHAMADAS[provedor] || chamarGemini)({ ...resto, json });
+  } catch (erro) {
+    if (!reserva?.chave || reserva.provedor === provedor) throw erro;
+    return (CHAMADAS[reserva.provedor] || chamarGemini)({ chave: reserva.chave, modelo: reserva.modelo, texto: resto.texto, json });
+  }
+}
+
+export async function analisarComIA({ provedor, reserva, chave, modelo, vaga, curriculo, reconhecidas }) {
+  const texto = await chamarIA({ provedor, reserva, chave, modelo, texto: montarPedido(anonimizar(vaga), anonimizar(curriculo), reconhecidas) });
   const validado = validarRespostaIA(texto, curriculo);
   if (!validado) throw new Error("A resposta da IA veio fora do formato. O resultado por regras continua valendo.");
   return validado;
@@ -119,9 +146,9 @@ const PEDIDOS = {
 };
 
 /** Mensagem ou carta escrita pela IA, só com fatos do currículo. */
-export async function escreverComIA({ tipo, provedor, chave, modelo, vaga, curriculo }) {
+export async function escreverComIA({ tipo, provedor, reserva, chave, modelo, vaga, curriculo }) {
   const texto = await chamarIA({
-    provedor, chave, modelo, json: false,
+    provedor, reserva, chave, modelo, json: false,
     texto: `${PEDIDOS[tipo]} Escreva em português do Brasil, em primeira pessoa. Use SOMENTE fatos do currículo; nunca invente experiência, empresa, número ou resultado. Responda só com o texto, sem comentários.\n\nVAGA:\n${anonimizar(vaga)}\n\nCURRÍCULO:\n${anonimizar(curriculo)}`,
   });
   const limpo = texto.replace(/^```\w*\s*|\s*```$/g, "").trim();
@@ -140,9 +167,9 @@ export function validarPerguntas(bruto) {
 }
 
 /** Perguntas de entrevista específicas da vaga, com dica de resposta tirada do currículo. */
-export async function perguntasComIA({ provedor, chave, modelo, vaga, curriculo }) {
+export async function perguntasComIA({ provedor, reserva, chave, modelo, vaga, curriculo }) {
   const texto = await chamarIA({
-    provedor, chave, modelo,
+    provedor, reserva, chave, modelo,
     texto: `Você prepara uma pessoa para a entrevista desta vaga. Crie 6 perguntas prováveis, específicas da vaga (técnicas e comportamentais). Para cada uma, dê uma dica de resposta citando qual experiência do currículo usar; se o currículo não tiver, diga como responder com honestidade. Nunca invente experiência. Responda só com JSON: {"perguntas": [{"pergunta": "...", "dica": "..."}]}\n\nVAGA:\n${anonimizar(vaga)}\n\nCURRÍCULO:\n${anonimizar(curriculo)}`,
   });
   const v = validarPerguntas(texto);

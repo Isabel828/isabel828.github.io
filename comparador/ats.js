@@ -169,7 +169,9 @@ export function ranquearVagas(vagas, curriculos, comparador, { ocultas = [], jaC
   return vagas
     .filter((v) => !esconder.has(v.id))
     .map((v) => {
-      const texto = `${v.titulo}\n${v.descricao || ""}`;
+      // Quando o robô usou IA, os requisitos que ela listou entram na comparação (a descrição costuma vir cortada).
+      const extra = v.ia?.requisitos?.length ? `\nRequisitos: ${v.ia.requisitos.join(", ")}` : "";
+      const texto = `${v.titulo}\n${v.descricao || ""}${extra}`;
       let melhor = null;
       for (const cv of curriculos) {
         const r = comparador.comparar(texto, cv.texto);
