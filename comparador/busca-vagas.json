@@ -44,6 +44,18 @@
     {
       "tipo": "Jovem aprendiz",
       "busca": "jovem aprendiz São Luís inscrições abertas"
+    },
+    {
+      "tipo": "Vagas em São Luís",
+      "busca": "vagas de emprego São Luís"
+    },
+    {
+      "tipo": "Vagas em São Luís",
+      "busca": "SINE São Luís vagas"
+    },
+    {
+      "tipo": "Vagas em São Luís",
+      "busca": "estágio São Luís inscrições abertas"
     }
   ],
   "dias_editais": 21,
@@ -51,7 +63,26 @@
   "jooble": {
     "url": "https://jooble.org/api/",
     "local": "São Luís, MA, Brasil",
-    "chamadas_por_dia": 2
+    "chamadas_por_dia": 2,
+    "chamadas_locais": 4,
+    "termos_locais": [
+      "auxiliar administrativo",
+      "atendente",
+      "vendedor",
+      "recepcionista",
+      "operador de caixa",
+      "técnico de enfermagem",
+      "auxiliar de logística",
+      "estoquista",
+      "assistente financeiro",
+      "motorista",
+      "auxiliar de serviços gerais",
+      "professor",
+      "cozinheiro",
+      "repositor",
+      "estágio"
+    ],
+    "_como_usar": "chamadas_por_dia usa os termos da área; chamadas_locais usa termos_locais, vagas comuns em São Luís. Cada dia pega os próximos da lista."
   },
   "jobicy": {
     "ativo": true,

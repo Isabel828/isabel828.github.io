@@ -1321,5 +1321,608 @@
   ],
   "estudo": "Escrever e-mails e relatórios claros e sem erros.",
   "exemplo": "Redigi relatórios e e-mails para clientes e gestão."
+ },
+ {
+  "nome": "Reposição de mercadorias",
+  "area": "Vendas e atendimento",
+  "padroes": [
+   "repositor",
+   "reposicao de (?:mercadorias|produtos)",
+   "abastecimento de gondolas?"
+  ],
+  "estudo": "Organização de gôndolas, validade e PEPS.",
+  "exemplo": "Fiz a reposição de mercadorias e o controle de validade nas gôndolas."
+ },
+ {
+  "nome": "Pós-venda",
+  "area": "Vendas e atendimento",
+  "padroes": [
+   "pos[- ]?venda"
+  ],
+  "estudo": "Acompanhar o cliente depois da compra e resolver trocas.",
+  "exemplo": "Acompanhei clientes no pós-venda, resolvendo trocas e dúvidas."
+ },
+ {
+  "nome": "Atendimento por WhatsApp",
+  "area": "Vendas e atendimento",
+  "padroes": [
+   "whatsapp business",
+   "atendimento (?:via|por|pelo) whatsapp",
+   "atendimento digital",
+   "chat online"
+  ],
+  "estudo": "Respostas rápidas, etiquetas e catálogo no WhatsApp Business.",
+  "exemplo": "Atendi clientes pelo WhatsApp Business, com respostas rápidas e catálogo."
+ },
+ {
+  "nome": "Metas e indicadores comerciais",
+  "area": "Vendas e atendimento",
+  "padroes": [
+   "batimento de metas",
+   "cumprimento de metas",
+   "orientad[oa] (?:a|por) metas"
+  ],
+  "estudo": "Acompanhar a própria meta e o ticket médio.",
+  "exemplo": "Cumpri as metas mensais de vendas da loja."
+ },
+ {
+  "nome": "Visual merchandising",
+  "area": "Vendas e atendimento",
+  "padroes": [
+   "visual merchandising",
+   "vitrinismo",
+   "montagem de vitrines?"
+  ],
+  "estudo": "Organização de vitrines e exposição de produtos.",
+  "exemplo": "Montei vitrines e a exposição de produtos da loja."
+ },
+ {
+  "nome": "Arquivo e protocolo",
+  "area": "Administração e finanças",
+  "padroes": [
+   "arquivo de documentos",
+   "organizacao de documentos",
+   "protocolo de documentos",
+   "gestao documental",
+   "digitalizacao de documentos"
+  ],
+  "estudo": "Organização e controle de documentos físicos e digitais.",
+  "exemplo": "Organizei o arquivo e o protocolo de documentos do setor."
+ },
+ {
+  "nome": "Secretariado e agenda",
+  "area": "Administração e finanças",
+  "padroes": [
+   "secretari[ao]",
+   "agenda (?:executiva|da diretoria)",
+   "controle de agenda",
+   "gestao de agenda"
+  ],
+  "estudo": "Gestão de agenda, reuniões e viagens.",
+  "exemplo": "Organizei a agenda da diretoria e as reuniões da equipe."
+ },
+ {
+  "nome": "Crédito e cobrança",
+  "area": "Administração e finanças",
+  "padroes": [
+   "cobranca de clientes",
+   "operador(?:a)? de cobranca",
+   "rotinas de cobranca",
+   "analise de credito",
+   "inadimplencia",
+   "recuperacao de credito"
+  ],
+  "estudo": "Régua de cobrança e negociação de débitos.",
+  "exemplo": "Fiz a cobrança de clientes inadimplentes e negociei acordos."
+ },
+ {
+  "nome": "Emissão de boletos",
+  "area": "Administração e finanças",
+  "padroes": [
+   "emissao de boletos"
+  ],
+  "estudo": "Emissão e baixa de boletos no sistema do banco.",
+  "exemplo": "Emiti boletos e fiz a baixa dos pagamentos no sistema."
+ },
+ {
+  "nome": "Digitação",
+  "area": "Administração e finanças",
+  "padroes": [
+   "digitacao",
+   "digitador",
+   "lancamento de dados",
+   "entrada de dados"
+  ],
+  "estudo": "Treino de digitação e conferência dos dados lançados.",
+  "exemplo": "Lancei dados no sistema com atenção e conferência."
+ },
+ {
+  "nome": "Benefícios",
+  "area": "Recursos humanos",
+  "padroes": [
+   "administracao de beneficios",
+   "gestao de beneficios",
+   "vale[- ]transporte e",
+   "plano de saude dos colaboradores"
+  ],
+  "estudo": "Vale-transporte, vale-refeição e plano de saúde dos funcionários.",
+  "exemplo": "Administrei os benefícios dos colaboradores."
+ },
+ {
+  "nome": "Admissão e demissão",
+  "area": "Recursos humanos",
+  "padroes": [
+   "admissao e demissao",
+   "admissoes e demissoes",
+   "rescisao",
+   "rescisoes",
+   "processo admissional"
+  ],
+  "estudo": "Documentos e prazos de admissão e rescisão.",
+  "exemplo": "Conduzi processos de admissão e rescisão."
+ },
+ {
+  "nome": "Sinais vitais",
+  "area": "Saúde",
+  "padroes": [
+   "sinais vitais",
+   "aferi(?:r|cao) (?:de )?pressao",
+   "glicemia capilar"
+  ],
+  "estudo": "Aferição de pressão, temperatura, pulso e glicemia.",
+  "exemplo": "Aferi os sinais vitais dos pacientes."
+ },
+ {
+  "nome": "Coleta de exames",
+  "area": "Saúde",
+  "padroes": [
+   "coleta de (?:sangue|material|exames)",
+   "flebotomia",
+   "puncao venosa"
+  ],
+  "estudo": "Técnica de punção venosa e identificação de amostras.",
+  "exemplo": "Fiz coleta de sangue e identificação das amostras."
+ },
+ {
+  "nome": "Recepção em clínica",
+  "area": "Saúde",
+  "padroes": [
+   "recepcionista (?:de|em) clinica",
+   "recepcao (?:de|em) (?:clinica|hospital|consultorio)",
+   "agendamento de consultas",
+   "marcacao de consultas"
+  ],
+  "estudo": "Agendamento, confirmação e cadastro de pacientes.",
+  "exemplo": "Agendei consultas e fiz o cadastro dos pacientes na recepção."
+ },
+ {
+  "nome": "Faturamento hospitalar",
+  "area": "Saúde",
+  "padroes": [
+   "faturamento (?:hospitalar|medico)",
+   "\\btiss\\b",
+   "\\btuss\\b",
+   "guias de convenio",
+   "convenios medicos"
+  ],
+  "estudo": "Padrão TISS e guias de convênio.",
+  "exemplo": "Faturei guias de convênio no padrão TISS."
+ },
+ {
+  "nome": "SUS e atenção básica",
+  "area": "Saúde",
+  "padroes": [
+   "\\bsus\\b",
+   "atencao basica",
+   "atencao primaria",
+   "agente comunitario de saude",
+   "\\bubs\\b"
+  ],
+  "estudo": "Funcionamento do SUS e da atenção básica.",
+  "exemplo": "Atuei na atenção básica, em unidade do SUS."
+ },
+ {
+  "nome": "Cuidador",
+  "area": "Saúde",
+  "padroes": [
+   "cuidador(?:a)? de idosos?",
+   "cuidador(?:a)?\\b",
+   "cuidados com idosos"
+  ],
+  "estudo": "Curso de cuidador de idosos.",
+  "exemplo": "Cuidei de idosos na rotina de higiene, alimentação e medicação."
+ },
+ {
+  "nome": "Instrumentação cirúrgica",
+  "area": "Saúde",
+  "padroes": [
+   "instrumentac(?:ao|or|ora) cirurgic",
+   "centro cirurgico",
+   "\\bcme\\b"
+  ],
+  "estudo": "Curso de instrumentação e rotinas do centro cirúrgico.",
+  "exemplo": "Atuei no centro cirúrgico na instrumentação."
+ },
+ {
+  "nome": "Roteirização e entregas",
+  "area": "Logística",
+  "padroes": [
+   "roteirizacao",
+   "entregador",
+   "entregas? (?:de pedidos|de mercadorias|em domicilio)",
+   "motorista (?:de )?entregas?",
+   "\\bmotoboy"
+  ],
+  "estudo": "Planejar rotas e conferir comprovantes de entrega.",
+  "exemplo": "Fiz as entregas da rota diária com os comprovantes conferidos."
+ },
+ {
+  "nome": "Sistema WMS",
+  "area": "Logística",
+  "padroes": [
+   "\\bwms\\b",
+   "coletor de dados",
+   "separacao de pedidos",
+   "picking"
+  ],
+  "estudo": "Uso de coletor e WMS na separação de pedidos.",
+  "exemplo": "Separei pedidos com coletor de dados no WMS."
+ },
+ {
+  "nome": "Motorista",
+  "area": "Logística",
+  "padroes": [
+   "motorista",
+   "cnh (?:categoria )?[cde]\\b",
+   "cnh [abcde]?[cde]\\b"
+  ],
+  "estudo": "Direção defensiva e curso de transporte de cargas.",
+  "exemplo": "Atuei como motorista, com CNH e direção defensiva."
+ },
+ {
+  "nome": "Boas práticas na manipulação de alimentos",
+  "area": "Alimentação",
+  "padroes": [
+   "manipulacao de alimentos",
+   "boas praticas (?:de|na|em) (?:manipulacao|fabricacao)",
+   "manipulador de alimentos"
+  ],
+  "estudo": "Curso de boas práticas na manipulação de alimentos.",
+  "exemplo": "Segui as boas práticas na manipulação de alimentos."
+ },
+ {
+  "nome": "Cozinha",
+  "area": "Alimentação",
+  "padroes": [
+   "auxiliar de cozinha",
+   "cozinheir[oa]",
+   "preparo de (?:alimentos|refeicoes)",
+   "\\bchapeiro"
+  ],
+  "estudo": "Preparo, porcionamento e organização da cozinha.",
+  "exemplo": "Preparei refeições e organizei a cozinha."
+ },
+ {
+  "nome": "Atendimento em restaurante",
+  "area": "Alimentação",
+  "padroes": [
+   "garcom",
+   "garconete",
+   "atendente de (?:restaurante|lanchonete)",
+   "\\bbarista",
+   "\\bbartender"
+  ],
+  "estudo": "Atendimento de mesa e balcão.",
+  "exemplo": "Atendi clientes no salão e no balcão."
+ },
+ {
+  "nome": "Confeitaria e panificação",
+  "area": "Alimentação",
+  "padroes": [
+   "confeitar(?:ia|o|a)",
+   "padeir[oa]",
+   "panificacao"
+  ],
+  "estudo": "Curso de confeitaria ou panificação.",
+  "exemplo": "Produzi bolos, doces e pães."
+ },
+ {
+  "nome": "Limpeza e conservação",
+  "area": "Serviços gerais",
+  "padroes": [
+   "auxiliar de limpeza",
+   "servicos de limpeza",
+   "limpeza e conservacao",
+   "limpeza de ambientes",
+   "conservacao predial",
+   "servicos gerais",
+   "auxiliar de servicos gerais",
+   "zeladori?a"
+  ],
+  "estudo": "Produtos, técnicas e organização da limpeza.",
+  "exemplo": "Fiz a limpeza e a conservação dos ambientes."
+ },
+ {
+  "nome": "Portaria e controle de acesso",
+  "area": "Serviços gerais",
+  "padroes": [
+   "porteiro",
+   "servicos de portaria",
+   "controle de acesso",
+   "recepcao de visitantes"
+  ],
+  "estudo": "Controle de entrada e registro de visitantes.",
+  "exemplo": "Fiz o controle de acesso e o registro de visitantes."
+ },
+ {
+  "nome": "Vigilância",
+  "area": "Serviços gerais",
+  "padroes": [
+   "vigilante",
+   "curso de vigilante",
+   "seguranca patrimonial"
+  ],
+  "estudo": "Curso de formação de vigilante.",
+  "exemplo": "Atuei como vigilante na segurança patrimonial."
+ },
+ {
+  "nome": "Jardinagem",
+  "area": "Serviços gerais",
+  "padroes": [
+   "jardinagem",
+   "jardineiro",
+   "paisagismo"
+  ],
+  "estudo": "Poda, plantio e manutenção de jardins.",
+  "exemplo": "Fiz a manutenção e a poda dos jardins."
+ },
+ {
+  "nome": "Obras e construção civil",
+  "area": "Engenharia e técnico",
+  "padroes": [
+   "construcao civil",
+   "pedreiro",
+   "servente de obras?",
+   "ajudante de obras?"
+  ],
+  "estudo": "Leitura de projeto simples e acabamentos.",
+  "exemplo": "Atuei em obras de construção civil e acabamento."
+ },
+ {
+  "nome": "Pintura",
+  "area": "Engenharia e técnico",
+  "padroes": [
+   "pintor",
+   "pintura (?:predial|residencial|automotiva|industrial)"
+  ],
+  "estudo": "Preparo de superfície e aplicação de tinta.",
+  "exemplo": "Fiz pintura predial e residencial."
+ },
+ {
+  "nome": "Hidráulica",
+  "area": "Engenharia e técnico",
+  "padroes": [
+   "encanador",
+   "hidraulica",
+   "instalacoes hidraulicas"
+  ],
+  "estudo": "Instalação e reparo de tubulações.",
+  "exemplo": "Instalei e reparei tubulações hidráulicas."
+ },
+ {
+  "nome": "Soldagem",
+  "area": "Engenharia e técnico",
+  "padroes": [
+   "soldador",
+   "soldagem",
+   "solda (?:mig|tig|eletrodo)"
+  ],
+  "estudo": "Curso de soldagem MIG, TIG ou eletrodo.",
+  "exemplo": "Fiz soldagem MIG e eletrodo em estruturas metálicas."
+ },
+ {
+  "nome": "Mecânica automotiva",
+  "area": "Engenharia e técnico",
+  "padroes": [
+   "mecanic[oa] (?:automotiv|de autos|de veiculos)",
+   "mecanica automotiva",
+   "manutencao de veiculos"
+  ],
+  "estudo": "Curso de mecânica automotiva.",
+  "exemplo": "Fiz manutenção preventiva e corretiva em veículos."
+ },
+ {
+  "nome": "Refrigeração e climatização",
+  "area": "Engenharia e técnico",
+  "padroes": [
+   "refrigeracao",
+   "ar[- ]condicionado",
+   "climatizacao"
+  ],
+  "estudo": "Instalação e manutenção de ar-condicionado.",
+  "exemplo": "Instalei e fiz a manutenção de aparelhos de ar-condicionado."
+ },
+ {
+  "nome": "Cabelo",
+  "area": "Beleza e estética",
+  "padroes": [
+   "cabeleireir[oa]",
+   "coloracao capilar",
+   "escova progressiva",
+   "corte de cabelo"
+  ],
+  "estudo": "Corte, coloração e tratamentos capilares.",
+  "exemplo": "Fiz cortes, colorações e tratamentos capilares."
+ },
+ {
+  "nome": "Manicure e pedicure",
+  "area": "Beleza e estética",
+  "padroes": [
+   "manicure",
+   "pedicure",
+   "unhas? (?:de gel|em gel|acrigel)"
+  ],
+  "estudo": "Biossegurança e técnicas de unhas.",
+  "exemplo": "Atendi clientes como manicure e pedicure."
+ },
+ {
+  "nome": "Estética",
+  "area": "Beleza e estética",
+  "padroes": [
+   "esteticista",
+   "estetica (?:facial|corporal)",
+   "limpeza de pele",
+   "design de sobrancelhas?"
+  ],
+  "estudo": "Curso de estética facial e corporal.",
+  "exemplo": "Fiz limpeza de pele e procedimentos estéticos."
+ },
+ {
+  "nome": "Educação infantil",
+  "area": "Educação",
+  "padroes": [
+   "educacao infantil",
+   "auxiliar de (?:classe|sala)",
+   "professor(?:a)? (?:de|da) educacao infantil",
+   "auxiliar de creche"
+  ],
+  "estudo": "Rotina, brincadeiras e cuidados na educação infantil.",
+  "exemplo": "Atuei como auxiliar de sala na educação infantil."
+ },
+ {
+  "nome": "Alfabetização",
+  "area": "Educação",
+  "padroes": [
+   "alfabetizacao",
+   "letramento"
+  ],
+  "estudo": "Métodos de alfabetização e letramento.",
+  "exemplo": "Trabalhei com alfabetização e letramento de crianças."
+ },
+ {
+  "nome": "Recreação e monitoria",
+  "area": "Educação",
+  "padroes": [
+   "recreador",
+   "recreacao infantil",
+   "monitor(?:a)? (?:escolar|de alunos)"
+  ],
+  "estudo": "Atividades recreativas e cuidados com grupos de crianças.",
+  "exemplo": "Conduzi atividades de recreação com crianças."
+ },
+ {
+  "nome": "Suporte técnico",
+  "area": "Ferramentas",
+  "padroes": [
+   "suporte tecnico",
+   "help ?desk",
+   "service desk",
+   "atendimento de chamados",
+   "\\bn1\\b"
+  ],
+  "estudo": "Atendimento de chamados e registro no sistema de tickets.",
+  "exemplo": "Atendi chamados de suporte técnico e registrei as soluções."
+ },
+ {
+  "nome": "Manutenção de computadores",
+  "area": "Ferramentas",
+  "padroes": [
+   "manutencao de (?:computadores|micros|notebooks)",
+   "formatacao de (?:computadores|maquinas|notebooks)",
+   "montagem de computadores",
+   "manutencao de hardware"
+  ],
+  "estudo": "Montagem, formatação e troca de peças.",
+  "exemplo": "Montei, formatei e fiz manutenção de computadores."
+ },
+ {
+  "nome": "Redes de computadores",
+  "area": "Ferramentas",
+  "padroes": [
+   "redes de computadores",
+   "cabeamento estruturado",
+   "configuracao de redes?",
+   "\\btcp/ip\\b",
+   "roteadores"
+  ],
+  "estudo": "Fundamentos de redes, IP e cabeamento.",
+  "exemplo": "Configurei redes e fiz cabeamento estruturado."
+ },
+ {
+  "nome": "Canva",
+  "area": "Marketing",
+  "padroes": [
+   "\\bcanva\\b"
+  ],
+  "estudo": "Criação de posts e materiais no Canva.",
+  "exemplo": "Criei posts e materiais de divulgação no Canva."
+ },
+ {
+  "nome": "Edição de vídeo",
+  "area": "Marketing",
+  "padroes": [
+   "edicao de videos?",
+   "editor de videos?",
+   "capcut",
+   "premiere",
+   "\\breels\\b"
+  ],
+  "estudo": "Edição de vídeos curtos para redes sociais.",
+  "exemplo": "Editei vídeos curtos para as redes sociais."
+ },
+ {
+  "nome": "Fotografia",
+  "area": "Marketing",
+  "padroes": [
+   "fotografi",
+   "fotografo"
+  ],
+  "estudo": "Composição, luz e edição de fotos.",
+  "exemplo": "Fiz fotos de produtos e eventos."
+ },
+ {
+  "nome": "Pontualidade e assiduidade",
+  "area": "Comportamentais",
+  "padroes": [
+   "pontualidade",
+   "assiduidade",
+   "pontual\\b"
+  ],
+  "estudo": "Mostrar no currículo tempo de casa e responsabilidade.",
+  "exemplo": "Mantive frequência e pontualidade exemplares."
+ },
+ {
+  "nome": "Trabalho sob pressão",
+  "area": "Comportamentais",
+  "padroes": [
+   "trabalh(?:o|ar) sob pressao",
+   "lidar com pressao",
+   "ambiente dinamico"
+  ],
+  "estudo": "Exemplo concreto de prazo apertado que você cumpriu.",
+  "exemplo": "Cumpri prazos curtos em períodos de alta demanda."
+ },
+ {
+  "nome": "Empatia",
+  "area": "Comportamentais",
+  "padroes": [
+   "empatia",
+   "empatic[oa]"
+  ],
+  "estudo": "Exemplo de atendimento em que você entendeu a necessidade do outro.",
+  "exemplo": "Atendi clientes com escuta e empatia."
+ },
+ {
+  "nome": "Flexibilidade de horário",
+  "area": "Requisitos gerais",
+  "padroes": [
+   "disponibilidade de horario",
+   "disponibilidade para (?:trabalhar|turnos|escala)",
+   "escala 6x1",
+   "escala 12x36",
+   "finais de semana e feriados"
+  ],
+  "estudo": "Deixar clara a disponibilidade no resumo.",
+  "exemplo": "Tenho disponibilidade para escala e finais de semana."
  }
 ]

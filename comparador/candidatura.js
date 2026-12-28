@@ -290,3 +290,8 @@ Tenho interesse na vaga de ${titulo} e envio meu currículo em anexo.${resumo ? 
 
 Fico à disposição para uma conversa.${nome ? `\n\n${nome}` : ""}`;
 }
+
+/** A vaga pede carta de apresentação? Então ela vai no corpo do e-mail por padrão. */
+export function pedeCarta(texto) {
+  return /carta de apresenta|cover letter|carta de motiva/i.test(texto || "");
+}

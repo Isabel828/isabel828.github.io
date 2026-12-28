@@ -4,12 +4,13 @@ import { abrirSimulado } from "./simulado.js";
 import { abrirCandidatura, abrirAjusteIA } from "./assistente.js";
 import { abrirBoasVindas } from "./boasvindas.js";
 import { diagnosticar, MINIMO, DIAS_SEM_RESPOSTA } from "./diagnostico.js";
-import { Comparador, tituloDaVaga, extrairDados, compararSalario, montarResumo } from "./motor.js";
-import { analisarComIA, escreverComIA, perguntasComIA, avaliarRespostaComIA, traduzirCurriculoComIA, MODELOS_PADRAO } from "./ia.js";
+import { Comparador, tituloDaVaga, extrairDados, compararSalario, montarResumo, normalizar } from "./motor.js";
+import { analisarComIA, escreverComIA, conferirCarta, perguntasComIA, avaliarRespostaComIA, traduzirCurriculoComIA, MODELOS_PADRAO } from "./ia.js";
+import { curriculoDocx, cartaDocx, TIPO_DOCX } from "./docx.js";
 import { fonteDe, lembretesDe, quandoFalta, gerarICS, eventosDe, painelDaBusca, avaliarResposta, juntarListas, somarDias, competenciasEmIngles, diasSemAtualizar } from "./extras.js";
-import { PERGUNTAS_FORMULARIO, respostasModelo, preencherResposta, empresaDaVaga, faixaSalarial, textoPretensao, mensagemAcompanhamento, mensagemAgradecimento, revisarTexto, idiomaDaVaga, inserirNaSecao } from "./candidatura.js";
+import { PERGUNTAS_FORMULARIO, respostasModelo, preencherResposta, empresaDaVaga, faixaSalarial, textoPretensao, mensagemAcompanhamento, mensagemAgradecimento, revisarTexto, idiomaDaVaga, inserirNaSecao, pedeCarta } from "./candidatura.js";
 import { sinaisDeGolpe, extrairCnpj, cnpjValido, consultarCnpj } from "./confianca.js";
-import { montarPdf, MODELOS, CORES, ESTILO_PADRAO } from "./pdf.js";
+import { montarPdf, MODELOS, CORES, ESTILO_PADRAO, tituloNoIdioma } from "./pdf.js";
 import { detectarATS, verificarCurriculoATS, vagasSemelhantes, resumoReaproveitado, separarVagas, ranquearVagas } from "./ats.js";
 import { nomeDoCurriculo, montarMensagem, montarCarta, perguntasEntrevista, agregarMercado, linksBusca, montarCurriculoAjustado, UFS, TIPOS_OPORTUNIDADE, ESCOLARIDADES_BUSCA } from "./textos.js";
 
@@ -135,26 +136,106 @@ async function textoDoPdf(arquivo) {
   return paginas.join("\n");
 }
 
+// ---------- currículo escaneado ou foto: leitura do texto da imagem (OCR), no próprio aparelho ----------
+const TESSERACT = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+const MAX_PAGINAS_OCR = 4;
+const ehImagem = (f) => /^image\//.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name);
+const ehTexto = (f) => f.type === "text/plain" || /\.txt$/i.test(f.name);
+function carregarTesseract() {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  return new Promise((ok, falha) => {
+    const s = document.createElement("script");
+    s.src = TESSERACT;
+    s.onload = () => ok(window.Tesseract);
+    s.onerror = () => falha(new Error("sem leitor de imagem"));
+    document.head.append(s);
+  });
+}
+/** Páginas do PDF desenhadas como imagem, para o OCR ler. */
+async function paginasComoImagem(arquivo) {
+  const pdfjs = await import(`${PDFJS}/pdf.min.mjs`);
+  pdfjs.GlobalWorkerOptions.workerSrc = `${PDFJS}/pdf.worker.min.mjs`;
+  const pdf = await pdfjs.getDocument({ data: await arquivo.arrayBuffer() }).promise;
+  const telas = [];
+  for (let i = 1; i <= Math.min(pdf.numPages, MAX_PAGINAS_OCR); i++) {
+    const pagina = await pdf.getPage(i);
+    const vista = pagina.getViewport({ scale: 2 });
+    const tela = document.createElement("canvas");
+    tela.width = vista.width; tela.height = vista.height;
+    await pagina.render({ canvasContext: tela.getContext("2d"), viewport: vista }).promise;
+    telas.push(tela);
+  }
+  return telas;
+}
+/** Lê o texto de uma foto ou de um PDF escaneado. aoProgresso(0 a 1, frase). */
+async function textoPorOcr(arquivo, aoProgresso = () => {}) {
+  aoProgresso(0, "Preparando a leitura da imagem (na primeira vez baixa cerca de 10 MB)...");
+  const Tesseract = await carregarTesseract();
+  const imagens = ehImagem(arquivo) ? [arquivo] : await paginasComoImagem(arquivo);
+  let pagina = 0;
+  const worker = await Tesseract.createWorker("por", 1, {
+    logger: (m) => { if (m.status === "recognizing text") aoProgresso((pagina + m.progress) / imagens.length, `Lendo a imagem${imagens.length > 1 ? `, página ${pagina + 1} de ${imagens.length}` : ""}...`); },
+  });
+  try {
+    const partes = [];
+    for (const img of imagens) {
+      const { data } = await worker.recognize(img);
+      partes.push(data.text);
+      pagina += 1;
+    }
+    return limparOcr(partes.join("\n"));
+  } finally {
+    await worker.terminate();
+  }
+}
+/** Tira linhas soltas de ruído que o OCR costuma deixar (só símbolos, uma letra). */
+function limparOcr(texto) {
+  return texto.split(/\r?\n/).map((l) => l.replace(/[ \t]+/g, " ").replace(/^[|_~=]+\s*/, "").trim())
+    .filter((l, i, todas) => (l.length > 1 && /[A-Za-zÀ-ÿ0-9]/.test(l)) || (l === "" && todas[i - 1] !== ""))
+    .join("\n").trim();
+}
+/** Texto do currículo vindo de .txt, PDF com texto, PDF escaneado ou foto. */
+async function lerCurriculo(arquivo, aoProgresso) {
+  if (ehTexto(arquivo)) return { texto: await arquivo.text(), ocr: false };
+  if (!ehImagem(arquivo)) {
+    const texto = await textoDoPdf(arquivo);
+    if (texto.trim().length >= 50) return { texto, ocr: false };
+  }
+  return { texto: await textoPorOcr(arquivo, aoProgresso), ocr: true };
+}
+
 $("arquivo").addEventListener("change", async (e) => {
   const arquivo = e.target.files[0];
   if (!arquivo) return;
   const estado = $("estado-arquivo");
-  estado.textContent = `Lendo ${arquivo.name}...`;
+  estado.replaceChildren(`Lendo ${arquivo.name}...`);
+  const barra = el("progress");
+  barra.max = 1; barra.value = 0;
+  const aoProgresso = (v, frase) => {
+    estado.classList.add("estado-ocr");
+    barra.value = v;
+    barra.setAttribute("aria-label", frase);
+    estado.replaceChildren(el("span", null, frase), barra);
+  };
   try {
-    const texto = arquivo.type === "text/plain" || arquivo.name.endsWith(".txt") ? await arquivo.text() : await textoDoPdf(arquivo);
+    const { texto, ocr } = await lerCurriculo(arquivo, aoProgresso);
+    estado.classList.remove("estado-ocr");
     if (texto.trim().length < 50) {
-      estado.textContent = "Não encontrei texto nesse PDF (parece ser uma imagem escaneada). Cole o texto do currículo abaixo.";
+      estado.textContent = "Não consegui ler texto nesse arquivo. Tente uma foto mais nítida, com boa luz, ou cole o texto do currículo abaixo.";
       return;
     }
     $("curriculo").value = texto;
-    if (!$("cv-nome").value.trim()) $("cv-nome").value = arquivo.name.replace(/\.(pdf|txt)$/i, "").slice(0, 40);
+    if (!$("cv-nome").value.trim()) $("cv-nome").value = arquivo.name.replace(/\.(pdf|txt|png|jpe?g|webp)$/i, "").slice(0, 40);
     salvarCurriculoAtual();
-    estado.textContent = `${arquivo.name} carregado e salvo. Confira o texto abaixo se quiser.`;
+    estado.textContent = ocr
+      ? `${arquivo.name} era uma imagem: o app leu o texto e salvou. Confira abaixo, a leitura de imagem pode trocar letras e números.`
+      : `${arquivo.name} carregado e salvo. Confira o texto abaixo se quiser.`;
   } catch (erro) {
     console.error(erro);
+    estado.classList.remove("estado-ocr");
     estado.textContent = navigator.onLine
-      ? "Não consegui ler esse PDF. Tente outro arquivo ou cole o texto abaixo."
-      : "Sem internet, o leitor de PDF só funciona se já foi usado antes neste aparelho. Cole o texto abaixo.";
+      ? "Não consegui ler esse arquivo. Tente outro arquivo ou cole o texto abaixo."
+      : "Sem internet, o leitor só funciona se já foi usado antes neste aparelho. Cole o texto abaixo.";
   } finally {
     e.target.value = "";
   }
@@ -200,7 +281,7 @@ function lerCompartilhado() {
 function abrirPrimeiroAcesso() {
   abrirBoasVindas({
     ufs: UFS,
-    lerArquivo: (f) => (f.type === "text/plain" || f.name.endsWith(".txt") ? f.text() : textoDoPdf(f)),
+    lerArquivo: async (f, aoProgresso) => (await lerCurriculo(f, aoProgresso)).texto,
     salvarCurriculo: (texto, nome) => { $("curriculo").value = texto; $("cv-nome").value = nome.slice(0, 40); salvarCurriculoAtual(); },
     aoTerminar: () => { saudar(); desenharBusca(); desenharPerfil(); mostrar("comparar"); avisarVagasNovas(); },
   });
@@ -488,6 +569,21 @@ function depsAssistente(reg) {
       marcarDoc(r, "curriculo");
       if (navigator.canShare?.({ files: [arquivo] })) {
         try { await navigator.share({ files: [arquivo], title: titulo, text: texto }); return "enviado"; }
+        catch (erro) { if (erro.name === "AbortError") return "cancelado"; }
+      }
+      baixarArquivo(arquivo);
+      return "baixado";
+    },
+    baixarDocx: (r) => { baixarArquivo(arquivoDocx(r, cv)); marcarDoc(r, "curriculo"); avisar("Currículo em Word baixado"); },
+    carta: (r) => textoDaCarta(r, cv),
+    marcarCarta: (r) => marcarDoc(r, "carta"),
+    pedeCarta: (r) => pedeCarta(r.vaga),
+    baixarCarta: (r) => { baixarArquivo(arquivoCarta(r, cv)); marcarDoc(r, "carta"); avisar("Carta em Word baixada"); },
+    enviarCarta: async (r) => {
+      const arquivo = arquivoCarta(r, cv);
+      marcarDoc(r, "carta");
+      if (navigator.canShare?.({ files: [arquivo] })) {
+        try { await navigator.share({ files: [arquivo], title: `Carta de apresentação: ${r.titulo}` }); return "enviado"; }
         catch (erro) { if (erro.name === "AbortError") return "cancelado"; }
       }
       baixarArquivo(arquivo);
@@ -1035,11 +1131,15 @@ async function desenharVagasDoDia() {
   if (!cvs.length) { resumo.textContent = `${dados.vagas.length} vagas novas. Salve seu currículo em Comparar para ver quais combinam com você.`; return; }
   const ocultas = ajustes().vagasOcultas || [];
   const todas = ranquearVagas(dados.vagas, cvs, comparador, { ocultas, jaComparadas: historico().map((h) => h.link) });
-  const filtros = [["todas", "Todas"], ["compativeis", "70% ou mais"], ["remotas", "Remotas"], ["locais", "No Brasil"]];
+  const cidade = ajustes().perfil?.cidade || "";
+  const naCidade = (v) => Boolean(cidade) && !v.remoto && normalizar(`${v.local || ""} ${v.titulo} ${v.descricao || ""}`).includes(normalizar(cidade));
+  const filtros = [["todas", "Todas"], ["compativeis", "70% ou mais"], ...(cidade ? [["cidade", `Em ${cidade}`]] : []), ["remotas", "Remotas"], ["locais", "No Brasil"]];
   const editais = (dados.editais || []).filter((e) => !ocultas.includes(e.id));
-  const passa = (v) => filtroDia === "todas" || (filtroDia === "compativeis" ? (v.nota ?? 0) >= 70 : filtroDia === "remotas" ? v.remoto : !v.remoto);
+  const passaEm = (id, v) => id === "todas" || (id === "compativeis" ? (v.nota ?? 0) >= 70 : id === "cidade" ? naCidade(v) : id === "remotas" ? v.remoto : !v.remoto);
+  if (filtroDia === "cidade" && !cidade) filtroDia = "todas";
+  const passa = (v) => passaEm(filtroDia, v);
   for (const [id, nome] of filtros) {
-    const n = todas.filter((v) => id === "todas" || (id === "compativeis" ? (v.nota ?? 0) >= 70 : id === "remotas" ? v.remoto : !v.remoto)).length;
+    const n = todas.filter((v) => passaEm(id, v)).length;
     const b = el("button", `chip pequeno ${filtroDia === id ? "ativo" : ""}`, `${nome} ${n}`);
     b.addEventListener("click", () => { filtroDia = id; limiteDia = 10; desenharVagasDoDia(); });
     $("dia-filtros").append(b);
@@ -1099,7 +1199,7 @@ async function desenharVagasDoDia() {
 }
 function desenharEditais(editais) {
   const lista = $("dia-lista");
-  $("dia-resumo").textContent = `${editais.length} notícias recentes de concursos, seletivos, mestrado, especialização e bolsas. Abra para ler o edital e conferir prazos e requisitos.`;
+  $("dia-resumo").textContent = `${editais.length} notícias recentes de vagas na cidade, concursos, seletivos, mestrado, especialização e bolsas. Abra para ler e conferir prazos e requisitos.`;
   const salvos = new Set(historico().map((h) => h.link));
   for (const e of editais.slice(0, limiteDia)) {
     const li = el("li", "vaga-dia");
@@ -1472,6 +1572,10 @@ function abrirFerramenta(tipo) {
       catch (erro) { console.error(erro); avisar(navigator.onLine ? "Não consegui gerar o PDF" : "Sem internet, o gerador de PDF só funciona se já foi usado antes"); }
       finally { e.target.disabled = false; e.target.textContent = "Gerar PDF"; }
     });
+    botao("Baixar em Word", "botao-secundario pequeno", () => {
+      try { baixarArquivo(arquivoDocx(reg, cv, area.value)); marcarDoc(reg, "curriculo"); avisar("Currículo em Word baixado"); }
+      catch (erro) { console.error(erro); avisar("Não consegui gerar o arquivo do Word"); }
+    });
     if (ingles) botao("Traduzir de novo", "link", () => { if (reg.cvTrad) delete reg.cvTrad[idiomaCv]; delete reg.cvEn; salvarRegistro(reg); abrirFerramenta("pdf"); });
     painel.append(botoes);
     return;
@@ -1524,19 +1628,45 @@ function abrirFerramenta(tipo) {
   }
 
   if (tipo === "mensagem" || tipo === "carta") {
-    const modelo = () => (tipo === "mensagem" ? montarMensagem(base) : montarCarta({ ...base, resumo: montarResumo(reg.resultado, comparador, reg.titulo) }));
+    const empresa = reg.empresa ?? empresaDaVaga(reg.vaga);
+    const modelo = () => (tipo === "mensagem" ? montarMensagem(base) : montarCarta({ ...base, empresa, resumo: montarResumo(reg.resultado, comparador, reg.titulo) }));
     const area = el("textarea", "texto-longo");
     area.setAttribute("aria-label", tipo === "mensagem" ? "Mensagem para o recrutador" : "Carta de apresentação");
     area.rows = tipo === "mensagem" ? 8 : 14;
     area.value = reg.textos?.[tipo] ?? modelo();
-    area.addEventListener("change", () => guardarTexto(reg, tipo, area.value));
-    painel.append(area);
+    const conferencia = el("div", "conferencia-carta");
+    const conferir = () => {
+      conferencia.replaceChildren();
+      if (tipo !== "carta") return;
+      const c = conferirCarta(area.value, cv, comparador);
+      if (c.citadas.length) conferencia.append(el("p", "aviso", `A carta cita ${c.citadas.join(", ")}, que não ${c.citadas.length > 1 ? "aparecem" : "aparece"} no seu currículo. Se for algo que você ainda estuda, deixe claro; se não, tire antes de enviar.`));
+      if (c.colchetes.length) conferencia.append(el("p", "aviso", `Complete antes de enviar: ${c.colchetes.join(", ")}.`));
+    };
+    area.addEventListener("change", () => { guardarTexto(reg, tipo, area.value); conferir(); });
+    if (tipo === "carta") {
+      const campoEmpresa = el("label", "campo", "Empresa");
+      const inEmpresa = el("input");
+      inEmpresa.value = empresa;
+      inEmpresa.placeholder = "Nome da empresa, para a carta";
+      inEmpresa.addEventListener("change", () => {
+        reg.empresa = inEmpresa.value.trim(); salvarRegistro(reg);
+        if (reg.textos?.carta === undefined) abrirFerramenta("carta");
+        else avisar("Empresa salva. Toque em Voltar ao modelo para refazer a carta com ela.");
+      });
+      campoEmpresa.append(inEmpresa);
+      painel.append(campoEmpresa);
+    }
+    painel.append(area, conferencia);
+    conferir();
     botao("Copiar", "botao-principal pequeno", () => { copiar(area.value, "Texto copiado"); marcarDoc(reg, tipo); });
+    if (tipo === "carta") {
+      botao("Baixar em Word", "botao-secundario pequeno", () => { guardarTexto(reg, "carta", area.value); baixarArquivo(arquivoCarta(reg, cv)); marcarDoc(reg, "carta"); avisar("Carta em Word baixada"); });
+    }
     if (temIA()) {
       botao("Escrever com IA", "botao-secundario pequeno", async (e) => {
         const a = ajustes();
         e.target.disabled = true; e.target.textContent = "Escrevendo...";
-        try { area.value = await escreverComIA({ tipo, provedor: a.provedor, reserva: reservaIA(a), chave: a.chave, modelo: a.modelo, vaga: reg.vaga, curriculo: cv }); guardarTexto(reg, tipo, area.value); avisar("Confira o texto antes de enviar"); }
+        try { area.value = await escreverComIA({ tipo, provedor: a.provedor, reserva: reservaIA(a), chave: a.chave, modelo: a.modelo, vaga: reg.vaga, curriculo: cv }); guardarTexto(reg, tipo, area.value); conferir(); avisar("Confira o texto antes de enviar"); }
         catch (erro) { avisar(erro instanceof TypeError ? "Sem conexão com a IA" : erro.message); }
         finally { e.target.disabled = false; e.target.textContent = "Escrever com IA"; }
       });
@@ -1544,6 +1674,7 @@ function abrirFerramenta(tipo) {
     botao("Voltar ao modelo", "link", () => { area.value = modelo(); guardarTexto(reg, tipo, area.value); });
     painel.append(botoes);
     if (tipo === "mensagem") painel.append(el("p", "dica", "Envie você mesma, pelo LinkedIn ou pelo e-mail do recrutador."));
+    else painel.append(el("p", "dica", "Quando a vaga pede o currículo por e-mail, a carta pode ir no corpo do e-mail: escolha isso no Candidatar-se."));
     return;
   }
 
@@ -1791,6 +1922,21 @@ async function arquivoPdf(cv, tituloVaga, modelo = "moderno", extra = {}) {
   const doc = await montarPdf(JsPDF, cv, modelo, lerFonte, { ...estiloAtual(), ...extra });
   const limpar = (t) => (t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40);
   return new File([doc.output("blob")], `Curriculo_${limpar(cv.nome)}_${limpar(tituloVaga)}.pdf`, { type: "application/pdf" });
+}
+const limparNome = (t) => (t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40);
+/** Currículo em Word, com a mesma estrutura e o mesmo idioma do PDF desta vaga. */
+function arquivoDocx(reg, cv, resumo = null) {
+  const p = curriculoParaPdf(reg, cv, resumo);
+  const idioma = p.extra.idioma || estiloAtual().idioma;
+  const estrutura = { ...p.estrutura, secoes: p.estrutura.secoes.map((s) => ({ ...s, titulo: tituloNoIdioma(s.titulo, idioma) })) };
+  return new File([curriculoDocx(estrutura, { cor: estiloAtual().cor })], `Curriculo_${limparNome(estrutura.nome)}_${limparNome(reg.titulo)}.docx`, { type: TIPO_DOCX });
+}
+function textoDaCarta(reg, cv) {
+  return reg.textos?.carta ?? montarCarta({ titulo: reg.titulo, nome: nomeDoCurriculo(cv), resultado: reg.resultado, comparador, empresa: reg.empresa ?? empresaDaVaga(reg.vaga), resumo: montarResumo(reg.resultado, comparador, reg.titulo) });
+}
+function arquivoCarta(reg, cv) {
+  const nome = nomeDoCurriculo(cv);
+  return new File([cartaDocx(textoDaCarta(reg, cv), { nome, cor: estiloAtual().cor })], `Carta_${limparNome(nome)}_${limparNome(reg.titulo)}.docx`, { type: TIPO_DOCX });
 }
 function baixarArquivo(arquivo) {
   const a = el("a");

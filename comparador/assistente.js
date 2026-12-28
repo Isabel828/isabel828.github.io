@@ -58,7 +58,11 @@ export function abrirCandidatura(reg, deps) {
   const canais = comoSeCandidatar(reg.vaga);
   if (!reg.link && canais.links.length) { reg.link = canais.links[0]; salvarRegistro(reg); deps.aoMudarLink?.(reg); }
   const assunto = canais.assunto || `Currículo: ${reg.titulo}${deps.nome ? ` | ${deps.nome}` : ""}`;
-  const mensagemEnvio = textoDeEnvio({ titulo: reg.titulo, nome: deps.nome });
+  const mensagemCurta = textoDeEnvio({ titulo: reg.titulo, nome: deps.nome });
+  if (reg.cartaNoEmail === undefined && deps.pedeCarta?.(reg)) reg.cartaNoEmail = true;
+  // Texto que vai no e-mail: a mensagem curta ou, se a pessoa escolher, a carta de apresentação inteira.
+  const corpoEmail = () => (reg.cartaNoEmail && deps.carta ? deps.carta(reg) : mensagemCurta);
+  const mensagemEnvio = mensagemCurta;
 
   const desenhar = () => {
     corpo.replaceChildren();
@@ -92,13 +96,33 @@ export function abrirCandidatura(reg, deps) {
       ajustar.addEventListener("click", () => { sair(); abrirAjusteIA(reg, deps); });
       const modelo = el("button", "link", "Mudar modelo, cor ou idioma");
       modelo.addEventListener("click", () => { sair(); deps.abrirFerramenta("pdf"); });
-      b.append(baixar, ajustar, modelo);
+      b.append(baixar);
+      if (deps.baixarDocx) {
+        const word = el("button", "botao-secundario pequeno", "Baixar em Word");
+        word.addEventListener("click", () => { try { deps.baixarDocx(reg); marcar("curriculo"); desenhar(); } catch { avisar("Não consegui gerar o arquivo do Word"); } });
+        b.append(word);
+      }
+      b.append(ajustar, modelo);
       caixa.append(b);
     }]);
 
     // 2. Enviar: pelo e-mail ou WhatsApp que a vaga pede, ou pelo site da vaga
     const temDireto = canais.emails.length || canais.whatsapps.length;
     etapas.push(["vaga", temDireto ? "Enviar a candidatura" : "Abrir a vaga", (caixa) => {
+      if (canais.emails.length && deps.carta) {
+        const opcao = el("label", "opcao-carta");
+        const marcarCarta = el("input");
+        marcarCarta.type = "checkbox";
+        marcarCarta.checked = Boolean(reg.cartaNoEmail);
+        marcarCarta.addEventListener("change", () => { reg.cartaNoEmail = marcarCarta.checked; salvarRegistro(reg); desenhar(); });
+        opcao.append(marcarCarta, document.createTextNode(deps.pedeCarta?.(reg) ? " Mandar a carta de apresentação no corpo do e-mail (a vaga pede carta)" : " Mandar a carta de apresentação no corpo do e-mail"));
+        caixa.append(opcao);
+        if (reg.cartaNoEmail) {
+          const ver = el("button", "link", "Ver ou editar a carta");
+          ver.addEventListener("click", () => { sair(); deps.abrirFerramenta("carta"); });
+          caixa.append(ver);
+        }
+      }
       for (const email of canais.emails) {
         const bloco = el("div", "canal");
         bloco.append(el("p", null, `A vaga pede o currículo por e-mail: ${email}`));
@@ -108,14 +132,14 @@ export function abrirCandidatura(reg, deps) {
           enviar.disabled = true; enviar.textContent = "Gerando o PDF...";
           try { await navigator.clipboard?.writeText(email); } catch { /* sem acesso à área de transferência */ }
           try {
-            const r = await deps.enviarPdf(reg, { titulo: assunto, texto: mensagemEnvio });
-            if (r === "enviado") { avisar(`Escolha o Gmail e cole ${email} no campo Para (o endereço já foi copiado).`); marcar("vaga"); }
-            if (r === "baixado") { location.href = `mailto:${email}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(mensagemEnvio)}`; avisar("O e-mail abriu já escrito. Anexe o PDF que acabou de ser baixado."); marcar("vaga"); }
+            const r = await deps.enviarPdf(reg, { titulo: assunto, texto: corpoEmail() });
+            if (r === "enviado") { avisar(`Escolha o Gmail e cole ${email} no campo Para (o endereço já foi copiado).`); marcar("vaga"); if (reg.cartaNoEmail) deps.marcarCarta?.(reg); }
+            if (r === "baixado") { location.href = `mailto:${email}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpoEmail())}`; avisar("O e-mail abriu já escrito. Anexe o PDF que acabou de ser baixado."); marcar("vaga"); if (reg.cartaNoEmail) deps.marcarCarta?.(reg); }
           } catch { avisar("Não consegui gerar o PDF"); }
           enviar.disabled = false; enviar.textContent = "Enviar currículo por e-mail";
           desenhar();
         });
-        const escrito = link("Abrir e-mail já escrito", `mailto:${email}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(mensagemEnvio)}`);
+        const escrito = link("Abrir e-mail já escrito", `mailto:${email}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpoEmail())}`);
         acoes.append(enviar, escrito);
         bloco.append(acoes, el("p", "dica", `Assunto: ${assunto}${canais.assunto ? " (o que a vaga pediu)" : ""}.`));
         caixa.append(bloco);
@@ -196,14 +220,36 @@ export function abrirCandidatura(reg, deps) {
     }]);
 
     // 5. Mensagem
-    etapas.push(["mensagem", "Mandar mensagem ao recrutador", (caixa) => {
-      caixa.append(el("p", null, "Opcional, mas aumenta a chance de ser visto: mande pelo LinkedIn ou pelo e-mail da vaga."));
+    etapas.push(["mensagem", "Mensagem ou carta de apresentação", (caixa) => {
+      caixa.append(el("p", null, deps.pedeCarta?.(reg)
+        ? "Esta vaga pede carta de apresentação. A carta já vem montada com o que você tem e a vaga pede."
+        : "Opcional, mas aumenta a chance de ser visto: mande a mensagem pelo LinkedIn ou a carta junto com o currículo."));
       const b = el("div", "acoes-painel");
       const c = el("button", "botao-secundario pequeno", "Copiar mensagem");
       c.addEventListener("click", () => { copiar(deps.mensagem(reg), "Mensagem copiada"); marcar("mensagem"); desenhar(); });
+      b.append(c);
+      if (deps.carta) {
+        const cc = el("button", "botao-secundario pequeno", "Copiar carta");
+        cc.addEventListener("click", () => { copiar(deps.carta(reg), "Carta copiada"); deps.marcarCarta?.(reg); marcar("mensagem"); desenhar(); });
+        b.append(cc);
+        if (deps.podeEnviarArquivo()) {
+          const ec = el("button", "botao-secundario pequeno", "Enviar a carta");
+          ec.addEventListener("click", async () => { const r = await deps.enviarCarta(reg); if (r !== "cancelado") { marcar("mensagem"); desenhar(); } });
+          b.append(ec);
+        } else {
+          const wc = el("button", "botao-secundario pequeno", "Baixar a carta em Word");
+          wc.addEventListener("click", () => { deps.baixarCarta(reg); marcar("mensagem"); desenhar(); });
+          b.append(wc);
+        }
+      }
       const editar = el("button", "link", "Editar a mensagem");
       editar.addEventListener("click", () => { sair(); deps.abrirFerramenta("mensagem"); });
-      b.append(c, editar);
+      b.append(editar);
+      if (deps.carta) {
+        const editarC = el("button", "link", "Editar a carta");
+        editarC.addEventListener("click", () => { sair(); deps.abrirFerramenta("carta"); });
+        b.append(editarC);
+      }
       caixa.append(b);
     }]);
 

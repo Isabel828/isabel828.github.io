@@ -30,12 +30,12 @@ export function montarMensagem({ titulo, nome, resultado, comparador }) {
   return partes.join("\n\n").replace("me candidatei.\n\nTenho", "me candidatei. Tenho");
 }
 
-export function montarCarta({ titulo, nome, resumo, resultado, comparador }) {
+export function montarCarta({ titulo, nome, resumo, resultado, comparador, empresa = "" }) {
   const { tec, comp } = tecnicas(resultado, comparador);
   const faltando = resultado.obrigatoriosFaltando.slice(0, 2);
   const p = [];
-  p.push(`Prezada equipe de recrutamento,`);
-  p.push(`Tenho interesse na vaga de ${titulo}.${resumo ? ` ${resumo}` : ""}`);
+  p.push(empresa ? `Prezada equipe de recrutamento da ${empresa},` : "Prezada equipe de recrutamento,");
+  p.push(`Tenho interesse na vaga de ${titulo}${empresa ? ` na ${empresa}` : ""}.${resumo ? ` ${resumo}` : ""}`);
   if (tec.length) p.push(`Entre os requisitos da vaga, já trabalhei com ${juntar(tec.slice(0, 6))}. Posso detalhar na entrevista os projetos em que usei cada um e os resultados que alcancei.`);
   if (comp.length) p.push(`Também destaco ${juntar(comp.map((c) => c.toLowerCase()))}, que considero importantes para o dia a dia da equipe.`);
   if (faltando.length) p.push(`Estou estudando ${juntar(faltando)} para ampliar minha contribuição na função.`);

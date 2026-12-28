@@ -167,7 +167,7 @@ export async function analisarComIA({ provedor, reserva, chave, modelo, vaga, cu
 
 const PEDIDOS = {
   mensagem: "Escreva uma mensagem curta (até 5 linhas) para enviar ao recrutador pelo LinkedIn, dizendo que a pessoa se candidatou e destacando 2 ou 3 pontos do currículo ligados à vaga.",
-  carta: "Escreva uma carta de apresentação em primeira pessoa, com 4 parágrafos curtos, ligando a experiência do currículo aos requisitos da vaga. Termine com 'Atenciosamente,'.",
+  carta: "Escreva uma carta de apresentação em primeira pessoa, com 4 parágrafos curtos: por que esta vaga e esta empresa; o que já fiz que responde aos requisitos (com os mesmos termos da vaga); um resultado ou projeto do currículo; e a disponibilidade para conversar. Se um requisito não aparece no currículo, não diga que tenho; no máximo diga que estou estudando. Comece com 'Prezada equipe de recrutamento' e termine com 'Atenciosamente,' e o primeiro nome que está no currículo.",
 };
 
 /** Mensagem ou carta escrita pela IA, só com fatos do currículo. */
@@ -178,7 +178,22 @@ export async function escreverComIA({ tipo, provedor, reserva, chave, modelo, va
   });
   const limpo = texto.replace(/^```\w*\s*|\s*```$/g, "").trim();
   if (limpo.length < 40) throw new Error("A IA não devolveu um texto. Tente de novo.");
+  const inventados = numerosNovos(limpo, `${curriculo}\n${vaga}`).filter((n) => !/^(19|20)\d{2}$/.test(n));
+  if (inventados.length) throw new Error(`A IA colocou números que não estão no seu currículo (${inventados.slice(0, 3).join(", ")}). Tente de novo ou use o modelo do app.`);
   return limpo.slice(0, 3000);
+}
+
+/**
+ * Confere a carta antes de enviar: competências citadas que não estão no currículo
+ * (a pessoa decide se é algo que ela estuda ou se precisa tirar) e partes entre colchetes para completar.
+ */
+export function conferirCarta(carta, curriculo, comparador) {
+  const noCv = comparador.encontrar(curriculo);
+  // Frases como "estou estudando X" são honestas: não contam como dizer que tem X.
+  const afirmacoes = carta.split(/(?<=[.!?])\s+|\n+/).filter((f) => !/estud|aprendendo|me capacit|fazendo (?:um )?curso/i.test(f)).join("\n");
+  const citadas = [...comparador.encontrar(afirmacoes)].filter((n) => !noCv.has(n));
+  const colchetes = carta.match(/\[[^\]]{1,60}\]/g) || [];
+  return { citadas, colchetes };
 }
 
 export function validarPerguntas(bruto) {

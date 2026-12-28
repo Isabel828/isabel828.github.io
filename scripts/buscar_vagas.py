@@ -272,13 +272,21 @@ def vaga_jooble(item: dict) -> dict:
     }
 
 
+def termos_do_dia(termos: list[str], quantos: int, dia: int) -> list[str]:
+    """Revezamento: a cada dia pega os próximos termos da lista, sem repetir no mesmo dia."""
+    if not termos or quantos <= 0:
+        return []
+    return [termos[(dia * quantos + i) % len(termos)] for i in range(min(quantos, len(termos)))]
+
+
 def buscar_jooble(cfg: dict, chave_api: str) -> list[dict]:
     jc = cfg.get("jooble", {})
     termos, locais = cfg["termos"], cfg["locais"] or ["Brasil"]
     dia = datetime.now(timezone.utc).timetuple().tm_yday
+    # Termos da área da Isabel e termos de vagas comuns na cidade (comércio, saúde, administrativo, logística).
+    buscas = termos_do_dia(termos, jc.get("chamadas_por_dia", 2), dia) + termos_do_dia(jc.get("termos_locais", []), jc.get("chamadas_locais", 0), dia)
     vagas = []
-    for i in range(jc.get("chamadas_por_dia", 2)):
-        termo = termos[(dia * jc.get("chamadas_por_dia", 2) + i) % len(termos)]
+    for i, termo in enumerate(buscas):
         corpo = json.dumps({"keywords": termo, "location": jc.get("local") or locais[i % len(locais)], "page": "1"}).encode("utf-8")
         pedido = urllib.request.Request(jc.get("url", "https://jooble.org/api/") + chave_api, data=corpo,
                                         headers={"Content-Type": "application/json", "User-Agent": AGENTE}, method="POST")
