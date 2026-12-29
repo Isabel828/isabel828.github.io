@@ -4,6 +4,8 @@ import { abrirSimulado } from "./simulado.js";
 import { abrirCandidatura, abrirAjusteIA } from "./assistente.js";
 import { abrirBoasVindas } from "./boasvindas.js";
 import { iniciarMontagem } from "./guiado.js";
+import { revisarLinhas, aplicarNaLinha } from "./revisao.js";
+import { calcularClt, calcularPj, faturamentoParaEmpatar, TABELAS } from "./propostas.js";
 import { diagnosticar, MINIMO, DIAS_SEM_RESPOSTA } from "./diagnostico.js";
 import { Comparador, tituloDaVaga, extrairDados, compararSalario, montarResumo, normalizar } from "./motor.js";
 import { analisarComIA, escreverComIA, conferirCarta, perguntasComIA, avaliarRespostaComIA, traduzirCurriculoComIA, MODELOS_PADRAO } from "./ia.js";
@@ -13,7 +15,7 @@ import { PERGUNTAS_FORMULARIO, respostasModelo, preencherResposta, empresaDaVaga
 import { sinaisDeGolpe, extrairCnpj, cnpjValido, consultarCnpj } from "./confianca.js";
 import { montarPdf, MODELOS, CORES, ESTILO_PADRAO, tituloNoIdioma } from "./pdf.js";
 import { detectarATS, verificarCurriculoATS, vagasSemelhantes, resumoReaproveitado, separarVagas, ranquearVagas, SIMBOLOS } from "./ats.js";
-import { nomeDoCurriculo, montarMensagem, montarCarta, perguntasEntrevista, agregarMercado, linksBusca, montarCurriculoAjustado, separarSecoes, UFS, TIPOS_OPORTUNIDADE, ESCOLARIDADES_BUSCA } from "./textos.js";
+import { nomeDoCurriculo, montarMensagem, montarCarta, perguntasEntrevista, agregarMercado, linksBusca, montarCurriculoAjustado, separarSecoes, UFS, TIPOS_OPORTUNIDADE, ESCOLARIDADES_BUSCA, modoIniciante, VAGA_INICIANTE } from "./textos.js";
 
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168";
 const JSPDF = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
@@ -98,23 +100,68 @@ function salvarCurriculoAtual() {
   return cv;
 }
 $("curriculo").addEventListener("change", salvarCurriculoAtual);
-$("revisar-cv").addEventListener("click", () => {
+$("revisar-cv").addEventListener("click", desenharRevisao);
+function desenharRevisao() {
   const caixa = $("revisao-cv");
   caixa.replaceChildren();
   const texto = $("curriculo").value;
   if (texto.trim().length < 40) { avisar("Cole ou envie o currículo primeiro"); return; }
   const achados = revisarTexto(texto);
-  if (!achados.length) { caixa.append(el("p", "selo-ok", "Não encontrei frases fracas. Confira também a nota para ATS depois de comparar uma vaga.")); return; }
-  caixa.append(el("p", "dica", `${achados.length} ${achados.length === 1 ? "ponto" : "pontos"} para melhorar. Corrija no texto acima e toque em Revisar de novo.`));
-  const ul = el("ul", "checklist revisao");
-  for (const a of achados) {
-    const li = el("li", "falta");
-    if (a.trecho) li.append(el("span", "trecho-cv", a.linha ? `Linha ${a.linha}: "${a.trecho}"` : a.trecho));
-    li.append(el("strong", null, a.problema), el("span", null, ` ${a.sugestao}`));
-    ul.append(li);
+  const itens = revisarLinhas(texto);
+  if (!achados.length && !itens.length) { caixa.append(el("p", "selo-ok", "Não encontrei frases fracas. Confira também a nota para ATS depois de comparar uma vaga.")); return; }
+  if (achados.length) {
+    caixa.append(el("p", "dica", `${achados.length} ${achados.length === 1 ? "ponto geral" : "pontos gerais"} para melhorar. Corrija no texto acima e toque em Revisar de novo.`));
+    const ul = el("ul", "checklist revisao");
+    for (const a of achados) {
+      const li = el("li", "falta");
+      if (a.trecho) li.append(el("span", "trecho-cv", a.linha ? `Linha ${a.linha}: "${a.trecho}"` : a.trecho));
+      li.append(el("strong", null, a.problema), el("span", null, ` ${a.sugestao}`));
+      ul.append(li);
+    }
+    caixa.append(ul);
   }
-  caixa.append(ul);
-});
+  if (!itens.length) return;
+  caixa.append(el("h3", "subtitulo", "Item por item"), el("p", "dica", `${itens.length} ${itens.length === 1 ? "item" : "itens"} da experiência e dos projetos podem ficar mais fortes. Nada muda sem você tocar em Aceitar.`));
+  const lista = el("div", "revisao-itens");
+  // Salva o texto novo e redesenha: os índices das linhas não mudam, porque cada troca é na mesma linha.
+  const aplicar = (indice, opcoes, aviso) => {
+    $("curriculo").value = aplicarNaLinha($("curriculo").value, indice, opcoes);
+    salvarCurriculoAtual();
+    avisar(aviso);
+    desenharRevisao();
+  };
+  for (const item of itens) {
+    const bloco = el("div", "item-revisao");
+    bloco.append(el("p", "trecho-cv", item.original.trim()));
+    for (const m of item.motivos) bloco.append(el("p", "dica", m));
+    const acoes = el("div", "acoes-painel");
+    if (item.sugerida) {
+      bloco.append(el("p", "sugerida", item.sugerida));
+      const aceitar = el("button", "botao-principal pequeno", "Aceitar");
+      aceitar.addEventListener("click", () => aplicar(item.indice, { nova: item.sugerida }, "Item atualizado no currículo"));
+      acoes.append(aceitar);
+    }
+    if (item.pedeNumero) {
+      const campo = el("label", "campo", "Resultado com número (opcional)");
+      const entrada = el("input");
+      entrada.placeholder = "Ex.: atendia cerca de 40 clientes por dia";
+      campo.append(entrada);
+      bloco.append(campo);
+      const colocar = el("button", "botao-secundario pequeno", "Acrescentar resultado");
+      colocar.addEventListener("click", () => {
+        if (!entrada.value.trim()) { avisar("Escreva o resultado, só se for verdade"); entrada.focus(); return; }
+        aplicar(item.indice, { nova: item.sugerida, resultado: entrada.value }, "Resultado acrescentado ao item");
+      });
+      acoes.append(colocar);
+    }
+    const ignorar = el("button", "link", "Ignorar");
+    ignorar.addEventListener("click", () => bloco.remove());
+    acoes.append(ignorar);
+    bloco.append(acoes);
+    lista.append(bloco);
+  }
+  caixa.append(lista);
+}
 $("cv-nome").addEventListener("change", salvarCurriculoAtual);
 
 // ---------- leitura do PDF ----------
@@ -1310,9 +1357,9 @@ async function desenharVagasDoDia() {
   const perfilAtual = ajustes().perfil || {};
   const cidade = (perfilAtual.ondePresencial || "cidade") === "cidade" && perfilAtual.modalidade !== "remoto" ? perfilAtual.cidade || "" : "";
   const naCidade = (v) => Boolean(cidade) && !v.remoto && normalizar(`${v.local || ""} ${v.titulo} ${v.descricao || ""}`).includes(normalizar(cidade));
-  const filtros = [["todas", "Todas"], ["compativeis", "70% ou mais"], ...(cidade ? [["cidade", `Em ${cidade}`]] : []), ["remotas", "Remotas"], ["locais", "No Brasil"]];
+  const filtros = [["todas", "Todas"], ["compativeis", "70% ou mais"], ...(cidade ? [["cidade", `Em ${cidade}`]] : []), ["iniciante", "Sem experiência"], ["remotas", "Remotas"], ["locais", "No Brasil"]];
   const editais = (dados.editais || []).filter((e) => !ocultas.includes(e.id));
-  const passaEm = (id, v) => id === "todas" || (id === "compativeis" ? (v.nota ?? 0) >= 70 : id === "cidade" ? naCidade(v) : id === "remotas" ? v.remoto : !v.remoto);
+  const passaEm = (id, v) => id === "todas" || (id === "compativeis" ? (v.nota ?? 0) >= 70 : id === "cidade" ? naCidade(v) : id === "iniciante" ? VAGA_INICIANTE.test(`${v.titulo} ${v.descricao || ""}`) : id === "remotas" ? v.remoto : !v.remoto);
   if (filtroDia === "cidade" && !cidade) filtroDia = "todas";
   const passa = (v) => passaEm(filtroDia, v);
   for (const [id, nome] of filtros) {
@@ -1630,6 +1677,9 @@ function traducaoValida(reg, cv, idioma = reg.idiomaCv) {
 }
 const chaveResumoIdioma = (idioma) => (idioma === "en" ? "resumoPdfEn" : idioma === "es" ? "resumoPdfEs" : "resumoPdf");
 /** Estrutura do PDF no idioma escolhido para a vaga (português, ou inglês e espanhol se já traduzido). */
+function inicianteNaVaga(reg, cv) {
+  return modoIniciante({ nivel: ajustes().perfil?.nivel, texto: cv, vaga: reg?.vaga || "" });
+}
 function curriculoParaPdf(reg, cv, resumo) {
   const idioma = reg.idiomaCv;
   const t = idioma && idioma !== "pt" ? traducaoValida(reg, cv, idioma) : null;
@@ -1639,7 +1689,7 @@ function curriculoParaPdf(reg, cv, resumo) {
   }
   const ia = reg.usarCvIA && reg.cvIA && reg.cvIA.base === cv ? reg.cvIA : null;
   const resumoIA = ia?.resumo && reg.textos?.resumoPdf === undefined ? ia.resumo : null;
-  return { estrutura: montarCurriculoAjustado({ texto: ia ? ia.texto : cv, resumo: resumo ?? resumoIA ?? resumoPadrao(reg).texto, resultado: reg.resultado, comparador }), extra: {}, ingles: false };
+  return { estrutura: montarCurriculoAjustado({ texto: ia ? ia.texto : cv, resumo: resumo ?? resumoIA ?? resumoPadrao(reg).texto, resultado: reg.resultado, comparador, iniciante: inicianteNaVaga(reg, cv) }), extra: {}, ingles: false };
 }
 let ferramentaAberta = null;
 function textoDoCv(registro) {
@@ -1736,6 +1786,7 @@ function abrirFerramenta(tipo) {
       escolha.append(c);
     }
     painel.append(el("p", "rotulo-campo", "Modelo (fica salvo para os próximos)"), escolha);
+    if (inicianteNaVaga(reg, cv)) painel.append(el("p", "dica", "Modo estágio e primeiro emprego: Formação, Projetos e Cursos aparecem antes da Experiência, porque é o que mais conta agora."));
     const caixaPrevia = el("div", "previa");
     const chaveResumo = chaveResumoIdioma(ingles ? idiomaCv : "pt");
     const resumoInicial = ingles ? (reg.textos?.[chaveResumo] ?? en.resumo) : padrao.texto;
@@ -1776,6 +1827,10 @@ function abrirFerramenta(tipo) {
     return;
   }
 
+  if (tipo === "proposta") {
+    desenharProposta(painel, reg);
+    return;
+  }
   if (tipo === "formulario") {
     const cvAtual = curriculos().find((c) => c.id === reg.cvId);
     const modelos = respostasModelo({ cvTexto: cv, competencias: [...reg.resultado.obrigatoriosAtendidos, ...reg.resultado.desejaveisAtendidos, ...reg.resultado.outrasDoCurriculo] });
@@ -1874,7 +1929,7 @@ function abrirFerramenta(tipo) {
   }
 
   // entrevista
-  const perguntas = reg.perguntasIA || perguntasEntrevista(base);
+  const perguntas = reg.perguntasIA || perguntasEntrevista({ ...base, iniciante: inicianteNaVaga(reg, cv) });
   const respostas = reg.respostas || {};
   const simulado = el("button", "botao-principal pequeno", "Começar simulado (2 min por pergunta)");
   simulado.addEventListener("click", () => abrirSimulado(reg, perguntas, () => abrirFerramenta("entrevista")));
@@ -2418,3 +2473,69 @@ fetch("busca-vagas.json").then((r) => (r.ok ? r.json() : null)).then((cfg) => {
   atualizarPrivacidade();
   avisarVagasNovas();
 })();
+
+// ---------- comparar propostas CLT x PJ ----------
+const CHAVE_PROPOSTA = "vxc.proposta";
+function desenharProposta(painel, reg) {
+  let salvo = {};
+  try { salvo = JSON.parse(localStorage.getItem(CHAVE_PROPOSTA) || "{}"); } catch { salvo = {}; }
+  const daVaga = reg?.dados?.salario?.minimo || extrairDados(reg?.vaga || "").salario?.minimo || 0;
+  const v = { bruto: daVaga || salvo.bruto || 3000, beneficios: salvo.beneficios ?? 0, dependentes: salvo.dependentes ?? 0, faturamento: salvo.faturamento || Math.round((daVaga || 3000) * 1.5), aliquota: salvo.aliquota ?? 6, contador: salvo.contador ?? 250, proLabore: salvo.proLabore ?? 28, meses: salvo.meses ?? 12 };
+  painel.append(el("p", "dica", `Conta aproximada com as tabelas de ${TABELAS.ano} do INSS e do Imposto de Renda (isenção até R$ 5 mil). Não é consultoria: confirme com um contador antes de decidir.`));
+  if (daVaga) painel.append(el("p", "dica", `O salário CLT veio da vaga: ${real(daVaga)}. Troque se a proposta for outra.`));
+  const grade = el("div", "proposta-grade");
+  const campo = (lado, chave, rotulo, ajuda) => {
+    const c = el("label", "campo", rotulo);
+    const entrada = el("input");
+    entrada.type = "number"; entrada.min = "0"; entrada.step = "any"; entrada.inputMode = "decimal"; entrada.value = v[chave];
+    entrada.addEventListener("input", () => { v[chave] = Number(entrada.value) || 0; calcular(); });
+    c.append(entrada);
+    if (ajuda) c.append(el("span", "dica", ajuda));
+    lado.append(c);
+  };
+  const clt = el("fieldset", "proposta-lado");
+  clt.append(el("legend", null, "CLT"));
+  campo(clt, "bruto", "Salário bruto por mês (R$)");
+  campo(clt, "beneficios", "Benefícios por mês (R$)", "Vale-alimentação, plano de saúde e outros que a empresa paga.");
+  campo(clt, "dependentes", "Dependentes no Imposto de Renda");
+  const pj = el("fieldset", "proposta-lado");
+  pj.append(el("legend", null, "PJ"));
+  campo(pj, "faturamento", "Valor da nota por mês (R$)");
+  campo(pj, "aliquota", "Imposto do Simples (%)", "6% no Anexo III, quando o pró-labore é pelo menos 28% do faturamento. Sem isso, muitas áreas caem no Anexo V (15,5%).");
+  campo(pj, "proLabore", "Pró-labore (% do faturamento)");
+  campo(pj, "contador", "Contador por mês (R$)");
+  campo(pj, "meses", "Meses que você fatura no ano", "PJ não tem férias pagas. Se for tirar um mês de folga, coloque 11.");
+  grade.append(clt, pj);
+  const saida = el("div", "proposta-resultado");
+  painel.append(grade, saida);
+  // Cada célula pode ter várias linhas: a primeira é o valor, as outras o detalhe.
+  const celula = (conteudo) => {
+    const td = el("td");
+    [].concat(conteudo).forEach((t, i) => td.append(el("span", i ? "detalhe" : "valor", t)));
+    return td;
+  };
+  const linha = (tabela, nome, a, b) => { const tr = el("tr"); tr.append(el("th", null, nome), celula(a), celula(b)); tabela.append(tr); };
+  function calcular() {
+    try { localStorage.setItem(CHAVE_PROPOSTA, JSON.stringify(v)); } catch { /* sem armazenamento */ }
+    const c = calcularClt({ bruto: v.bruto, beneficios: v.beneficios, dependentes: v.dependentes });
+    const opcoesPj = { aliquota: v.aliquota / 100, contador: v.contador, proLabore: v.proLabore / 100, meses: v.meses, dependentes: v.dependentes };
+    const p = calcularPj({ ...opcoesPj, faturamento: v.faturamento });
+    saida.replaceChildren();
+    const tabela = el("table", "tabela-proposta");
+    const cab = el("tr"); cab.append(el("th"), el("th", null, "CLT"), el("th", null, "PJ")); tabela.append(cab);
+    linha(tabela, "Descontos no mês", [real(c.mensal.inss + c.mensal.ir), `INSS ${real(c.mensal.inss)}`, `IR ${real(c.mensal.ir)}`], [real(p.imposto + p.inss + p.ir + p.contador), `Simples ${real(p.imposto)}`, `INSS ${real(p.inss)}`, `IR ${real(p.ir)}`, `Contador ${real(p.contador)}`]);
+    linha(tabela, "Na conta por mês", real(c.mensal.liquido), real(p.liquidoMes));
+    linha(tabela, "13º, férias e FGTS no ano", `${real(c.decimo + c.fgts + (c.ferias - c.mensal.liquido))}`, "Não tem");
+    linha(tabela, "Benefícios no ano", real(c.beneficiosAno), "Não tem");
+    linha(tabela, "Total no ano", real(c.anual), real(p.anual));
+    linha(tabela, "Média por mês", real(c.porMes), real(p.porMes));
+    saida.append(tabela);
+    const diferenca = p.anual - c.anual;
+    const empate = faturamentoParaEmpatar(c, opcoesPj);
+    saida.append(el("p", diferenca >= 0 ? "selo-ok" : "aviso", diferenca >= 0
+      ? `A PJ rende ${real(Math.abs(diferenca))} a mais no ano.`
+      : `A CLT rende ${real(Math.abs(diferenca))} a mais no ano.`));
+    saida.append(el("p", "dica", `Para empatar com essa CLT, a nota PJ precisa ser de pelo menos ${real(empate)} por mês. Lembre que na PJ não há seguro-desemprego, multa do FGTS nem licença paga.`));
+  }
+  calcular();
+}
