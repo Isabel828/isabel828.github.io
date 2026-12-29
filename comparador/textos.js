@@ -143,6 +143,8 @@ export function linksBusca(termo, { onde = "remoto", uf = "", cidade = "", contr
   links.push({ site: "InfoJobs", url: noSite("infojobs.com.br") });
   links.push({ site: "Vagas.com", url: `https://www.vagas.com.br/vagas-de-${slug}` });
   links.push({ site: "Catho", url: noSite("catho.com.br") });
+  // Empregare: portal de vagas de várias empresas, entre elas o Sicoob (sicoob.empregare.com).
+  links.push({ site: "Empregare (Sicoob e outras)", url: noSite("empregare.com") });
   if (onde === "remoto") links.push({ site: "Remotar", url: google(`site:remotar.com.br ${t}`) });
   // Sites fortes em vagas locais (lojas, comércio, serviços), úteis para quem procura na própria cidade.
   // No Maranhão, as vagas do SINE são divulgadas pela SETRES (Secretaria do Trabalho).
