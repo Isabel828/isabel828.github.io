@@ -179,6 +179,9 @@ export function linksBusca(termo, { onde = "remoto", uf = "", cidade = "", contr
     links.push({ site: "Senac", url: google(`jovem aprendiz Senac ${regiao} inscrições`.trim()) });
     links.push({ site: "Senai e Sesc", url: google(`jovem aprendiz (Senai OR Sesc OR Sesi) ${regiao} inscrições`.trim()) });
   }
+  // Os sites próprios do tipo escolhido (freelance, estágio, aprendiz, trainee) vêm primeiro.
+  const proprios = { Freelance: ["99Freelas", "Workana"], Estágio: ["CIEE", "IEL Carreiras", "Super Estágios", "Nube", "Agiel", "Programas de trainee e estágio", "Cia de Estágios"], "Jovem aprendiz": ["CIEE", "Senac", "Senai e Sesc"], Trainee: ["Programas de trainee e estágio", "Cia de Estágios"] }[contrato];
+  if (proprios) links.sort((a, b) => Number(proprios.includes(b.site)) - Number(proprios.includes(a.site)));
   return links;
 }
 

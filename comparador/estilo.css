@@ -759,3 +759,5 @@ body.com-folha { overflow: hidden; }
 .dados-cultura { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 10px; }
 .bloco-cultura ul { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 3px; font-size: .92rem; }
 .aviso-teste[hidden], .dados-cultura[hidden] { display: none; }
+.puxar-link { display: grid; gap: 4px; justify-items: start; margin-top: 6px; }
+.puxar-link .dica:empty { display: none; }
