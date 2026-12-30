@@ -8,6 +8,7 @@ export const MODELOS = [
   { id: "elegante", nome: "Elegante", descricao: "Nome centralizado, títulos com linhas finas", ats: "ótimo" },
   { id: "moderno", nome: "Moderno", descricao: "Faixa no topo, competências em etiquetas", ats: "ótimo" },
   { id: "minimalista", nome: "Minimalista", descricao: "Títulos na margem, muito espaço em branco", ats: "bom" },
+  { id: "destaque", nome: "Destaque", descricao: "Cabeçalho colorido, uma coluna, projetos e conquistas em quadro", ats: "ótimo" },
   { id: "ats", nome: "ATS simples", descricao: "Preto e branco, o mais seguro para Gupy e afins", ats: "máximo" },
 ];
 
@@ -19,6 +20,9 @@ export const CORES = [
   { nome: "Vinho", hex: "#8f1d2c" },
   { nome: "Grafite", hex: "#3f4a5a" },
   { nome: "Areia", hex: "#9a7b4f" },
+  { nome: "Terracota", hex: "#a4482f" },
+  { nome: "Roxo", hex: "#5b3a8e" },
+  { nome: "Mostarda", hex: "#8a6d0b" },
 ];
 
 export const ESTILO_PADRAO = {
@@ -417,6 +421,79 @@ function modeloModerno(doc, cv, E) {
   }
 }
 
+// Seções que ganham quadro no modelo Destaque: é onde ficam as entregas.
+const SECAO_DESTAQUE = /^(projetos?|conquistas|premios|resultados|realizacoes|destaques)/;
+
+/** Mede a altura que blocoDeLinhas vai ocupar, sem desenhar. */
+function alturaDoBloco(doc, linhas, E, largura) {
+  let h = 0;
+  for (const l of linhas) {
+    if (l.tipo === "entrada") {
+      fonte(doc, E.texto, "normal", E.corpo - 0.6);
+      const larguraData = l.data ? doc.getTextWidth(l.data) + 4 : 0;
+      fonte(doc, E.texto, "bold", E.corpo + 0.6);
+      h += 1.2 * E.espLinhas + doc.splitTextToSize(l.titulo, largura - larguraData).length * E.linha;
+      if (l.detalhe) { fonte(doc, E.texto, "italic", E.corpo - 0.2); h += doc.splitTextToSize(l.detalhe, largura).length * E.linha; }
+      h += 0.6;
+    } else {
+      fonte(doc, E.texto, "normal", E.corpo);
+      h += doc.splitTextToSize(l.texto, largura - (l.tipo === "item" ? 4 : 0)).length * E.linha + 0.9 * E.espLinhas;
+    }
+  }
+  return h;
+}
+
+// Uma coluna só (o sistema lê na ordem certa), com cor no cabeçalho e nos títulos,
+// e as seções de projetos e conquistas num quadro de fundo claro para chamar o olho de quem lê.
+function modeloDestaque(doc, cv, E) {
+  const TEXTO = [34, 40, 48], SUAVE = [98, 108, 118];
+  const M = 18 * E.margem, L = 210 - 2 * M;
+  const comFoto = Boolean(E.foto);
+  const dFoto = 28 * E.tamanhoFoto;
+  const larguraCab = comFoto ? L - dFoto - 6 : L;
+  fonte(doc, "Lato", "normal", 9.2);
+  const contatos = doc.splitTextToSize(cv.contatos.join("   |   "), larguraCab);
+  const altura = Math.max(30 + (cv.subtitulo ? 7 : 0) + contatos.length * 4.6, comFoto ? dFoto + 14 : 0);
+  doc.setFillColor(...E.rgb); doc.rect(0, 0, 210, altura, "F");
+  doc.setFillColor(...E.escura); doc.rect(0, altura - 5, 210, 5, "F");
+  let y = 19;
+  fonte(doc, E.titulo, "bold", 26 * E.tamanho, E.textoSobreCor);
+  for (const l of doc.splitTextToSize(cv.nome, larguraCab)) { doc.text(l, M, y); y += 9 * E.tamanho; }
+  if (cv.subtitulo) { fonte(doc, E.texto, "bold", 12.5 * E.tamanho, misturar(E.textoSobreCor, E.rgb, 0.15)); doc.text(cv.subtitulo, M, y - 1); y += 6; }
+  fonte(doc, "Lato", "normal", 9.2, misturar(E.textoSobreCor, E.rgb, 0.2));
+  for (const l of contatos) { doc.text(l, M, y); y += 4.6; }
+  if (comFoto) foto(doc, E, 210 - M - dFoto, (altura - 5 - dFoto) / 2, 28, E.media);
+  const pg = new Pagina(doc, { topo: 20 });
+  pg.y = altura + 12;
+  for (const s of cv.secoes) {
+    pg.espaco(18);
+    fonte(doc, E.titulo, "bold", 12.5 * E.tamanho, E.rgb);
+    doc.text(E.t(s.titulo), M, pg.y);
+    doc.setDrawColor(...E.media); doc.setLineWidth(0.4); doc.line(M + doc.getTextWidth(E.t(s.titulo)) + 3, pg.y - 1.2, M + L, pg.y - 1.2);
+    pg.y += 6.5;
+    if (s.destaque) {
+      etiquetas(pg, competenciasDe(s), new Set(s.destaque), E, { x: M, largura: L, fundo: E.clara, fundoDestaque: E.rgb, cor: E.escura, corDestaque: E.textoSobreCor });
+    } else if (SECAO_DESTAQUE.test(semAcento(s.titulo))) {
+      const linhas = lerLinhas(s);
+      const folga = 4, xi = M + folga + 2, li = L - 2 * folga - 2;
+      const h = alturaDoBloco(doc, linhas, E, li) + 2 * folga;
+      if (h < 240) {
+        pg.espaco(h);
+        doc.setFillColor(...E.clara); doc.roundedRect(M, pg.y - 4, L, h, 2, 2, "F");
+        doc.setFillColor(...E.rgb); doc.rect(M, pg.y - 4, 1.6, h, "F");
+        pg.y += folga - 2;
+        blocoDeLinhas(pg, linhas, E, { x: xi, largura: li, corTexto: TEXTO, corSuave: SUAVE, corDestaque: E.escura, corMarcador: E.rgb });
+        pg.y += folga - 1;
+      } else {
+        blocoDeLinhas(pg, linhas, E, { x: M, largura: L, corTexto: TEXTO, corSuave: SUAVE, corDestaque: E.escura, corMarcador: E.rgb });
+      }
+    } else {
+      blocoDeLinhas(pg, lerLinhas(s), E, { x: M, largura: L, corTexto: TEXTO, corSuave: SUAVE, corDestaque: E.escura, corMarcador: E.rgb });
+    }
+    pg.y += 4 * E.gap;
+  }
+}
+
 function modeloMinimalista(doc, cv, E) {
   const PRETO = [28, 30, 34], CINZA = [128, 134, 140], TEXTO = [52, 56, 62], LINHA = [222, 226, 230];
   const M = 18 * E.margem, ROT = 40, X = M + ROT, L = 210 - X - 18 * E.margem;
@@ -472,6 +549,7 @@ const DESENHOS = {
   "lateral-clara": (d, cv, E) => modeloLateral(d, cv, E, true),
   elegante: modeloElegante,
   moderno: modeloModerno,
+  destaque: modeloDestaque,
   minimalista: modeloMinimalista,
   ats: modeloATS,
 };

@@ -1924,5 +1924,147 @@
   ],
   "estudo": "Deixar clara a disponibilidade no resumo.",
   "exemplo": "Tenho disponibilidade para escala e finais de semana."
+ },
+ {
+  "nome": "UX/UI design",
+  "area": "Design",
+  "padroes": [
+   "ux/ui",
+   "ui/ux",
+   "\\bux design",
+   "\\bui design",
+   "experiencia do usuario",
+   "interface do usuario",
+   "design de interfaces?",
+   "wireframes?",
+   "prototipa"
+  ],
+  "estudo": "Refaça uma tela de um app conhecido no Figma, com wireframe, protótipo e o porquê de cada escolha.",
+  "exemplo": "Desenhei wireframes e protótipos no Figma para o fluxo de cadastro do aplicativo."
+ },
+ {
+  "nome": "Pesquisa com usuários",
+  "area": "Design",
+  "padroes": [
+   "pesquisa com usuarios",
+   "testes? de usabilidade",
+   "user research",
+   "entrevistas? com usuarios"
+  ],
+  "estudo": "Faça 5 entrevistas curtas com usuários de um app e escreva o que descobriu.",
+  "exemplo": "Conduzi testes de usabilidade com 6 usuários e levei as melhorias para a equipe."
+ },
+ {
+  "nome": "Diagramação",
+  "area": "Design",
+  "padroes": [
+   "diagramac",
+   "\\bindesign\\b",
+   "editoracao"
+  ],
+  "estudo": "Diagrame um folheto ou revista curta no InDesign ou no Canva.",
+  "exemplo": "Diagramei o informativo mensal da empresa no InDesign."
+ },
+ {
+  "nome": "Ilustração",
+  "area": "Design",
+  "padroes": [
+   "ilustrac(?:ao|oes)",
+   "ilustrador",
+   "desenho digital",
+   "\\bprocreate\\b"
+  ],
+  "estudo": "Monte um portfólio com 6 ilustrações no Behance.",
+  "exemplo": "Criei ilustrações para as campanhas das redes sociais."
+ },
+ {
+  "nome": "Motion design",
+  "area": "Design",
+  "padroes": [
+   "motion design",
+   "motion graphics",
+   "after effects",
+   "animac(?:ao|oes) 2d"
+  ],
+  "estudo": "Anime um logotipo ou uma vinheta curta no After Effects.",
+  "exemplo": "Produzi animações curtas em After Effects para os vídeos da marca."
+ },
+ {
+  "nome": "Identidade visual e branding",
+  "area": "Design",
+  "padroes": [
+   "identidade visual",
+   "\\bbranding\\b",
+   "manual de marca",
+   "gestao de marca"
+  ],
+  "estudo": "Crie a identidade visual de um negócio fictício: logo, cores, fontes e aplicações.",
+  "exemplo": "Desenvolvi a identidade visual de um pequeno negócio, com logo, paleta e manual de marca."
+ },
+ {
+  "nome": "E-mail marketing",
+  "area": "Marketing",
+  "padroes": [
+   "e-?mail marketing",
+   "automacao de marketing",
+   "\\bnewsletters?\\b",
+   "mailchimp"
+  ],
+  "estudo": "Monte uma sequência de 3 e-mails e acompanhe abertura e cliques numa ferramenta grátis.",
+  "exemplo": "Criei campanhas de e-mail marketing e acompanhei as taxas de abertura e clique."
+ },
+ {
+  "nome": "Métricas de marketing",
+  "area": "Marketing",
+  "padroes": [
+   "google analytics",
+   "\\bga4\\b",
+   "metricas de (?:marketing|campanhas?)",
+   "taxa de conversao",
+   "\\bctr\\b",
+   "\\broi de campanha"
+  ],
+  "estudo": "Faça o curso grátis do Google Analytics e um relatório de um site seu.",
+  "exemplo": "Acompanhei métricas no Google Analytics e apresentei relatórios mensais de campanhas."
+ },
+ {
+  "nome": "Planejamento de marketing",
+  "area": "Marketing",
+  "padroes": [
+   "planejamento de marketing",
+   "estrategia de marketing",
+   "plano de marketing",
+   "inbound marketing",
+   "funil de vendas"
+  ],
+  "estudo": "Escreva um plano de marketing de uma página para um negócio local.",
+  "exemplo": "Elaborei o plano de marketing trimestral com metas por canal."
+ },
+ {
+  "nome": "Calendário editorial",
+  "area": "Marketing",
+  "padroes": [
+   "calendario editorial",
+   "planejamento de conteudo",
+   "pauta de conteudo",
+   "community manager",
+   "gestao de comunidades?"
+  ],
+  "estudo": "Monte um calendário de um mês de posts para uma marca, com tema e formato.",
+  "exemplo": "Planejei o calendário editorial mensal das redes sociais."
+ },
+ {
+  "nome": "Comunicação institucional",
+  "area": "Marketing",
+  "padroes": [
+   "assessoria de imprensa",
+   "relacoes publicas",
+   "press release",
+   "comunicacao institucional",
+   "comunicacao interna",
+   "endomarketing"
+  ],
+  "estudo": "Escreva um release e um comunicado interno sobre um evento fictício.",
+  "exemplo": "Redigi comunicados internos e releases para a imprensa."
  }
 ]

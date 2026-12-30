@@ -169,6 +169,11 @@ export function linksBusca(termo, { onde = "remoto", uf = "", cidade = "", contr
     links.push({ site: "Nube", url: "https://www.nube.com.br/" });
     links.push({ site: "Agiel", url: "https://www.agiel.com.br/site/vagas" });
   }
+  // Programas de trainee e de estágio de grandes empresas abrem em datas fixas: vale olhar o calendário.
+  if (contrato === "Estágio" || contrato === "Trainee") {
+    links.push({ site: "Programas de trainee e estágio", url: google(`programa de ${contrato === "Trainee" ? "trainee" : "estágio"} inscrições abertas ${new Date().getFullYear()}`) });
+    links.push({ site: "Cia de Estágios", url: "https://www.ciadeestagios.com.br/" });
+  }
   if (contrato === "Jovem aprendiz") {
     const regiao = estado || "";
     links.push({ site: "Senac", url: google(`jovem aprendiz Senac ${regiao} inscrições`.trim()) });
@@ -287,4 +292,55 @@ export function montarCurriculoAjustado({ texto, resumo, resultado, comparador, 
     secoes: saida,
     semTitulos: secoes.length === 0,
   };
+}
+
+// ---------- antes da entrevista ----------
+/** O que pesquisar sobre a empresa, o que deixar pronto e o que perguntar ao recrutador. */
+export function preparoEntrevista({ empresa = "", cargo = "" } = {}) {
+  const e = empresa.trim();
+  const g = (q) => `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+  const links = e ? [
+    { site: "Site da empresa", url: g(`${e} site oficial`), para: "O que vendem, para quem e onde atuam." },
+    { site: "LinkedIn da empresa", url: g(`site:linkedin.com/company ${e}`), para: "Tamanho da equipe, vagas abertas e quem trabalha lá." },
+    { site: "Glassdoor", url: g(`site:glassdoor.com.br ${e} entrevista`), para: "Perguntas que já fizeram em entrevistas e avaliação de quem trabalhou lá." },
+    { site: "Reclame Aqui", url: g(`site:reclameaqui.com.br ${e}`), para: "Como os clientes veem a empresa: bom para mostrar que você pesquisou." },
+    { site: "Notícias recentes", url: `https://news.google.com/search?q=${encodeURIComponent(e)}&hl=pt-BR&gl=BR&ceid=BR:pt-419`, para: "Uma novidade recente para comentar na conversa." },
+  ] : [];
+  const checklist = [
+    "Li a vaga de novo e marquei os 3 requisitos que mais aparecem",
+    "Separei 2 exemplos meus no formato situação, o que eu fiz e resultado",
+    e ? `Sei explicar em uma frase o que a ${e} faz` : "Sei explicar em uma frase o que a empresa faz",
+    "Tenho minha pretensão salarial pronta (veja a ferramenta Proposta)",
+    "Testei câmera, microfone e internet, ou sei o endereço e o horário, se for presencial",
+    "Preparei 2 perguntas para fazer no fim",
+  ];
+  const perguntas = [
+    `Como é um dia normal de quem trabalha como ${cargo.trim() || "esse cargo"}?`,
+    "O que vocês esperam que eu entregue nos primeiros três meses?",
+    "Com quem eu vou trabalhar no dia a dia e quantas pessoas tem a equipe?",
+    "Qual é o maior desafio da área hoje?",
+    "Quais são as próximas etapas do processo e quando devo ter retorno?",
+  ];
+  return { links, checklist, perguntas };
+}
+
+// ---------- cultura e benefícios da vaga ----------
+const TITULO_CULTURA = /^(nossa cultura|cultura|nossos valores|valores|sobre (?:a empresa|nos|o time)|quem somos|missao|nosso proposito|proposito|about us|our culture|our values)\b/;
+const TITULO_BENEFICIOS = /^(beneficios|o que oferecemos|oferecemos|vantagens|benefits|perks|what we offer)\b/;
+const PARECE_TITULO = /^[^.!?]{2,60}:?\s*$/;
+
+/** Junta o que a vaga conta da empresa (cultura, valores) e os benefícios, para ler antes de se candidatar. */
+export function culturaDaVaga(texto = "") {
+  const saida = { cultura: [], beneficios: [] };
+  let alvo = null;
+  for (const bruta of (texto || "").split(/\r?\n/)) {
+    const linha = bruta.trim();
+    if (!linha) continue;
+    const limpa = normalizar(linha.replace(/[:#*]/g, "").trim());
+    if (PARECE_TITULO.test(linha) && TITULO_CULTURA.test(limpa)) { alvo = "cultura"; continue; }
+    if (PARECE_TITULO.test(linha) && TITULO_BENEFICIOS.test(limpa)) { alvo = "beneficios"; continue; }
+    if (alvo && PARECE_TITULO.test(linha) && !/^[-•*]/.test(linha) && linha.length < 40 && /:$|^[A-ZÀ-Ú][^a-z]*$|^[A-ZÀ-Ú][a-zà-ú]+(?:\s[a-zà-ú]+){0,3}$/.test(linha)) { alvo = null; continue; }
+    if (alvo && saida[alvo].length < 6) saida[alvo].push(linha.replace(/^[-•*]\s*/, ""));
+  }
+  return saida;
 }

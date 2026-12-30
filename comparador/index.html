@@ -104,12 +104,14 @@
         </div>
       </details>
 
+      <label class="marcar so-testar"><input type="checkbox" id="so-testar"> Só testar, sem salvar nada no aparelho</label>
       <button id="analisar" class="botao-principal">Comparar</button>
       <p class="privacidade" id="privacidade">A comparação é feita no seu aparelho. Nenhum texto é enviado para a internet.</p>
     </section>
 
     <!-- Resultado -->
     <section id="tela-resultado" class="tela" hidden>
+      <div id="aviso-teste" class="aviso-teste" hidden></div>
       <div class="cartao placar">
         <div class="anel" id="anel" style="--p:0">
           <span id="pct-obr">0%</span>
@@ -128,6 +130,7 @@
       <div class="cartao" id="cartao-dados">
         <h2>Dados da vaga</h2>
         <div class="dados" id="dados-vaga"></div>
+        <div id="dados-cultura" class="dados-cultura" hidden></div>
         <p class="dica" id="dados-alerta" hidden></p>
       </div>
 
@@ -163,6 +166,7 @@
         <button class="botao-principal" id="candidatar">Candidatar-se passo a passo</button>
         <p class="dica" id="candidatar-dica">Currículo, link da vaga, conta na plataforma, respostas do formulário e mensagem ao recrutador, em ordem.</p>
         <div class="status" id="status" role="radiogroup" aria-label="Situação da candidatura"></div>
+        <div id="linha-tempo" hidden></div>
         <div class="linha-datas">
           <label class="campo">Inscrições até
             <input type="date" id="prazo">

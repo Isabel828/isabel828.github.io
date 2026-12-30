@@ -721,3 +721,41 @@ body.com-folha { overflow: hidden; }
 .tabela-proposta tr:last-child th, .tabela-proposta tr:nth-last-child(2) th { font-weight: 700; }
 .tabela-proposta td span { display: block; }
 .tabela-proposta td .detalhe { white-space: nowrap; font-size: .8rem; color: var(--texto-2); }
+.linha-tempo { list-style: none; margin: 6px 0 0; padding: 0 0 0 4px; }
+.linha-tempo li { position: relative; padding: 0 0 12px 22px; display: grid; gap: 1px; }
+.linha-tempo li::before { content: ""; position: absolute; left: 4px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--verde); }
+.linha-tempo li::after { content: ""; position: absolute; left: 8.5px; top: 18px; bottom: 0; width: 1px; background: var(--borda); }
+.linha-tempo li:last-child::after { display: none; }
+.linha-tempo li.falta::before { background: transparent; border: 2px dashed var(--texto-2); width: 6px; height: 6px; }
+.linha-tempo .lt-data { font-size: .8rem; color: var(--texto-2); }
+.linha-tempo li.falta .lt-texto { color: var(--texto-2); }
+.preparo { border: 1px solid var(--borda); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; background: var(--superficie); }
+.preparo summary { font-weight: 700; cursor: pointer; }
+.lista-links { margin: 4px 0 8px; padding-left: 18px; display: grid; gap: 6px; }
+.checklist-marcar { display: grid; gap: 6px; margin: 4px 0 8px; }
+.checklist-marcar .marcar { display: flex; gap: 8px; align-items: flex-start; }
+.checklist-marcar input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
+.perguntas-fazer { margin: 4px 0; padding-left: 20px; display: grid; gap: 4px; }
+.dicas-sistema { margin: 8px 0; }
+.dicas-sistema summary { font-weight: 700; cursor: pointer; }
+.dados-rapidos { margin: 8px 0 12px; }
+.chips-copiar { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-copiar { display: grid; text-align: left; gap: 1px; border: 1px solid var(--borda); background: var(--superficie); border-radius: 10px; padding: 6px 10px; cursor: pointer; max-width: 100%; color: var(--texto); font: inherit; }
+.chip-copiar .rotulo { font-size: .72rem; color: var(--texto-2); }
+.chip-copiar .valor { font-size: .88rem; overflow-wrap: anywhere; }
+.chip-copiar:hover, .chip-copiar:focus-visible { border-color: var(--petroleo); }
+.par-perfil { border: 0; padding: 0; margin: 0 0 8px; display: grid; gap: 4px; grid-template-columns: 1fr 1fr; }
+.opcao-perfil { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--borda); border-radius: 10px; padding: 8px; cursor: pointer; font-size: .9rem; }
+.opcao-perfil input { margin-top: 3px; flex: none; }
+.opcao-perfil:has(input:checked) { border-color: var(--petroleo); background: var(--petroleo-claro); }
+@media (max-width: 480px) { .par-perfil { grid-template-columns: 1fr; } }
+.so-testar { display: flex; gap: 8px; align-items: center; margin: 4px 0 10px; font-size: .92rem; }
+.so-testar input { width: 18px; height: 18px; }
+.aviso-teste { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; border: 1px dashed var(--texto-2); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+.salario-dia { font-weight: 700; color: var(--verde-texto); font-size: .9rem; }
+.aceita-dia { font-size: .82rem; color: var(--texto-2); }
+.etiquetas.pedidas { margin-top: 4px; }
+.etiqueta.suave { background: transparent; border: 1px solid var(--borda); color: var(--texto-2); }
+.dados-cultura { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 10px; }
+.bloco-cultura ul { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 3px; font-size: .92rem; }
+.aviso-teste[hidden], .dados-cultura[hidden] { display: none; }

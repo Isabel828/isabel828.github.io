@@ -218,5 +218,20 @@
     "topico": "vagas-do-dia-vxc",
     "maximo": 5,
     "_como_usar": "Aviso grátis no celular: instale o app ntfy e assine o tópico. O robô manda um aviso por dia quando aparecem vagas novas."
+  },
+  "weworkremotely": {
+    "ativo": true,
+    "maximo": 25,
+    "termos": [
+      "data",
+      "analyst",
+      "python",
+      "sql",
+      "power bi",
+      "developer",
+      "support",
+      "designer",
+      "marketing"
+    ]
   }
 }
