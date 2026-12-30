@@ -1,6 +1,6 @@
 // Especialista em currículo: identifica o sistema de recrutamento (ATS) da vaga,
 // confere se o currículo está fácil de ler por esses sistemas e liga vagas parecidas.
-import { normalizar } from "./motor.js";
+import { normalizar, extrairDados } from "./motor.js";
 import { separarSecoes } from "./textos.js";
 
 const DICAS_GERAIS = [
@@ -54,6 +54,11 @@ const SISTEMAS = [
     "Na Super Estágios, cadastro incompleto costuma ser eliminado: preencha curso, semestre, horário e endereço.",
     "Em estágios de órgãos públicos, a seleção costuma ter prova online: confira o edital da vaga.",
   ] },
+  { nome: "Quickin", dominios: ["quickin.io"], texto: /\bquickin\b/, dicas: ["Na Quickin, o formulário da vaga traz perguntas de triagem: responda com as palavras da vaga e anexe o PDF ajustado."] },
+  { nome: "Teamtailor", dominios: ["teamtailor.com"], texto: /\bteamtailor\b/, dicas: ["Nas páginas da Teamtailor, a candidatura é feita no próprio site da empresa: anexe o PDF e preencha o LinkedIn, que o recrutador costuma abrir."] },
+  { nome: "SmartRecruiters", dominios: ["smartrecruiters.com"], texto: /\bsmartrecruiters\b/, dicas: ["A SmartRecruiters lê o PDF e preenche campos sozinha: confira experiência e formação que ela puxou antes de enviar."] },
+  { nome: "Workable", dominios: ["workable.com"], texto: /\bworkable\b/, dicas: ["Na Workable, o PDF é lido e vira um perfil: use títulos padrão (Experiência, Formação) para os campos saírem certos."] },
+  { nome: "Breezy", dominios: ["breezy.hr"], texto: /\bbreezy\s?hr\b/, dicas: ["Na Breezy, a candidatura é curta: o PDF e as perguntas da vaga são o que o recrutador lê primeiro."] },
   { nome: "Empregare", dominios: ["empregare.com"], texto: /\bempregare\b/, dicas: ["Na Empregare (usada pelo Sicoob e outras empresas), o currículo cadastrado no portal é o que o recrutador vê: preencha experiências, formação e cidade com as mesmas palavras da vaga e anexe o PDF ajustado."] },
   { nome: "Radar Vagas SLZ", dominios: ["radarvagasslz.app"], texto: /\bradar\s*vagas\s*slz\b/, dicas: ["O Radar Vagas SLZ divulga a vaga, mas a candidatura é pelo canal da empresa que aparece na página (e-mail, WhatsApp ou link). Envie o currículo ajustado por esse canal.", "O Radar diz que nunca cobra para candidatura: desconfie de qualquer pedido de pagamento."] },
   { nome: "Agiel", dominios: ["agiel.com.br"], texto: /\bagiel\b/, dicas: ["Na Agiel, cadastre o currículo de estudante no site antes de se candidatar: a agência indica pelo cadastro."] },
@@ -62,6 +67,8 @@ const SISTEMAS = [
     "Atualize o Currículo Lattes antes de se inscrever: a maioria das bolsas avalia o Lattes.",
   ] },
   { nome: "Senac", dominios: ["senac.br"], texto: null, dicas: ["Os processos seletivos do Senac saem em edital no site do Senac do seu estado: confira requisitos, prazos e etapas lá."] },
+  // Portal de carreiras da própria empresa (o último a conferir: só quando nenhum sistema conhecido aparece).
+  { nome: "página de carreiras da empresa", dominios: ["carreiras.", "careers.", "trabalheconosco", "trabalhe-conosco", "vagas.", "jobs."], texto: null, dicas: ["A vaga está no site da própria empresa: guarde este link, porque muitas empresas só anunciam aqui.", "Leia a página Sobre e os valores da empresa antes de enviar, e use as mesmas palavras no resumo do currículo."] },
 ];
 
 /**
@@ -80,6 +87,7 @@ const CONTAS = {
   InHire: { entrar: null, criar: null, passo: "Na InHire não precisa criar conta: abra a vaga, toque em se candidatar e preencha o formulário com o seu PDF. Fique de olho no e-mail, porque a próxima etapa costuma ser uma entrevista por WhatsApp em áudio." },
   IEL: { entrar: "https://www.ielcarreiras.com.br/", criar: "https://www.ielcarreiras.com.br/", passo: "No IEL Carreiras, entre ou faça o cadastro de estudante com curso, período, turno e cidade. Depois, candidate-se pelo código da vaga." },
   "Super Estágios": { entrar: "https://www.superestagios.com.br/", criar: "https://www.superestagios.com.br/", passo: "Na Super Estágios, entre ou faça o cadastro de estudante completo (curso, semestre, horário e endereço): cadastro incompleto é eliminado." },
+  "página de carreiras da empresa": { entrar: null, criar: null, passo: "Na página de carreiras da empresa, abra a vaga e siga o botão de candidatura. Se pedir cadastro, use o mesmo e-mail do currículo." },
   Empregare: { entrar: null, criar: null, passo: "Na Empregare, abra a vaga e toque em Candidatar-se: dá para entrar, cadastrar o currículo ou continuar pelo WhatsApp com o QR Code. No Sicoob, as vagas de todas as cooperativas ficam em sicoob.empregare.com." },
   "Radar Vagas SLZ": { entrar: null, criar: null, passo: "No Radar Vagas SLZ não precisa de conta para ver a vaga: abra a página e use o contato da empresa (e-mail, WhatsApp ou link) para enviar o currículo." },
   Agiel: { entrar: "https://www.agiel.com.br/site/entrar", criar: "https://www.agiel.com.br/site/cadastro-de-curriculo", passo: "Na Agiel, entre ou cadastre o currículo de estudante. Depois, veja as vagas em Novas vagas e candidate-se." },
@@ -215,6 +223,23 @@ export function separarVagas(texto) {
  * Vagas do dia: compara cada vaga com todos os currículos salvos e ordena pela melhor aderência.
  * A descrição que vem das fontes costuma ser um trecho, então a nota é uma estimativa.
  */
+/** Vaga remota que aceita gente do Brasil: o robô marca, ou o local diz que vale para o mundo ou a América Latina. */
+export function aceitaBrasil(v) {
+  if (!v?.remoto) return true;
+  if (typeof v.aceitaBrasil === "boolean") return v.aceitaBrasil;
+  return /brasil|brazil|latam|latin america|am[eé]rica latina|south america|americas|anywhere|worldwide|qualquer lugar|global/i.test(`${v.local || ""}`);
+}
+
+/** Salário que o robô trouxe ou que aparece no texto da vaga. */
+export function salarioDaVaga(v) {
+  if (v?.salario?.minimo || v?.salario?.maximo) {
+    const minimo = Math.round(v.salario.minimo || v.salario.maximo);
+    const maximo = Math.round(v.salario.maximo || v.salario.minimo);
+    return { minimo, maximo, estimado: Boolean(v.salario.estimado) };
+  }
+  return extrairDados(`${v?.titulo || ""}\n${v?.descricao || ""}`).salario;
+}
+
 export function ranquearVagas(vagas, curriculos, comparador, { ocultas = [], jaComparadas = [] } = {}) {
   const esconder = new Set(ocultas);
   const links = new Set(jaComparadas.filter(Boolean));

@@ -42,7 +42,15 @@ export const curriculos = () => guardar.ler(K.curriculos, []);
 export const historico = () => guardar.ler(K.historico, []);
 
 export function salvarRegistro(registro) {
+  // Vaga do modo "Só testar": fica só na memória até a pessoa pedir para salvar.
+  if (registro?.temporario) return;
   registro.atualizado = new Date().toISOString();
+  // Cada mudança de situação fica guardada com a data, para a linha do tempo da candidatura.
+  if (registro.status) {
+    const etapas = Array.isArray(registro.etapas) ? registro.etapas : [];
+    if (etapas.at(-1)?.status !== registro.status) etapas.push({ status: registro.status, data: registro.statusData || hoje() });
+    registro.etapas = etapas;
+  }
   const lista = historico();
   const i = lista.findIndex((h) => h.id === registro.id);
   if (i >= 0) lista[i] = registro; else lista.unshift(registro);

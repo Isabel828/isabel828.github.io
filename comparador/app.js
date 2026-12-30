@@ -6,16 +6,17 @@ import { abrirBoasVindas } from "./boasvindas.js";
 import { iniciarMontagem } from "./guiado.js";
 import { revisarLinhas, aplicarNaLinha } from "./revisao.js";
 import { calcularClt, calcularPj, faturamentoParaEmpatar, TABELAS } from "./propostas.js";
+import { PERGUNTAS_PERFIL, resultadoPerfil } from "./perfilteste.js";
 import { diagnosticar, MINIMO, DIAS_SEM_RESPOSTA } from "./diagnostico.js";
 import { Comparador, tituloDaVaga, extrairDados, compararSalario, montarResumo, normalizar } from "./motor.js";
 import { analisarComIA, escreverComIA, conferirCarta, perguntasComIA, avaliarRespostaComIA, traduzirCurriculoComIA, MODELOS_PADRAO } from "./ia.js";
 import { curriculoDocx, cartaDocx, TIPO_DOCX } from "./docx.js";
 import { fonteDe, lembretesDe, quandoFalta, gerarICS, eventosDe, painelDaBusca, avaliarResposta, juntarListas, somarDias, competenciasEmIngles, diasSemAtualizar } from "./extras.js";
-import { PERGUNTAS_FORMULARIO, respostasModelo, preencherResposta, empresaDaVaga, faixaSalarial, textoPretensao, mensagemAcompanhamento, mensagemAgradecimento, revisarTexto, idiomaDaVaga, inserirNaSecao, pedeCarta, retornosPendentes, textoParaPerfil, padronizarTitulos, limparFormatacao, inserirResumo, linhaDeExperiencia, adicionarCompetencia } from "./candidatura.js";
+import { PERGUNTAS_FORMULARIO, respostasModelo, preencherResposta, empresaDaVaga, faixaSalarial, textoPretensao, mensagemAcompanhamento, mensagemAgradecimento, revisarTexto, idiomaDaVaga, inserirNaSecao, pedeCarta, retornosPendentes, textoParaPerfil, linhaDoTempo, dadosDeContato, padronizarTitulos, limparFormatacao, inserirResumo, linhaDeExperiencia, adicionarCompetencia } from "./candidatura.js";
 import { sinaisDeGolpe, extrairCnpj, cnpjValido, consultarCnpj } from "./confianca.js";
 import { montarPdf, MODELOS, CORES, ESTILO_PADRAO, tituloNoIdioma } from "./pdf.js";
-import { detectarATS, verificarCurriculoATS, vagasSemelhantes, resumoReaproveitado, separarVagas, ranquearVagas, SIMBOLOS } from "./ats.js";
-import { nomeDoCurriculo, montarMensagem, montarCarta, perguntasEntrevista, agregarMercado, linksBusca, montarCurriculoAjustado, separarSecoes, UFS, TIPOS_OPORTUNIDADE, ESCOLARIDADES_BUSCA, modoIniciante, VAGA_INICIANTE } from "./textos.js";
+import { detectarATS, verificarCurriculoATS, vagasSemelhantes, resumoReaproveitado, separarVagas, ranquearVagas, SIMBOLOS, aceitaBrasil, salarioDaVaga } from "./ats.js";
+import { nomeDoCurriculo, montarMensagem, montarCarta, perguntasEntrevista, agregarMercado, linksBusca, montarCurriculoAjustado, separarSecoes, UFS, TIPOS_OPORTUNIDADE, ESCOLARIDADES_BUSCA, modoIniciante, VAGA_INICIANTE, preparoEntrevista, culturaDaVaga } from "./textos.js";
 
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168";
 const JSPDF = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
@@ -99,7 +100,7 @@ function salvarCurriculoAtual() {
   desenharSeletor();
   return cv;
 }
-$("curriculo").addEventListener("change", salvarCurriculoAtual);
+$("curriculo").addEventListener("change", () => { if (!$("so-testar").checked) salvarCurriculoAtual(); });
 $("revisar-cv").addEventListener("click", desenharRevisao);
 function desenharRevisao() {
   const caixa = $("revisao-cv");
@@ -384,6 +385,8 @@ function novoRegistro(vaga, cv, link = "") {
     prazo: anterior?.prazo || "",
     entrevista: anterior?.entrevista || "",
     candidatouEm: anterior?.candidatouEm || "",
+    etapas: anterior?.etapas,
+    perguntouRetorno: anterior?.perguntouRetorno,
     publicada: anterior?.publicada || "",
     fonte: anterior?.fonte || "",
     atualizado: new Date().toISOString(),
@@ -408,10 +411,14 @@ $("analisar").addEventListener("click", () => {
   }
   const vaga = $("vaga").value.trim();
   if (vaga.length < 40) { avisar("Cole o texto completo da vaga"); $("vaga").focus(); return; }
-  const cv = salvarCurriculoAtual();
+  // Só testar: compara sem guardar o currículo nem a vaga no aparelho.
+  const soTestar = $("so-testar").checked;
+  const textoCv = $("curriculo").value.trim();
+  const cv = soTestar ? (textoCv.length >= 40 ? { id: "teste", nome: "Teste", texto: textoCv } : null) : salvarCurriculoAtual();
   if (!cv) { avisar("Envie ou cole o seu currículo"); $("curriculo").focus(); return; }
   const registro = novoRegistro(vaga, cv, $("link").value.trim());
-  salvarRegistro(registro);
+  if (soTestar) registro.temporario = true;
+  else salvarRegistro(registro);
   abrirResultado(registro);
   const a = ajustes();
   if (a.iaAtiva && a.chave) rodarIA(registro, cv.texto);
@@ -550,6 +557,19 @@ function desenharDados(registro) {
   bloco("Escolaridade", d.escolaridade?.length ? d.escolaridade.join(" / ") : "Não informada", d.escolaridade?.length ? "" : "fraco");
   if (d.tipo && d.tipo !== "Emprego") bloco("Tipo", d.tipo, "bom");
   if (d.cargaHoraria) bloco("Carga horária", d.cargaHoraria);
+  // O que a vaga conta da empresa e os benefícios: ajuda a ver se combina com você antes de se candidatar.
+  const cultura = culturaDaVaga(registro.vaga || "");
+  const caixaCultura = $("dados-cultura");
+  caixaCultura.replaceChildren();
+  caixaCultura.hidden = !cultura.cultura.length && !cultura.beneficios.length;
+  for (const [chave, titulo] of [["cultura", "Sobre a empresa e a cultura"], ["beneficios", "Benefícios"]]) {
+    if (!cultura[chave].length) continue;
+    const bloco2 = el("div", "bloco-cultura");
+    const ul = el("ul");
+    for (const t of cultura[chave]) ul.append(el("li", null, t));
+    bloco2.append(el("h3", "subtitulo", titulo), ul);
+    caixaCultura.append(bloco2);
+  }
   const alerta = $("dados-alerta");
   const dicas = [];
   if (d.alerta) dicas.push(d.alerta);
@@ -612,7 +632,7 @@ function desenharATS(registro) {
   const nome = $("ats-nome");
   nome.textContent = ats.nome ? ats.nome : "Sistema não identificado";
   nome.classList.toggle("fraco", !ats.nome);
-  $("ats-dicas-titulo").textContent = ats.nome ? `Dicas para a ${ats.nome === "LinkedIn" || ats.nome === "Gupy" ? "" : "plataforma "}${ats.nome}` : "Dicas para sistemas de recrutamento";
+  $("ats-dicas-titulo").textContent = ats.nome ? `Dicas para a ${ats.nome === "LinkedIn" || ats.nome === "Gupy" || ats.nome.startsWith("página") ? "" : "plataforma "}${ats.nome}` : "Dicas para sistemas de recrutamento";
   $("ats-dicas").replaceChildren(...ats.dicas.map((d) => el("li", null, d)));
   const check = verificarCurriculoATS(textoDoCv(registro), registro.resultado);
   const anel = $("ats-anel");
@@ -797,6 +817,41 @@ $("barra-candidatar").addEventListener("click", () => atual && abrirCandidatura(
 $("barra-ajustar").addEventListener("click", () => atual && abrirAjusteIA(atual, depsAssistente(atual)));
 
 
+function desenharAvisoTeste(registro) {
+  const caixa = $("aviso-teste");
+  caixa.hidden = !registro.temporario;
+  caixa.replaceChildren();
+  if (!registro.temporario) return;
+  const salvar = el("button", "botao-secundario pequeno", "Salvar esta vaga e o currículo");
+  salvar.addEventListener("click", () => {
+    $("so-testar").checked = false;
+    const cv = salvarCurriculoAtual();
+    if (!cv) { avisar("Cole o currículo de novo para salvar"); return; }
+    delete registro.temporario;
+    registro.cvId = cv.id; registro.cvNome = cv.nome;
+    salvarRegistro(registro);
+    desenharAvisoTeste(registro);
+    atualizarContador();
+    avisar("Vaga e currículo salvos");
+  });
+  caixa.append(el("span", null, "Modo teste: nada foi salvo no aparelho."), salvar);
+}
+
+function desenharLinhaDoTempo(registro) {
+  const caixa = $("linha-tempo");
+  if (!caixa) return;
+  const itens = linhaDoTempo(registro, hoje());
+  caixa.replaceChildren();
+  caixa.hidden = itens.length < 2;
+  const ol = el("ol", "linha-tempo");
+  for (const i of itens) {
+    const li = el("li", i.feito ? "feito" : "falta");
+    li.append(el("span", "lt-data", dataCurta(i.data)), el("span", "lt-texto", i.texto));
+    ol.append(li);
+  }
+  caixa.append(el("h3", "subtitulo", "Linha do tempo"), ol);
+}
+
 function desenharCandidatura(registro) {
   const caixa = $("status");
   caixa.replaceChildren();
@@ -821,6 +876,7 @@ function desenharCandidatura(registro) {
     caixa.append(b);
   }
   desenharMensagensCandidatura(registro);
+  desenharLinhaDoTempo(registro);
   $("retorno").value = registro.retorno || "";
   $("prazo").value = registro.prazo || "";
   $("entrevista").value = registro.entrevista || "";
@@ -898,6 +954,7 @@ function desenharCvs(registro) {
 
 function abrirResultado(registro) {
   atual = registro;
+  desenharAvisoTeste(registro);
   const r = registro.resultado;
   document.querySelector('.aba[data-tela="resultado"]').disabled = false;
 
@@ -1357,9 +1414,9 @@ async function desenharVagasDoDia() {
   const perfilAtual = ajustes().perfil || {};
   const cidade = (perfilAtual.ondePresencial || "cidade") === "cidade" && perfilAtual.modalidade !== "remoto" ? perfilAtual.cidade || "" : "";
   const naCidade = (v) => Boolean(cidade) && !v.remoto && normalizar(`${v.local || ""} ${v.titulo} ${v.descricao || ""}`).includes(normalizar(cidade));
-  const filtros = [["todas", "Todas"], ["compativeis", "70% ou mais"], ...(cidade ? [["cidade", `Em ${cidade}`]] : []), ["iniciante", "Sem experiência"], ["remotas", "Remotas"], ["locais", "No Brasil"]];
+  const filtros = [["todas", "Todas"], ["compativeis", "70% ou mais"], ...(cidade ? [["cidade", `Em ${cidade}`]] : []), ["iniciante", "Sem experiência"], ["remotas", "Remotas"], ["aceitaBrasil", "Remotas que aceitam o Brasil"], ["locais", "No Brasil"]];
   const editais = (dados.editais || []).filter((e) => !ocultas.includes(e.id));
-  const passaEm = (id, v) => id === "todas" || (id === "compativeis" ? (v.nota ?? 0) >= 70 : id === "cidade" ? naCidade(v) : id === "iniciante" ? VAGA_INICIANTE.test(`${v.titulo} ${v.descricao || ""}`) : id === "remotas" ? v.remoto : !v.remoto);
+  const passaEm = (id, v) => id === "todas" || (id === "compativeis" ? (v.nota ?? 0) >= 70 : id === "cidade" ? naCidade(v) : id === "iniciante" ? VAGA_INICIANTE.test(`${v.titulo} ${v.descricao || ""}`) : id === "aceitaBrasil" ? v.remoto && aceitaBrasil(v) : id === "remotas" ? v.remoto : !v.remoto);
   if (filtroDia === "cidade" && !cidade) filtroDia = "todas";
   const passa = (v) => passaEm(filtroDia, v);
   for (const [id, nome] of filtros) {
@@ -1390,6 +1447,11 @@ async function desenharVagasDoDia() {
     texto.append(info);
     const prazoV = v.ia?.prazo || v.prazo;
     if (prazoV) texto.append(el("div", "prazo-dia", `Inscrições até ${dataCurta(prazoV)}`));
+    const sal = salarioDaVaga(v);
+    if (sal) texto.append(el("div", "salario-dia", sal.minimo === sal.maximo ? real(sal.minimo) : `${real(sal.minimo)} a ${real(sal.maximo)}${sal.estimado ? " (estimado)" : ""}`));
+    if (v.remoto && aceitaBrasil(v) && !/brasil|brazil/i.test(v.local || "")) texto.append(el("div", "aceita-dia", "Aceita candidatos do Brasil"));
+    const pedidas = [...comparador.encontrar(v.texto)].slice(0, 6);
+    if (pedidas.length) { const c = el("div", "etiquetas pedidas"); c.setAttribute("aria-label", "O que a vaga pede"); for (const t of pedidas) c.append(el("span", "etiqueta suave", t)); texto.append(c); }
     if (v.ia?.resumo) texto.append(el("p", "resumo-dia", v.ia.resumo));
     const etiquetasDia = [v.ia?.tipo && v.ia.tipo !== "Emprego" ? v.ia.tipo : "", v.ia?.escolaridade || "", v.ia?.modalidade || ""].filter(Boolean);
     if (etiquetasDia.length) { const c = el("div", "etiquetas"); for (const t of etiquetasDia) c.append(el("span", "etiqueta", t)); texto.append(c); }
@@ -1781,11 +1843,23 @@ function abrirFerramenta(tipo) {
     for (const m of MODELOS) {
       const c = el("button", `cartao-modelo ${modeloAtual() === m.id ? "ativo" : ""}`);
       const img = el("img"); img.src = `modelos/${m.id}.png`; img.alt = `Modelo ${m.nome}`; img.loading = "lazy";
-      c.append(img, el("span", null, m.nome));
+      c.append(img, el("span", null, m.nome), el("span", `leitura leitura-${m.ats === "bom" ? "bom" : "otimo"}`, `ATS: ${m.ats}`));
+      c.title = m.ats === "bom" ? "Duas colunas: a maioria dos sistemas lê bem, alguns misturam a ordem. Para Gupy, prefira os de uma coluna." : "Uma coluna: leitura segura pelos sistemas de recrutamento.";
       c.addEventListener("click", () => { salvarAjustes({ modelo_cv: m.id }); abrirFerramenta("pdf"); });
       escolha.append(c);
     }
     painel.append(el("p", "rotulo-campo", "Modelo (fica salvo para os próximos)"), escolha);
+    const deteccao = detectarATS(reg.link, reg.vaga);
+    const sistema = deteccao.nome;
+    if (sistema && deteccao.dicas.length) {
+      const dicas = el("details", "dicas-sistema");
+      dicas.append(el("summary", null, `Como a ${sistema} lê o currículo`));
+      const ul = el("ul", "lista-dicas");
+      for (const d of deteccao.dicas) ul.append(el("li", null, d));
+      dicas.append(ul);
+      painel.append(dicas);
+    }
+    if (sistema && MODELOS.find((m) => m.id === modeloAtual())?.ats === "bom") painel.append(el("p", "aviso", `Esta vaga é pela ${sistema}. O modelo escolhido tem duas colunas; para o sistema ler na ordem certa, prefira Destaque, Moderno, Elegante ou ATS simples.`));
     if (inicianteNaVaga(reg, cv)) painel.append(el("p", "dica", "Modo estágio e primeiro emprego: Formação, Projetos e Cursos aparecem antes da Experiência, porque é o que mais conta agora."));
     const caixaPrevia = el("div", "previa");
     const chaveResumo = chaveResumoIdioma(ingles ? idiomaCv : "pt");
@@ -1849,6 +1923,27 @@ function abrirFerramenta(tipo) {
     else caixaFaixa.append(el("span", null, ajustes().referencia ? `Pretensão a partir do seu salário de referência (${real(ajustes().referencia)}). Quanto mais vagas com salário você comparar, melhor a faixa.` : "Ainda não há vagas com salário suficientes para sugerir uma faixa. Coloque seu salário de referência em Ajustes."));
     painel.append(caixaFaixa);
     const dadosVaga = { cargo: reg.titulo, empresa: inEmpresa.value.trim(), pretensao };
+    // Campos curtos que todo formulário pede: um toque copia, e você cola no site da vaga.
+    const rapidos = dadosDeContato(cv);
+    if (rapidos.length) {
+      const caixa = el("div", "dados-rapidos");
+      caixa.append(el("p", "rotulo-campo", "Toque para copiar e cole no formulário da vaga"));
+      const linha = el("div", "chips-copiar");
+      for (const d of rapidos) {
+        const b = el("button", "chip-copiar");
+        b.append(el("span", "rotulo", d.rotulo), el("span", "valor", d.valor));
+        b.addEventListener("click", () => copiar(d.valor, `${d.rotulo} copiado`));
+        linha.append(b);
+      }
+      caixa.append(linha);
+      painel.append(caixa);
+    }
+    const copiarTodas = el("button", "botao-secundario pequeno", "Copiar todas as respostas");
+    copiarTodas.addEventListener("click", () => {
+      const texto = PERGUNTAS_FORMULARIO.map((q) => `${q.pergunta}\n${preencherResposta(salvas[q.id] ?? modelos[q.id], dadosVaga)}`).join("\n\n");
+      copiar(texto, "Respostas copiadas: cole num bloco de notas e vá pegando cada uma");
+    });
+    painel.append(copiarTodas);
     for (const q of PERGUNTAS_FORMULARIO) {
       const bloco = el("details", "pergunta");
       bloco.append(el("summary", null, q.pergunta));
@@ -1931,6 +2026,8 @@ function abrirFerramenta(tipo) {
   // entrevista
   const perguntas = reg.perguntasIA || perguntasEntrevista({ ...base, iniciante: inicianteNaVaga(reg, cv) });
   const respostas = reg.respostas || {};
+  desenharPreparo(painel, reg);
+  desenharTestePerfil(painel);
   const simulado = el("button", "botao-principal pequeno", "Começar simulado (2 min por pergunta)");
   simulado.addEventListener("click", () => abrirSimulado(reg, perguntas, () => abrirFerramenta("entrevista")));
   painel.append(simulado);
@@ -2538,4 +2635,76 @@ function desenharProposta(painel, reg) {
     saida.append(el("p", "dica", `Para empatar com essa CLT, a nota PJ precisa ser de pelo menos ${real(empate)} por mês. Lembre que na PJ não há seguro-desemprego, multa do FGTS nem licença paga.`));
   }
   calcular();
+}
+
+// ---------- antes da entrevista ----------
+function desenharPreparo(painel, reg) {
+  const empresa = reg.empresa || reg.dados?.empresa || empresaDaVaga(reg.vaga || "") || "";
+  const p = preparoEntrevista({ empresa, cargo: reg.titulo || "" });
+  const caixa = el("details", "preparo");
+  caixa.open = !reg.preparo || Object.values(reg.preparo).filter(Boolean).length < p.checklist.length;
+  caixa.append(el("summary", null, "Antes da entrevista"));
+  if (p.links.length) {
+    caixa.append(el("p", "rotulo-campo", `Pesquise a ${empresa}`));
+    const ul = el("ul", "lista-links");
+    for (const l of p.links) {
+      const li = el("li");
+      const a = el("a", null, l.site); a.href = l.url; a.target = "_blank"; a.rel = "noopener";
+      li.append(a, el("span", "dica", ` ${l.para}`));
+      ul.append(li);
+    }
+    caixa.append(ul);
+  } else caixa.append(el("p", "dica", "Escreva o nome da empresa na carta de apresentação para ver os links de pesquisa sobre ela."));
+  caixa.append(el("p", "rotulo-campo", "Deixe pronto"));
+  const lista = el("div", "checklist-marcar");
+  p.checklist.forEach((t, i) => {
+    const rotulo = el("label", "marcar");
+    const caixaMarcar = el("input"); caixaMarcar.type = "checkbox"; caixaMarcar.checked = Boolean(reg.preparo?.[i]);
+    caixaMarcar.addEventListener("change", () => { reg.preparo = { ...(reg.preparo || {}), [i]: caixaMarcar.checked }; salvarRegistro(reg); });
+    rotulo.append(caixaMarcar, el("span", null, t));
+    lista.append(rotulo);
+  });
+  caixa.append(lista, el("p", "rotulo-campo", "Perguntas para fazer no fim"));
+  const ol = el("ol", "perguntas-fazer");
+  for (const q of p.perguntas) ol.append(el("li", null, q));
+  const copiarQ = el("button", "link", "Copiar perguntas");
+  copiarQ.addEventListener("click", () => copiar(p.perguntas.join("\n"), "Perguntas copiadas"));
+  caixa.append(ol, copiarQ);
+  painel.append(caixa);
+}
+
+// ---------- teste rápido do jeito de trabalhar ----------
+function desenharTestePerfil(painel) {
+  const caixa = el("details", "preparo teste-perfil");
+  caixa.append(el("summary", null, "Como você se descreve? Teste rápido de 1 minuto"));
+  caixa.append(el("p", "dica", "Escolha, em cada linha, a frase que mais combina com você. Não tem certo nem errado: o resultado vira palavras para a pergunta \"fale sobre você\"."));
+  const salvas = ajustes().testePerfil || [];
+  const respostas = [...salvas];
+  const saida = el("div", "resultado-perfil");
+  const mostrar = () => {
+    saida.replaceChildren();
+    const r = resultadoPerfil(respostas);
+    if (respostas.filter(Boolean).length < PERGUNTAS_PERFIL.length) { saida.append(el("p", "dica", `Faltam ${PERGUNTAS_PERFIL.length - respostas.filter(Boolean).length} respostas.`)); return; }
+    saida.append(el("p", "selo-ok", r.frase));
+    const ul = el("ul", "lista-dicas");
+    for (const t of r.tracos) { const li = el("li"); li.append(el("strong", null, `${t.nome[0].toUpperCase()}${t.nome.slice(1)}: `), el("span", null, t.dica)); ul.append(li); }
+    const copiarF = el("button", "link", "Copiar a frase");
+    copiarF.addEventListener("click", () => copiar(r.frase, "Frase copiada"));
+    saida.append(el("p", "dica", "Para cada palavra, tenha um exemplo seu pronto:"), ul, copiarF);
+  };
+  PERGUNTAS_PERFIL.forEach((q, i) => {
+    const grupo = el("fieldset", "par-perfil");
+    grupo.append(el("legend", "so-leitor", `Pergunta ${i + 1}`));
+    for (const lado of ["a", "b"]) {
+      const rotulo = el("label", "opcao-perfil");
+      const radio = el("input"); radio.type = "radio"; radio.name = `perfil-${i}`; radio.value = lado; radio.checked = respostas[i] === lado;
+      radio.addEventListener("change", () => { respostas[i] = lado; salvarAjustes({ testePerfil: respostas }); mostrar(); });
+      rotulo.append(radio, el("span", null, q[lado]));
+      grupo.append(rotulo);
+    }
+    caixa.append(grupo);
+  });
+  caixa.append(saida);
+  mostrar();
+  painel.append(caixa);
 }

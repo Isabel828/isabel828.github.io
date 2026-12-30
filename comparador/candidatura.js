@@ -365,6 +365,7 @@ export const AREAS = {
   Jurídico: "assistente jurídico",
   Engenharia: "engenheiro",
   Marketing: "marketing",
+  Design: "designer",
 };
 export const NIVEIS_PERFIL = ["Jovem aprendiz", "Estágio", "Trainee", "Primeiro emprego", "Júnior", "Pleno", "Sênior"];
 export const CONTRATOS_PERFIL = ["Qualquer", "CLT", "PJ", "Freelance", "Temporário"];
@@ -484,4 +485,52 @@ export function retornosPendentes(historico, hoje = new Date(), dias = 15) {
 export function textoParaPerfil({ resumo = "", pedidas = [], outras = [] }) {
   const comps = [...new Set([...pedidas, ...outras])];
   return [resumo.trim(), comps.length ? `Competências: ${comps.join(", ")}` : ""].filter(Boolean).join("\n\n");
+}
+
+// ---------- linha do tempo da candidatura ----------
+const NOME_ETAPA = { salva: "Vaga salva", candidatei: "Candidatura enviada", entrevista: "Chamada para entrevista", proposta: "Proposta recebida", aprovada: "Aprovada", recusada: "Recusada" };
+
+/**
+ * Linha do tempo: o que já aconteceu (com data) e o próximo passo esperado.
+ * Cada item: { data, texto, feito }.
+ */
+export function linhaDoTempo(reg, dia) {
+  const itens = [];
+  const add = (data, texto, feito = true) => { if (data) itens.push({ data: String(data).slice(0, 10), texto, feito }); };
+  add(reg.data, "Vaga salva no app");
+  if (reg.docs?.curriculo) add(reg.docs.curriculo, `Currículo ajustado gerado${reg.docs.modelo ? ` (${reg.docs.modelo})` : ""}`);
+  if (reg.docs?.carta) add(reg.docs.carta, "Carta de apresentação pronta");
+  if (reg.candidatouEm) add(reg.candidatouEm, "Candidatura enviada");
+  for (const e of reg.etapas || []) if (!["salva", "candidatei"].includes(e.status)) add(e.data, NOME_ETAPA[e.status] || e.status);
+  if (reg.entrevista) add(reg.entrevista, "Entrevista marcada", reg.entrevista.slice(0, 10) <= dia);
+  if (reg.perguntouRetorno) add(reg.perguntouRetorno, "Você conferiu se a empresa respondeu");
+  const fim = ["aprovada", "recusada"].includes(reg.status);
+  if (!fim) {
+    if (!reg.candidatouEm) add(dia, "Próximo passo: enviar a candidatura", false);
+    else if (reg.retorno && reg.retorno >= dia) add(reg.retorno, "Conferir se a empresa respondeu", false);
+    else if (reg.prazo && reg.prazo >= dia) add(reg.prazo, "Fim das inscrições", false);
+  }
+  // Ordem por data; no mesmo dia, o que já aconteceu vem antes do que falta.
+  const vistos = new Set();
+  return itens
+    .filter((i) => { const k = `${i.data}|${i.texto}`; if (vistos.has(k)) return false; vistos.add(k); return true; })
+    .sort((a, b) => a.data.localeCompare(b.data) || Number(b.feito) - Number(a.feito));
+}
+
+// ---------- dados rápidos para formulários ----------
+/** Tira do currículo os dados que todo formulário pede, para copiar com um toque. */
+export function dadosDeContato(cvTexto = "") {
+  const t = cvTexto || "";
+  const primeira = (t.split(/\r?\n/).map((l) => l.trim()).find(Boolean) || "").split(/\s[·|–-]\s/)[0].trim();
+  const achar = (re) => (t.match(re) || [])[0] || "";
+  const dados = [
+    ["Nome", /@|\d{4}|http/i.test(primeira) || primeira.length > 60 ? "" : primeira],
+    ["E-mail", achar(/[\w.+-]+@[\w-]+\.[\w.]+/)],
+    ["Telefone", achar(/\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}/)],
+    ["Cidade", (t.match(/\b([A-ZÀ-Ú][a-zà-ú]+(?:\s(?:de|do|da|dos|das|[A-ZÀ-Ú][a-zà-ú]+))*)\s?[-,/]\s?(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\b/) || [])[0] || ""],
+    ["LinkedIn", achar(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[\w-]+\/?/i)],
+    ["GitHub", achar(/(?:https?:\/\/)?(?:www\.)?github\.com\/[\w-]+\/?/i)],
+    ["Portfólio", achar(/(?:https?:\/\/)?(?:[\w-]+\.)+(?:github\.io|behance\.net|dribbble\.com|vercel\.app|netlify\.app)[\w/.-]*/i)],
+  ];
+  return dados.filter(([, v]) => v).map(([rotulo, valor]) => ({ rotulo, valor: valor.trim() }));
 }

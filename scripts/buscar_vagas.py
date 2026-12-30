@@ -207,6 +207,69 @@ def buscar_remotive(cfg: dict) -> list[dict]:
     return vagas
 
 
+# ---------- We Work Remotely (feed RSS público, vagas remotas em inglês) ----------
+REGIOES_ACEITAS = re.compile(r"anywhere|worldwide|latin america|latam|south america|americas|brazil|brasil", re.I)
+
+
+def vaga_wwr(item: ET.Element) -> dict:
+    titulo_bruto = (item.findtext("title") or "").strip()
+    empresa, _, titulo = titulo_bruto.partition(": ")
+    if not titulo:
+        empresa, titulo = "", titulo_bruto
+    guid = (item.findtext("guid") or item.findtext("link") or "").strip()
+    regiao = (item.findtext("region") or "").strip() or "qualquer lugar"
+    try:
+        publicada = parsedate_to_datetime(item.findtext("pubDate") or "").date().isoformat()
+    except (TypeError, ValueError):
+        publicada = ""
+    return {
+        "id": "wwr-" + guid.rstrip("/").rsplit("/", 1)[-1],
+        "titulo": titulo.strip(),
+        "empresa": empresa.strip(),
+        "local": f"Remoto ({regiao})",
+        "remoto": True,
+        "descricao": limpar_html(item.findtext("description") or ""),
+        "link": guid,
+        "fonte": "We Work Remotely",
+        "publicada": publicada,
+        "salario": None,
+        "contrato": (item.findtext("type") or "").strip(),
+        "idioma": "en",
+        "aceitaBrasil": bool(REGIOES_ACEITAS.search(regiao)),
+    }
+
+
+def ler_wwr(xml: str, termos: list[str], maximo: int) -> list[dict]:
+    """Só as vagas que falam de algum termo do dia e aceitam gente de fora dos EUA."""
+    palavras = [t.lower() for t in termos if t.strip()]
+    vagas = []
+    for item in ET.fromstring(xml).iter("item"):
+        texto = " ".join((item.findtext(c) or "") for c in ("title", "skills", "category")).lower()
+        if palavras and not any(p in texto for p in palavras):
+            continue
+        vaga = vaga_wwr(item)
+        if vaga["titulo"] and vaga["aceitaBrasil"]:
+            vagas.append(vaga)
+        if len(vagas) >= maximo:
+            break
+    return vagas
+
+
+def buscar_wwr(cfg: dict) -> list[dict]:
+    conf = cfg.get("weworkremotely") or {}
+    if not conf.get("ativo"):
+        return []
+    try:
+        xml = pegar_texto("https://weworkremotely.com/remote-jobs.rss")
+    except Exception as erro:  # noqa: BLE001
+        print(f"We Work Remotely falhou: {erro}", file=sys.stderr)
+        return []
+    termos = conf.get("termos") or [t.split()[-1] for t in cfg.get("termos", [])]
+    vagas = ler_wwr(xml, termos, conf.get("maximo", 25))
+    print(f"We Work Remotely: {len(vagas)} vagas")
+    return vagas
+
+
 def pegar_texto(url: str) -> str:
     pedido = urllib.request.Request(url, headers={"User-Agent": AGENTE})
     with urllib.request.urlopen(pedido, timeout=30) as resposta:
@@ -851,7 +914,7 @@ def main() -> int:
     if latam:
         fontes.append("Jobicy")
         vagas += latam
-    for nome, buscar in (("Get on Board", buscar_getonboard), ("Gupy", buscar_gupy), ("InHire", buscar_inhire)):
+    for nome, buscar in (("Get on Board", buscar_getonboard), ("Gupy", buscar_gupy), ("InHire", buscar_inhire), ("We Work Remotely", buscar_wwr)):
         achadas = buscar(cfg)
         if achadas:
             fontes.append(nome)
