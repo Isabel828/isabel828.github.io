@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Comunicador: pedir ajuda com um toque</title>
+  <meta name="description" content="Para quem está acamada ou se recuperando de cirurgia: um toque e o celular de quem cuida recebe o pedido (água, remédio, banheiro, dor, ajuda urgente).">
+  <meta name="theme-color" content="#14532d">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icone-192.png">
+  <link rel="apple-touch-icon" href="icone-192.png">
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <!-- Configuração: primeira vez -->
+  <main id="tela-config" class="tela" hidden>
+    <div class="cartao">
+      <h1>Comunicador</h1>
+      <p class="intro">Para quem está de cama ou se recuperando de uma cirurgia: um toque num botão e o celular de quem cuida recebe o pedido, mesmo em outro cômodo.</p>
+      <label class="campo">Nome de quem vai usar
+        <input id="cfg-nome" autocomplete="off" placeholder="Ex.: Ana" maxlength="30">
+      </label>
+      <label class="campo">Nome de quem cuida (aparece na resposta, opcional)
+        <input id="cfg-cuidador" autocomplete="off" placeholder="Ex.: Isabel" maxlength="30">
+      </label>
+      <button id="cfg-criar" class="botao-grande">Continuar</button>
+    </div>
+  </main>
+
+  <!-- Convite para quem cuida -->
+  <main id="tela-convite" class="tela" hidden>
+    <div class="cartao">
+      <h1>Agora, o celular de quem cuida</h1>
+      <ol class="passos">
+        <li>No celular de quem cuida, instale o app <strong>ntfy</strong> (grátis, na Play Store ou na App Store).</li>
+        <li>Mande o convite abaixo para essa pessoa e peça para ela tocar no link. O ntfy abre e assina o canal.</li>
+        <li>No ntfy, permita as notificações. Para a ajuda urgente tocar mesmo no silencioso, veja os ajustes no fim desta página.</li>
+      </ol>
+      <p class="canal">Canal: <strong id="cv-topico"></strong></p>
+      <div class="acoes">
+        <button id="cv-whatsapp" class="botao-grande">Mandar convite pelo WhatsApp</button>
+        <button id="cv-copiar" class="botao-secundario">Copiar o convite</button>
+        <button id="cv-testar" class="botao-secundario">Enviar um aviso de teste</button>
+      </div>
+      <p id="cv-status" class="status" aria-live="polite"></p>
+      <details class="ajustes-cuidador">
+        <summary>Ajustes no celular de quem cuida (Android)</summary>
+        <ul>
+          <li><strong>Alerta contínuo:</strong> no ntfy, toque nos três pontos, Configurações, e ligue "Manter alerta para prioridade máxima". A ajuda urgente toca até alguém abrir.</li>
+          <li><strong>Não perturbe:</strong> nas Configurações do Android, Não perturbe, Apps, permita o ntfy.</li>
+          <li><strong>Bateria:</strong> Configurações, Apps, ntfy, Bateria, "Sem restrição", para o aviso não atrasar.</li>
+        </ul>
+      </details>
+      <button id="cv-pronto" class="botao-grande">Pronto, ir para os botões</button>
+    </div>
+  </main>
+
+  <!-- Botões de pedido -->
+  <main id="tela-pedidos" class="tela" hidden>
+    <header class="topo">
+      <span id="pd-nome" class="nome"></span>
+      <span id="pd-rede" class="rede" aria-live="polite"></span>
+    </header>
+    <div id="pd-resposta" class="resposta" role="status" aria-live="assertive" hidden></div>
+    <div id="pd-grade" class="grade"></div>
+    <p id="pd-status" class="status grande" aria-live="assertive"></p>
+    <nav class="rodape">
+      <button id="pd-som" class="botao-rodape">Chamar com som</button>
+      <button id="pd-historico" class="botao-rodape">Histórico</button>
+      <button id="pd-ajustes" class="botao-rodape">Ajustes</button>
+    </nav>
+  </main>
+
+  <!-- Histórico -->
+  <main id="tela-historico" class="tela" hidden>
+    <div class="cartao">
+      <h1>Pedidos</h1>
+      <h2>Últimas 24 horas</h2>
+      <ul id="hs-resumo" class="resumo"></ul>
+      <button id="hs-copiar" class="botao-secundario">Copiar o resumo para a equipe de saúde</button>
+      <h2>Todos</h2>
+      <ol id="hs-lista" class="lista-historico"></ol>
+      <div class="acoes">
+        <button id="hs-apagar" class="botao-secundario">Apagar o histórico</button>
+        <button class="botao-grande voltar">Voltar aos botões</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Ajustes -->
+  <main id="tela-ajustes" class="tela" hidden>
+    <div class="cartao">
+      <h1>Ajustes</h1>
+      <label class="campo">Nome de quem usa <input id="aj-nome" maxlength="30"></label>
+      <label class="campo">Nome de quem cuida <input id="aj-cuidador" maxlength="30"></label>
+      <label class="marcar"><input type="checkbox" id="aj-voz"> Falar o pedido em voz alta ao tocar</label>
+      <label class="marcar"><input type="checkbox" id="aj-tela"> Manter a tela acesa</label>
+      <h2>Botões que aparecem</h2>
+      <div id="aj-pedidos" class="lista-marcar"></div>
+      <h2>Novo botão</h2>
+      <label class="campo">Nome no botão <input id="aj-novo-rotulo" maxlength="20" placeholder="Ex.: Ligar a TV"></label>
+      <label class="campo">Mensagem que chega <input id="aj-novo-msg" maxlength="80" placeholder="Ex.: Pode ligar a TV?"></label>
+      <label class="campo">Importância
+        <select id="aj-novo-prio">
+          <option value="3">Normal</option>
+          <option value="4">Alta</option>
+          <option value="2">Baixa, sem som</option>
+        </select>
+      </label>
+      <button id="aj-adicionar" class="botao-secundario">Adicionar botão</button>
+      <div class="acoes">
+        <button id="aj-convite" class="botao-secundario">Ver o convite de quem cuida</button>
+        <button id="aj-salvar" class="botao-grande">Salvar e voltar</button>
+      </div>
+      <p class="privacidade">O nome e os pedidos ficam neste aparelho. Cada pedido vai pelo ntfy (serviço gratuito de avisos) só para quem assinou o canal. O canal tem um nome difícil de adivinhar; não o publique.</p>
+    </div>
+  </main>
+
+  <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
