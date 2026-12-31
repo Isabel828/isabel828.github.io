@@ -168,10 +168,13 @@ $("cfg-criar").addEventListener("click", () => {
 });
 
 function textoConvite() {
-  const { app, web } = linksDoCuidador(config.topico);
-  return `Oi! Instalei um comunicador para ${config.nome} chamar com um toque. Para receber os pedidos no seu celular:\n1. Instale o app ntfy (grátis).\n2. Toque neste link: ${web}\nSe o ntfy não abrir sozinho, no app toque em + e assine o canal: ${config.topico}\n(No Android, este link também abre direto: ${app})`;
+  const { app } = linksDoCuidador(config.topico);
+  return `Oi! Instalei um comunicador para ${config.nome} chamar com um toque. Para receber os pedidos no seu celular:\n1. Instale o app ntfy (grátis, na Play Store ou na App Store).\n2. Abra o app ntfy, toque no + e digite este canal: ${config.topico}\n3. Toque em Inscrever-se e permita as notificações.\nNo Android, depois de instalar o app, este link também abre direto: ${app}\nAtenção: o site ntfy.sh aberto no navegador não toca no celular; use o aplicativo.`;
 }
 $("cv-whatsapp").addEventListener("click", () => window.open(`https://wa.me/?text=${encodeURIComponent(textoConvite())}`, "_blank", "noopener"));
+$("cv-copiar-canal").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(config.topico); avisar("Canal copiado"); } catch { avisar("Não consegui copiar"); }
+});
 $("cv-copiar").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(textoConvite()); avisar("Convite copiado"); } catch { avisar("Não consegui copiar"); }
 });
