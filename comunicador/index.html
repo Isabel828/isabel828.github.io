@@ -20,9 +20,14 @@
       <label class="campo">Nome de quem vai usar
         <input id="cfg-nome" autocomplete="off" placeholder="Ex.: Ana" maxlength="30">
       </label>
-      <label class="campo">Nome de quem cuida (aparece na resposta, opcional)
+      <h2>Quem vai receber os pedidos</h2>
+      <label class="campo">Nome
         <input id="cfg-cuidador" autocomplete="off" placeholder="Ex.: Isabel" maxlength="30">
       </label>
+      <label class="campo">WhatsApp com DDD (opcional)
+        <input id="cfg-telefone" type="tel" inputmode="tel" autocomplete="off" placeholder="Ex.: (98) 98888-7777" maxlength="20">
+      </label>
+      <p class="intro">Com o número, o convite vai direto para essa pessoa, e aparecem os botões de ligar e de mandar o pedido pelo WhatsApp quando a internet falhar.</p>
       <button id="cfg-criar" class="botao-grande">Continuar</button>
     </div>
   </main>
@@ -66,6 +71,10 @@
     <div id="pd-resposta" class="resposta" role="status" aria-live="assertive" hidden></div>
     <div id="pd-grade" class="grade"></div>
     <p id="pd-status" class="status grande" aria-live="assertive"></p>
+    <div id="pd-contato" class="contato" hidden>
+      <a id="pd-ligar" class="botao-contato" href="#">Ligar</a>
+      <a id="pd-zap" class="botao-contato" href="#" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
     <nav class="rodape">
       <button id="pd-som" class="botao-rodape">Chamar com som</button>
       <button id="pd-historico" class="botao-rodape">Histórico</button>
@@ -94,7 +103,8 @@
     <div class="cartao">
       <h1>Ajustes</h1>
       <label class="campo">Nome de quem usa <input id="aj-nome" maxlength="30"></label>
-      <label class="campo">Nome de quem cuida <input id="aj-cuidador" maxlength="30"></label>
+      <label class="campo">Nome de quem recebe os pedidos <input id="aj-cuidador" maxlength="30"></label>
+      <label class="campo">WhatsApp de quem recebe, com DDD <input id="aj-telefone" type="tel" inputmode="tel" maxlength="20"></label>
       <label class="marcar"><input type="checkbox" id="aj-voz"> Falar o pedido em voz alta ao tocar</label>
       <label class="marcar"><input type="checkbox" id="aj-tela"> Manter a tela acesa</label>
       <h2>Botões que aparecem</h2>
