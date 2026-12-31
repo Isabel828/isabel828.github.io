@@ -1,5 +1,4 @@
-import { normalizarTelefone, linkWhatsApp } from "./pedidos.js";
-import { NTFY, PEDIDOS_PADRAO, gerarTopico, topicoValido, topicoResposta, montarAviso, montarEnvio, linksDoCuidador, registrar, resumoDoHistorico } from "./pedidos.js";
+import { NTFY, PEDIDOS_PADRAO, gerarTopico, topicoValido, topicoResposta, montarAviso, montarEnvio, linksDoCuidador, registrar, resumoDoHistorico, normalizarTelefone, linkWhatsApp } from "./pedidos.js?v=5";
 
 const $ = (id) => document.getElementById(id);
 const CHAVE = "com.config";
