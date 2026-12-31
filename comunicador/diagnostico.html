@@ -18,6 +18,11 @@ const pub = (m) => `${B}/publish?message=${encodeURIComponent(m)}`;
   try { log(`6 sendBeacon: ${navigator.sendBeacon(B, "v6 beacon")}`); } catch (e) { log(`6 sendBeacon: erro ${e.message}`); }
   try { const x = await fetch(`${B}/json?poll=1&since=10m`); const t = await x.text(); log(`7 ler mensagens: ${x.status}, ${t.split("\n").filter(Boolean).length} linhas: ${t.split("\n").filter(Boolean).map(l => { try { return JSON.parse(l).message; } catch { return "?"; } }).join(" | ")}`); } catch (e) { log(`7 ler mensagens: erro ${e.name} ${e.message}`); }
   try { const es = new EventSource(`${B}-volta/sse`); es.onopen = () => { log("8 canal ao vivo (SSE): conectou"); es.close(); }; es.onerror = () => { log("8 canal ao vivo (SSE): erro"); es.close(); }; } catch (e) { log(`8 SSE: erro ${e.message}`); }
+  try { await fetch(pub("v9 no-cors sem referer"), { mode: "no-cors", referrerPolicy: "no-referrer" }); log("9 no-cors sem referer: feito"); } catch (e) { log(`9: erro ${e.message}`); }
+  try { const x = await fetch(pub("v10 cors sem referer"), { referrerPolicy: "no-referrer", credentials: "omit" }); log(`10 cors sem referer: ${x.status}`); } catch (e) { log(`10 cors sem referer: erro ${e.message}`); }
+  await new Promise((ok) => { const i = new Image(); i.referrerPolicy = "no-referrer"; i.onload = i.onerror = () => { log("11 imagem sem referer: feito"); ok(); }; i.src = pub("v11 imagem sem referer"); setTimeout(ok, 5000); });
+  await new Promise((ok) => { const f = document.createElement("iframe"); f.referrerPolicy = "no-referrer"; f.style.display = "none"; f.onload = () => { log("12 iframe sem referer: carregou"); ok(); }; f.src = pub("v12 iframe sem referer"); document.body.append(f); setTimeout(ok, 6000); });
+  await new Promise((ok) => { const f = document.createElement("iframe"); f.name = "alvo"; f.style.display = "none"; document.body.append(f); const form = document.createElement("form"); form.method = "POST"; form.action = B; form.target = "alvo"; form.enctype = "text/plain"; const i = document.createElement("input"); i.name = "v13 formulario"; i.value = " POST"; form.append(i); document.body.append(form); f.onload = () => { log("13 formulário POST: carregou"); ok(); }; form.submit(); setTimeout(ok, 6000); });
   log("fim dos testes");
 })();
 </script></body></html>
