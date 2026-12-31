@@ -636,6 +636,11 @@ def linha_da_vaga(v: dict) -> str:
     return f"{v['titulo']}" + (f" ({extra})" if extra else "")
 
 
+def rotulo_curto(titulo: str, limite: int = 28) -> str:
+    t = re.sub(r"\s+", " ", titulo).strip()
+    return t if len(t) <= limite else t[: limite - 1].rstrip() + "…"
+
+
 def avisar_ntfy(cfg: dict, novas: list[dict], enviar=None) -> bool:
     """Manda uma notificação com as vagas novas para o tópico público do ntfy.sh (grátis, sem conta)."""
     nc = cfg.get("ntfy", {})
@@ -652,6 +657,11 @@ def avisar_ntfy(cfg: dict, novas: list[dict], enviar=None) -> bool:
         "message": "\n".join(linhas),
         "click": nc.get("app", APP + "?tela=historico"),
         "tags": ["briefcase"],
+        # Até 3 botões no aviso: cada um abre o app direto na vaga, destacada nas Vagas do dia.
+        "actions": [
+            {"action": "view", "label": rotulo_curto(v.get("titulo", "Vaga")), "url": f"{APP}?vaga={urllib.parse.quote(str(v.get('id', '')))}", "clear": True}
+            for v in novas[:3] if v.get("id")
+        ],
     }
     if enviar is None:
         def enviar(dados: dict) -> None:

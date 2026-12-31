@@ -94,6 +94,27 @@ export function abrirCandidatura(reg, deps) {
         });
         b.append(enviar);
       }
+      // WhatsApp: o arquivo vai pelo compartilhar do celular, só o PDF (com texto junto, o WhatsApp às vezes larga o arquivo).
+      // A mensagem fica copiada para colar como legenda. No computador, abre o WhatsApp Web e baixa o PDF para anexar.
+      const zap = el("button", "botao-secundario pequeno", "Enviar no WhatsApp");
+      zap.addEventListener("click", async () => {
+        zap.disabled = true; zap.textContent = "Gerando...";
+        try { await navigator.clipboard?.writeText(mensagemEnvio); } catch { /* sem acesso à área de transferência */ }
+        try {
+          if (compartilha) {
+            const r = await deps.enviarPdf(reg, { titulo: assunto, texto: "" });
+            if (r === "enviado") { avisar("Na conversa, cole a mensagem (já copiada) como legenda do PDF."); marcar("curriculo"); desenhar(); return; }
+            if (r === "cancelado") avisar("Na lista, toque no ícone do WhatsApp. A opção Copiar não leva o arquivo.");
+          } else {
+            await deps.baixarPdf(reg);
+            marcar("curriculo");
+            window.open("https://web.whatsapp.com/", "_blank", "noopener");
+            avisar("O PDF foi baixado e a mensagem copiada. No WhatsApp Web, abra a conversa, toque no clipe e anexe o PDF.");
+          }
+        } catch { avisar("Não consegui gerar o PDF"); }
+        zap.disabled = false; zap.textContent = "Enviar no WhatsApp";
+      });
+      b.append(zap);
       const ajustar = el("button", "botao-secundario pequeno", ia ? "Ver o ajuste da IA" : "Ajustar com IA");
       ajustar.addEventListener("click", () => { sair(); abrirAjusteIA(reg, deps); });
       const modelo = el("button", "link", "Mudar modelo, cor ou idioma");
@@ -106,6 +127,7 @@ export function abrirCandidatura(reg, deps) {
       }
       b.append(ajustar, modelo);
       caixa.append(b);
+      if (compartilha) caixa.append(el("p", "dica", "Ao enviar, escolha o app na lista (WhatsApp, Gmail, Drive). A opção Copiar da lista não leva o arquivo."));
     }]);
 
     // 2. Enviar: pelo e-mail ou WhatsApp que a vaga pede, ou pelo site da vaga
@@ -155,7 +177,11 @@ export function abrirCandidatura(reg, deps) {
         acoes.append(msg);
         if (deps.podeEnviarArquivo()) {
           const pdf = el("button", "botao-secundario pequeno", "Enviar o PDF no WhatsApp");
-          pdf.addEventListener("click", async () => { const r = await deps.enviarPdf(reg, { titulo: assunto, texto: mensagemEnvio }); if (r === "enviado") { marcar("vaga"); desenhar(); } });
+          pdf.addEventListener("click", async () => {
+            try { await navigator.clipboard?.writeText(mensagemEnvio); } catch { /* sem acesso à área de transferência */ }
+            const r = await deps.enviarPdf(reg, { titulo: assunto, texto: "" });
+            if (r === "enviado") { avisar("Escolha a conversa da vaga e cole a mensagem (já copiada) como legenda."); marcar("vaga"); desenhar(); }
+          });
           acoes.append(pdf);
         }
         bloco.append(acoes);

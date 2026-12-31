@@ -47,9 +47,13 @@
         <div class="aviso" id="aviso-compartilhado" hidden></div>
         <textarea id="vaga" rows="8" placeholder="Cole aqui a descrição completa da vaga"></textarea>
         <p class="dica">Várias vagas de uma vez: cole uma depois da outra, separadas por uma linha só com <strong>---</strong>. O app compara todas e mostra as mais compatíveis.</p>
-        <label class="campo">Link da vaga (opcional, para abrir depois)
+        <label class="campo">Link da vaga (o app tenta ler a descrição sozinho)
           <input type="url" id="link" inputmode="url" placeholder="https://...">
         </label>
+        <div class="puxar-link">
+          <button type="button" id="puxar-link" class="botao-secundario pequeno">Puxar a descrição pelo link</button>
+          <p class="dica" id="puxar-status" aria-live="polite"></p>
+        </div>
       </div>
 
       <div class="cartao">
@@ -466,6 +470,7 @@
           <ol class="passos-chave">
             <li>Instale o app <strong>ntfy</strong> na loja do celular.</li>
             <li>No ntfy, toque em + e assine o tópico <strong id="ntfy-topico"></strong> (ou toque em Abrir no ntfy).</li>
+            <li>Para o aviso abrir direto no app: no Chrome, toque nos três pontos e em <strong>Instalar app</strong> (não em "Adicionar à tela inicial"). Os botões do aviso levam à vaga.</li>
           </ol>
           <div class="acoes-painel">
             <a class="botao-secundario pequeno" id="ntfy-abrir" target="_blank" rel="noopener">Abrir no ntfy</a>

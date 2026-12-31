@@ -7,12 +7,13 @@ import { iniciarMontagem } from "./guiado.js";
 import { revisarLinhas, aplicarNaLinha } from "./revisao.js";
 import { calcularClt, calcularPj, faturamentoParaEmpatar, TABELAS } from "./propostas.js";
 import { PERGUNTAS_PERFIL, resultadoPerfil } from "./perfilteste.js";
+import { lerVagaDoLink, linkValido } from "./lerlink.js";
 import { diagnosticar, MINIMO, DIAS_SEM_RESPOSTA } from "./diagnostico.js";
 import { Comparador, tituloDaVaga, extrairDados, compararSalario, montarResumo, normalizar } from "./motor.js";
 import { analisarComIA, escreverComIA, conferirCarta, perguntasComIA, avaliarRespostaComIA, traduzirCurriculoComIA, MODELOS_PADRAO } from "./ia.js";
 import { curriculoDocx, cartaDocx, TIPO_DOCX } from "./docx.js";
 import { fonteDe, lembretesDe, quandoFalta, gerarICS, eventosDe, painelDaBusca, avaliarResposta, juntarListas, somarDias, competenciasEmIngles, diasSemAtualizar } from "./extras.js";
-import { PERGUNTAS_FORMULARIO, respostasModelo, preencherResposta, empresaDaVaga, faixaSalarial, textoPretensao, mensagemAcompanhamento, mensagemAgradecimento, revisarTexto, idiomaDaVaga, inserirNaSecao, pedeCarta, retornosPendentes, textoParaPerfil, linhaDoTempo, dadosDeContato, padronizarTitulos, limparFormatacao, inserirResumo, linhaDeExperiencia, adicionarCompetencia } from "./candidatura.js";
+import { PERGUNTAS_FORMULARIO, respostasModelo, preencherResposta, empresaDaVaga, faixaSalarial, textoPretensao, mensagemAcompanhamento, mensagemAgradecimento, revisarTexto, idiomaDaVaga, inserirNaSecao, pedeCarta, retornosPendentes, textoParaPerfil, linhaDoTempo, dadosDeContato, AREAS, padronizarTitulos, limparFormatacao, inserirResumo, linhaDeExperiencia, adicionarCompetencia } from "./candidatura.js";
 import { sinaisDeGolpe, extrairCnpj, cnpjValido, consultarCnpj } from "./confianca.js";
 import { montarPdf, MODELOS, CORES, ESTILO_PADRAO, tituloNoIdioma } from "./pdf.js";
 import { detectarATS, verificarCurriculoATS, vagasSemelhantes, resumoReaproveitado, separarVagas, ranquearVagas, SIMBOLOS, aceitaBrasil, salarioDaVaga } from "./ats.js";
@@ -316,7 +317,8 @@ function lerCompartilhado() {
     aviso.textContent = "Vaga recebida. Confira se o texto veio completo, com requisitos e diferenciais.";
   } else {
     if (titulo || semLink) $("vaga").value = [titulo, semLink].filter(Boolean).join("\n");
-    aviso.replaceChildren("Veio só o link da vaga. Abra a vaga, copie o texto completo e cole abaixo.");
+    aviso.replaceChildren("Veio só o link da vaga. O app está tentando ler a descrição; se não der, abra a vaga, copie o texto e cole abaixo.");
+    if (link) setTimeout(() => puxarDoLink(), 0);
     if (link) {
       const a = el("a", "link", " Abrir a vaga");
       a.href = link; a.target = "_blank"; a.rel = "noopener";
@@ -327,6 +329,44 @@ function lerCompartilhado() {
   history.replaceState(null, "", location.pathname);
   mostrar("comparar");
 }
+
+// ---------- puxar a descrição pelo link ----------
+let textoAntesDoLink = null;
+async function puxarDoLink({ automatico = false } = {}) {
+  const url = $("link").value.trim();
+  const status = $("puxar-status");
+  const botao = $("puxar-link");
+  if (!url) { if (!automatico) { avisar("Cole o link da vaga primeiro"); $("link").focus(); } return; }
+  if (!linkValido(url)) { status.textContent = "Esse link não parece válido. Ele deve começar com https://"; return; }
+  const atualTexto = $("vaga").value.trim();
+  if (automatico && atualTexto.length >= 40) return;
+  // Primeiro, o que o app já tem: vaga do dia ou vaga já comparada com o mesmo link.
+  const doDia = (vagasDoDia?.vagas || []).find((v) => v.link === url);
+  const salva = historico().find((h) => h.link === url);
+  let texto = salva?.vaga || (doDia ? [doDia.titulo, [doDia.empresa, doDia.local].filter(Boolean).join(" · "), doDia.contrato, "", doDia.descricao].filter((x) => x !== undefined).join("\n") : "");
+  botao.disabled = true; botao.textContent = "Lendo a página...";
+  status.textContent = texto ? "" : "Lendo a vaga pelo link. Pode levar alguns segundos.";
+  try {
+    if (!texto) texto = (await lerVagaDoLink(url)).texto;
+    textoAntesDoLink = atualTexto;
+    $("vaga").value = texto;
+    status.replaceChildren("Descrição puxada do link. Confira se veio completa, com requisitos.");
+    if (atualTexto) {
+      const desfazer = el("button", "link", " Desfazer");
+      desfazer.type = "button";
+      desfazer.addEventListener("click", () => { $("vaga").value = textoAntesDoLink || ""; status.textContent = "Voltei o texto que estava antes."; });
+      status.append(desfazer);
+    }
+    $("aviso-compartilhado").hidden = true;
+  } catch (erro) {
+    status.textContent = erro.message;
+  } finally {
+    botao.disabled = false; botao.textContent = "Puxar a descrição pelo link";
+  }
+}
+$("puxar-link").addEventListener("click", () => puxarDoLink());
+$("link").addEventListener("change", () => puxarDoLink({ automatico: true }));
+$("link").addEventListener("paste", () => setTimeout(() => puxarDoLink({ automatico: true }), 50));
 
 // ---------- primeiro acesso ----------
 function abrirPrimeiroAcesso() {
@@ -351,11 +391,16 @@ function desenharPerfil() {
 $("editar-perfil").addEventListener("click", abrirPrimeiroAcesso);
 
 /** Atalhos do ícone do app (segurar o ícone no Android): ?tela=historico abre direto em Vagas. */
+// O aviso de vagas novas (ntfy) abre ?vaga=<id>: vai direto para a vaga, destacada nas Vagas do dia.
+let vagaDestacada = null;
 function abrirAtalho() {
-  const tela = new URLSearchParams(location.search).get("tela");
-  if (!["comparar", "historico", "ajustes"].includes(tela)) return;
+  const p = new URLSearchParams(location.search);
+  const tela = p.get("tela");
+  vagaDestacada = p.get("vaga");
+  if (!vagaDestacada && !["comparar", "historico", "ajustes"].includes(tela)) return;
   history.replaceState(null, "", location.pathname);
-  mostrar(tela);
+  if (vagaDestacada) { filtroDia = "todas"; limiteDia = 10; }
+  mostrar(vagaDestacada ? "historico" : tela);
 }
 
 // ---------- comparação ----------
@@ -778,7 +823,7 @@ function depsAssistente(reg) {
       const arquivo = await arquivoPdf(pronto.estrutura, r.titulo, modeloAtual(), pronto.extra);
       marcarDoc(r, "curriculo");
       if (navigator.canShare?.({ files: [arquivo] })) {
-        try { await navigator.share({ files: [arquivo], title: titulo, text: texto }); return "enviado"; }
+        try { await navigator.share(texto ? { files: [arquivo], title: titulo, text: texto } : { files: [arquivo], title: titulo }); return "enviado"; }
         catch (erro) { if (erro.name === "AbortError") return "cancelado"; }
       }
       baixarArquivo(arquivo);
@@ -1432,11 +1477,14 @@ async function desenharVagasDoDia() {
   }
   if (filtroDia === "editais") { desenharEditais(editais); return; }
   const visiveis = todas.filter(passa);
+  const posDestacada = vagaDestacada ? visiveis.findIndex((v) => v.id === vagaDestacada) : -1;
+  if (posDestacada >= limiteDia) limiteDia = posDestacada + 1;
   const boas = todas.filter((v) => (v.nota ?? 0) >= 70).length;
   marcarVistas(todas);
   resumo.textContent = `${todas.length} vagas de ${listaComE(dados.fontes || []) || "sites de vagas"}, ${boas} com 70% ou mais de aderência. A porcentagem é uma estimativa pelo trecho da vaga: compare para ver a análise completa.`;
   for (const v of visiveis.slice(0, limiteDia)) {
-    const li = el("li", "vaga-dia");
+    const li = el("li", `vaga-dia${v.id === vagaDestacada ? " destacada" : ""}`);
+    li.dataset.id = v.id;
     const topo = el("div", "vaga-topo");
     const texto = el("div", "vaga-texto");
     const mono = el("span", "monograma", (v.empresa || v.fonte || "?").trim().charAt(0).toUpperCase());
@@ -1478,6 +1526,12 @@ async function desenharVagasDoDia() {
     acoes.append(ver, comparar, nao);
     li.append(topo, acoes, el("p", "fonte-dia", `Fonte: ${v.fonte}`));
     lista.append(li);
+  }
+  if (vagaDestacada) {
+    const alvo = lista.querySelector(".vaga-dia.destacada");
+    if (alvo) { alvo.scrollIntoView({ block: "center" }); alvo.querySelector("button, a")?.focus({ preventScroll: true }); }
+    else avisar("Essa vaga não está mais na lista de hoje. Veja as outras abaixo.");
+    vagaDestacada = null;
   }
   const mais = $("dia-mais");
   mais.hidden = visiveis.length <= limiteDia;
@@ -1620,7 +1674,11 @@ function desenharBusca() {
     const chip = el("button", `chip pequeno ${b.contrato === c ? "ativo" : ""}`, c || "Qualquer");
     chip.setAttribute("role", "radio");
     chip.setAttribute("aria-checked", String(b.contrato === c));
-    chip.addEventListener("click", () => { salvarAjustes({ busca: { ...buscaSalva(), contrato: c } }); desenharBusca(); });
+    chip.addEventListener("click", () => {
+      salvarAjustes({ busca: { ...buscaSalva(), contrato: c } });
+      desenharBusca();
+      $("busca-sites").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
     contratos.append(chip);
   }
   const sugestoes = new Set();
@@ -1667,9 +1725,17 @@ function desenharSites() {
   const b = buscaSalva();
   const caixa = $("busca-sites");
   caixa.replaceChildren();
-  if (!b.termo.trim()) { caixa.append(el("p", "vazio", "Digite o que procurar ou toque numa sugestão.")); return; }
-  for (const l of linksBusca(b.termo, b)) {
-    const a = el("a", "site", `Abrir no ${l.site}`);
+  // Sem termo digitado, usa a área do perfil (ou "vagas"), para os botões de tipo (Freelance, Estágio...) já mostrarem onde procurar.
+  let termo = b.termo.trim();
+  if (!termo) {
+    const p = ajustes().perfil || {};
+    termo = (p.area === "Outra" ? p.areaOutra : AREAS[p.area]) || "";
+    caixa.append(el("p", "dica", termo ? `Buscando por "${termo}", da sua área. Digite acima para procurar outra coisa.` : "Digite o que procurar acima para resultados melhores. Enquanto isso, veja onde procurar:"));
+    if (!termo) termo = b.contrato === "Freelance" ? "freelancer" : "vagas";
+  }
+  if (b.contrato) caixa.append(el("p", "rotulo-campo", `Onde procurar: ${b.contrato}`));
+  for (const l of linksBusca(termo, b)) {
+    const a = el("a", "site", /^(Programas|Cia |Senai|Senac|Radar|Empregare|Chamadas|Editais|SINE|SECTI|FAPEMA)/.test(l.site) ? l.site : `Abrir no ${l.site}`);
     a.href = l.url; a.target = "_blank"; a.rel = "noopener";
     caixa.append(a);
   }
