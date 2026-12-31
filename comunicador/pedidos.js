@@ -2,6 +2,8 @@
 // É a mesma ideia do Comunicador Assistivo com BitDogLab, agora no celular ou tablet de quem está acamada.
 
 export const NTFY = "https://ntfy.sh";
+// Intermediário no Google Apps Script (ver relay/Codigo.gs): o ntfy.sh recusa avisos enviados de dentro de sites.
+export const RELAY = "";
 
 // Prioridades do ntfy: 5 urgente (toca mesmo no silencioso, se o cuidador permitir), 4 alta, 3 padrão, 2 sem som.
 export const PEDIDOS_PADRAO = [
@@ -48,24 +50,6 @@ export function montarAviso(pedido, { topico, nome = "", cuidadorNome = "" } = {
       { action: "http", label: "Em 5 minutos", url: volta, method: "POST", body: `${cuidadorNome || "Alguém"} vai em 5 minutos`, clear: true },
     ],
   };
-}
-
-/**
- * Envio pelo endereço de publicação do canal (GET /publish), com tudo no endereço:
- * é o caminho que o ntfy aceita direto do navegador, sem bloqueio.
- */
-export function montarEnvio(pedido, opcoes = {}) {
-  const a = montarAviso(pedido, opcoes);
-  const limpar = (t) => String(t).replace(/[,;=]/g, " ").replace(/\s+/g, " ").trim();
-  const botoes = a.actions.map((b) => `http, ${limpar(b.label)}, ${b.url}, method=POST, body=${limpar(b.body)}, clear=true`).join("; ");
-  const q = new URLSearchParams({ message: a.message, title: a.title, priority: String(a.priority), tags: a.tags.join(","), actions: botoes });
-  return { url: `${NTFY}/${encodeURIComponent(a.topic)}/publish?${q.toString().replace(/\+/g, "%20")}` };
-}
-
-/** Resposta de quem atende ("Estou indo"), publicada no canal de volta. */
-export function montarResposta(topico, texto) {
-  const q = new URLSearchParams({ message: texto, tags: "white_check_mark" });
-  return `${NTFY}/${encodeURIComponent(topicoResposta(topico))}/publish?${q.toString().replace(/\+/g, "%20")}`;
 }
 
 /** Link que abre o comunicador já no modo de quem atende, com o canal. */

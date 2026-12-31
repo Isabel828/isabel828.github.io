@@ -1,4 +1,4 @@
-import { NTFY, PEDIDOS_PADRAO, gerarTopico, topicoValido, topicoResposta, montarAviso, montarEnvio, linksDoCuidador, registrar, resumoDoHistorico, normalizarTelefone, linkWhatsApp, montarResposta, linkAtender } from "./pedidos.js?v=6";
+import { NTFY, RELAY, PEDIDOS_PADRAO, gerarTopico, topicoValido, topicoResposta, montarAviso, linksDoCuidador, registrar, resumoDoHistorico, normalizarTelefone, linkWhatsApp, linkAtender } from "./pedidos.js?v=7";
 
 const $ = (id) => document.getElementById(id);
 const CHAVE = "com.config";
@@ -40,24 +40,31 @@ const pedidosAtivos = () => {
 };
 
 // ---------- envio ----------
-// Publica pelo endereço do canal. Só diz "enviado" quando o ntfy devolve a mensagem criada.
-async function publicar(url) {
-  try {
-    const r = await fetch(url, { cache: "no-store" });
-    if (!r.ok) throw new Error(`código ${r.status}`);
-    const d = await r.json().catch(() => ({}));
-    if (d.event !== "message" && !d.id) throw new Error("o servidor não confirmou");
-    return "confirmado";
-  } catch (e) {
-    if (/^código/.test(e.message)) throw e;
-    // O navegador barrou a leitura da resposta: manda sem ler. O ntfy recebe igual, só não dá para confirmar.
-    await fetch(url, { mode: "no-cors", cache: "no-store" });
-    return "sem-confirmacao";
+// O ntfy.sh recusa avisos enviados de dentro de sites (responde "403 blocked").
+// Por isso o pedido vai para o intermediário (Google Apps Script), que repassa ao ntfy.
+// Depois o app lê o canal (ler funciona) para confirmar que o aviso chegou.
+const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
+async function confirmar(topico, mensagem, desde) {
+  for (let i = 0; i < 6; i++) {
+    await espera(1500);
+    try {
+      const r = await fetch(`${NTFY}/${encodeURIComponent(topico)}/json?poll=1&since=${desde}`, { cache: "no-store" });
+      const linhas = (await r.text()).split("\n").filter(Boolean);
+      if (linhas.some((l) => { try { return JSON.parse(l).message === mensagem; } catch { return false; } })) return true;
+    } catch { /* tenta de novo */ }
   }
+  return false;
+}
+async function publicarAviso(aviso) {
+  const relay = localStorage.getItem("com.relay") || RELAY;
+  if (!relay) throw new Error("falta configurar o intermediário de envio");
+  const desde = Math.floor(Date.now() / 1000) - 5;
+  await fetch(relay, { method: "POST", mode: "no-cors", body: JSON.stringify(aviso) });
+  if (!(await confirmar(aviso.topic, aviso.message, desde))) throw new Error("o aviso não chegou ao canal");
+  return "confirmado";
 }
 async function enviar(pedido) {
-  const { url } = montarEnvio(pedido, { topico: config.topico, nome: config.nome, cuidadorNome: config.cuidador });
-  return publicar(url);
+  return publicarAviso(montarAviso(pedido, { topico: config.topico, nome: config.nome, cuidadorNome: config.cuidador }));
 }
 
 function falar(texto) {
@@ -358,7 +365,7 @@ function chegou(d, aoVivo) {
     const b = el("button", "botao-grande pequeno", rotulo);
     b.addEventListener("click", async () => {
       b.disabled = true;
-      try { await publicar(montarResposta(atender.topico, `${atender.nome || "Alguém"} ${texto}`)); li.classList.add("respondido"); b.textContent = "Resposta enviada"; }
+      try { await publicarAviso({ topic: topicoResposta(atender.topico), message: `${atender.nome || "Alguém"} ${texto}`, tags: ["white_check_mark"] }); li.classList.add("respondido"); b.textContent = "Resposta enviada"; }
       catch { b.disabled = false; avisar("Não consegui responder. Confira a internet."); }
     });
     acoes.append(b);

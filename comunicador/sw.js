@@ -1,6 +1,6 @@
 // Guarda o app no aparelho para abrir rápido. O envio dos pedidos precisa de internet.
-const VERSAO = "com-v6";
-const ARQUIVOS = ["./", "index.html", "estilo.css?v=6", "app.js?v=6", "pedidos.js?v=6", "manifest.webmanifest", "icone-192.png", "icone-512.png"];
+const VERSAO = "com-v7";
+const ARQUIVOS = ["./", "index.html", "estilo.css?v=7", "app.js?v=7", "pedidos.js?v=7", "manifest.webmanifest", "icone-192.png", "icone-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(ARQUIVOS)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSAO).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
