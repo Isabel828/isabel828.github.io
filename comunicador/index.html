@@ -9,9 +9,58 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icone-192.png">
   <link rel="apple-touch-icon" href="icone-192.png">
-  <link rel="stylesheet" href="estilo.css?v=5">
+  <link rel="stylesheet" href="estilo.css?v=6">
 </head>
 <body>
+  <!-- Escolha do modo -->
+  <main id="tela-escolha" class="tela" hidden>
+    <div class="cartao">
+      <h1>Comunicador</h1>
+      <p class="intro">Quem está de cama toca num botão (água, remédio, dor, ajuda urgente) e quem cuida recebe o pedido no celular, mesmo em outro cômodo.</p>
+      <h2>Neste aparelho, você vai:</h2>
+      <button id="es-pedir" class="botao-grande escolha">Pedir ajuda<span>Para quem está de cama ou em recuperação</span></button>
+      <button id="es-atender" class="botao-grande escolha secundaria">Atender os pedidos<span>Para quem cuida: recebe e responde "Estou indo"</span></button>
+    </div>
+  </main>
+
+  <!-- Quem atende: canal -->
+  <main id="tela-atender-config" class="tela" hidden>
+    <div class="cartao">
+      <h1>Atender os pedidos</h1>
+      <p class="intro">Digite o canal que aparece no aparelho de quem pede ajuda (em Ajustes, "Ver o convite").</p>
+      <label class="campo">Canal
+        <input id="at-canal" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ex.: ana-k3m9x2p7qw4r">
+      </label>
+      <label class="campo">Seu nome (aparece na resposta)
+        <input id="at-nome" autocomplete="off" maxlength="30" placeholder="Ex.: Michael">
+      </label>
+      <button id="at-entrar" class="botao-grande">Começar a receber</button>
+      <button class="botao-secundario trocar-modo">Voltar</button>
+    </div>
+  </main>
+
+  <!-- Quem atende: pedidos chegando -->
+  <main id="tela-atender" class="tela" hidden>
+    <header class="topo">
+      <span class="nome">Pedidos recebidos</span>
+      <span id="at-rede" class="rede on" aria-live="polite">Aguardando</span>
+    </header>
+    <div class="cartao dica-fundo">
+      <p>Com esta tela aberta, os pedidos tocam aqui. Para receber com o celular bloqueado ou o app fechado, assine o mesmo canal no app <strong>ntfy</strong>.</p>
+      <div class="acoes linha">
+        <button id="at-notificar" class="botao-secundario">Permitir avisos nesta tela</button>
+        <button id="at-copiar" class="botao-secundario">Copiar o canal</button>
+      </div>
+      <p class="canal">Canal: <strong id="at-canal-mostra"></strong></p>
+    </div>
+    <ol id="at-lista" class="lista-pedidos" aria-live="polite"></ol>
+    <p id="at-vazio" class="status">Nenhum pedido nas últimas horas. Quando chegar um, ele aparece aqui com som.</p>
+    <nav class="rodape dois">
+      <button id="at-testar-som" class="botao-rodape">Testar o som</button>
+      <button class="botao-rodape trocar-modo">Trocar de modo</button>
+    </nav>
+  </main>
+
   <!-- Configuração: primeira vez -->
   <main id="tela-config" class="tela" hidden>
     <div class="cartao">
@@ -29,6 +78,7 @@
       </label>
       <p class="intro">Com o número, o convite vai direto para essa pessoa, e aparecem os botões de ligar e de mandar o pedido pelo WhatsApp quando a internet falhar.</p>
       <button id="cfg-criar" class="botao-grande">Continuar</button>
+      <button class="botao-secundario trocar-modo">Voltar</button>
     </div>
   </main>
 
@@ -38,7 +88,7 @@
       <h1>Agora, o celular de quem cuida</h1>
       <ol class="passos">
         <li>No celular de quem cuida, instale o app <strong>ntfy</strong> (grátis, na Play Store ou na App Store).</li>
-        <li>Abra o app ntfy, toque no <strong>+</strong> e digite o canal abaixo. Toque em <strong>Inscrever-se</strong>.</li>
+        <li>Abra o app ntfy, toque no <strong>+</strong> e digite o canal abaixo. Toque em <strong>Inscrever-se</strong>. O convite também traz um link que abre o comunicador no modo de quem atende.</li>
         <li>Permita as notificações. Para a ajuda urgente tocar mesmo no silencioso, veja os ajustes no fim desta página.</li>
       </ol>
       <p class="canal">Canal: <strong id="cv-topico"></strong></p>
@@ -122,6 +172,7 @@
       <button id="aj-adicionar" class="botao-secundario">Adicionar botão</button>
       <div class="acoes">
         <button id="aj-convite" class="botao-secundario">Ver o convite de quem cuida</button>
+        <button class="botao-secundario trocar-modo">Trocar de modo neste aparelho</button>
         <button id="aj-salvar" class="botao-grande">Salvar e voltar</button>
       </div>
       <p class="privacidade">O nome e os pedidos ficam neste aparelho. Cada pedido vai pelo ntfy (serviço gratuito de avisos) só para quem assinou o canal. O canal tem um nome difícil de adivinhar; não o publique.</p>
@@ -129,6 +180,6 @@
   </main>
 
   <div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
-  <script type="module" src="app.js?v=5"></script>
+  <script type="module" src="app.js?v=6"></script>
 </body>
 </html>
