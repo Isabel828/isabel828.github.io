@@ -1,3 +1,4 @@
+import { normalizarTelefone, linkWhatsApp } from "./pedidos.js";
 import { NTFY, PEDIDOS_PADRAO, gerarTopico, topicoValido, topicoResposta, montarAviso, montarEnvio, linksDoCuidador, registrar, resumoDoHistorico } from "./pedidos.js";
 
 const $ = (id) => document.getElementById(id);
@@ -97,6 +98,8 @@ async function tocarPedido(pedido, botao) {
   botao.classList.add("enviando");
   const status = $("pd-status");
   status.textContent = `Enviando: ${pedido.rotulo}...`;
+  ultimoPedido = pedido;
+  desenharContato();
   falar(pedido.mensagem);
   navigator.vibrate?.(80);
   try {
@@ -108,7 +111,7 @@ async function tocarPedido(pedido, botao) {
   } catch (erro) {
     status.textContent = navigator.onLine === false
       ? "Sem internet. O aparelho vai tocar um som para chamar quem estiver perto."
-      : `Não consegui enviar (${erro.message}). Tente de novo ou use Chamar com som.`;
+      : `Não consegui enviar (${erro.message}). Tente de novo${config.telefone ? ", ligue ou mande pelo WhatsApp abaixo" : " ou use Chamar com som"}.`;
     if (pedido.urgente || navigator.onLine === false) alarme(pedido.urgente ? 8 : 4);
   } finally {
     botao.classList.remove("enviando");
@@ -129,9 +132,24 @@ function desenharPedidos() {
     b.addEventListener("click", () => tocarPedido(p, b));
     grade.append(b);
   }
+  desenharContato();
   atualizarRede();
   escutarRespostas();
   manterTela();
+}
+
+// Ligar ou mandar o último pedido pelo WhatsApp de quem recebe: caminho reserva se o aviso não chegar.
+let ultimoPedido = null;
+function desenharContato() {
+  const caixa = $("pd-contato");
+  caixa.hidden = !config.telefone;
+  if (!config.telefone) return;
+  const quem = config.cuidador || "quem cuida";
+  $("pd-ligar").href = `tel:+${config.telefone}`;
+  $("pd-ligar").textContent = `Ligar para ${quem}`;
+  const texto = ultimoPedido ? `${config.nome}: ${ultimoPedido.mensagem}` : `${config.nome}: Pode vir aqui, por favor?`;
+  $("pd-zap").href = linkWhatsApp(config.telefone, texto);
+  $("pd-zap").textContent = ultimoPedido ? `WhatsApp: ${ultimoPedido.rotulo}` : `WhatsApp para ${quem}`;
 }
 
 function atualizarRede() {
@@ -178,7 +196,9 @@ for (const b of document.querySelectorAll(".voltar")) b.addEventListener("click"
 $("cfg-criar").addEventListener("click", () => {
   const nome = $("cfg-nome").value.trim();
   if (!nome) { avisar("Escreva o nome de quem vai usar"); $("cfg-nome").focus(); return; }
-  config = { nome, cuidador: $("cfg-cuidador").value.trim(), topico: gerarTopico(nome), voz: true, tela: false, ocultos: [], extras: [] };
+  const tel = $("cfg-telefone").value.trim();
+  if (tel && !normalizarTelefone(tel)) { avisar("Confira o WhatsApp: DDD e número, ex.: (98) 98888-7777"); $("cfg-telefone").focus(); return; }
+  config = { nome, cuidador: $("cfg-cuidador").value.trim(), telefone: normalizarTelefone(tel), topico: gerarTopico(nome), voz: true, tela: false, ocultos: [], extras: [] };
   gravar(CHAVE, config);
   mostrar("tela-convite");
 });
@@ -187,7 +207,10 @@ function textoConvite() {
   const { app } = linksDoCuidador(config.topico);
   return `Oi! Instalei um comunicador para ${config.nome} chamar com um toque. Para receber os pedidos no seu celular:\n1. Instale o app ntfy (grátis, na Play Store ou na App Store).\n2. Abra o app ntfy, toque no + e digite este canal: ${config.topico}\n3. Toque em Inscrever-se e permita as notificações.\nNo Android, depois de instalar o app, este link também abre direto: ${app}\nAtenção: o site ntfy.sh aberto no navegador não toca no celular; use o aplicativo.`;
 }
-$("cv-whatsapp").addEventListener("click", () => window.open(`https://wa.me/?text=${encodeURIComponent(textoConvite())}`, "_blank", "noopener"));
+$("cv-whatsapp").addEventListener("click", () => {
+  const url = config.telefone ? linkWhatsApp(config.telefone, textoConvite()) : `https://wa.me/?text=${encodeURIComponent(textoConvite())}`;
+  window.open(url, "_blank", "noopener");
+});
 $("cv-copiar-canal").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(config.topico); avisar("Canal copiado"); } catch { avisar("Não consegui copiar"); }
 });
@@ -232,6 +255,7 @@ $("hs-apagar").addEventListener("click", () => { historico = []; gravar(CHAVE_HI
 function desenharAjustes() {
   $("aj-nome").value = config.nome;
   $("aj-cuidador").value = config.cuidador || "";
+  $("aj-telefone").value = config.telefone ? config.telefone.replace(/^55/, "") : "";
   $("aj-voz").checked = Boolean(config.voz);
   $("aj-tela").checked = Boolean(config.tela);
   const caixa = $("aj-pedidos");
@@ -264,6 +288,9 @@ $("aj-adicionar").addEventListener("click", () => {
 $("aj-salvar").addEventListener("click", () => {
   config.nome = $("aj-nome").value.trim() || config.nome;
   config.cuidador = $("aj-cuidador").value.trim();
+  const tel = $("aj-telefone").value.trim();
+  if (tel && !normalizarTelefone(tel)) { avisar("Confira o WhatsApp: DDD e número"); $("aj-telefone").focus(); return; }
+  config.telefone = normalizarTelefone(tel);
   config.voz = $("aj-voz").checked;
   config.tela = $("aj-tela").checked;
   config.ocultos = [...document.querySelectorAll("#aj-pedidos input[data-id]")].filter((c) => !c.checked).map((c) => c.dataset.id);

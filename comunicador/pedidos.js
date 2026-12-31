@@ -79,3 +79,15 @@ export function resumoDoHistorico(historico, { horas = 24, agora = new Date() } 
   for (const h of historico) if (new Date(h.hora).getTime() >= desde) conta[h.rotulo] = (conta[h.rotulo] || 0) + 1;
   return Object.entries(conta).sort((a, b) => b[1] - a[1]);
 }
+
+/** WhatsApp com DDD: devolve só os dígitos com 55 na frente, ou "" se não parecer um celular do Brasil. */
+export function normalizarTelefone(t = "") {
+  let d = String(t).replace(/\D/g, "");
+  if (d.startsWith("55") && (d.length === 12 || d.length === 13)) d = d.slice(2);
+  if (d.startsWith("0")) d = d.slice(1);
+  return d.length === 10 || d.length === 11 ? `55${d}` : "";
+}
+
+export function linkWhatsApp(telefone, texto) {
+  return `https://wa.me/${normalizarTelefone(telefone)}?text=${encodeURIComponent(texto)}`;
+}
