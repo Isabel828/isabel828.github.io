@@ -1,4 +1,4 @@
-import { NTFY, PEDIDOS_PADRAO, gerarTopico, topicoValido, topicoResposta, montarAviso, montarEnvio, linksDoCuidador, registrar, resumoDoHistorico, normalizarTelefone, linkWhatsApp } from "./pedidos.js?v=5";
+import { NTFY, PEDIDOS_PADRAO, gerarTopico, topicoValido, topicoResposta, montarAviso, montarEnvio, linksDoCuidador, registrar, resumoDoHistorico, normalizarTelefone, linkWhatsApp, montarResposta, linkAtender } from "./pedidos.js?v=6";
 
 const $ = (id) => document.getElementById(id);
 const CHAVE = "com.config";
@@ -40,26 +40,24 @@ const pedidosAtivos = () => {
 };
 
 // ---------- envio ----------
-let ultimoErro = "";
-async function enviar(pedido) {
-  const opcoes = { topico: config.topico, nome: config.nome, cuidadorNome: config.cuidador };
-  const { url, corpo } = montarEnvio(pedido, opcoes);
+// Publica pelo endereço do canal. Só diz "enviado" quando o ntfy devolve a mensagem criada.
+async function publicar(url) {
   try {
-    const r = await fetch(url, { method: "POST", body: corpo });
-    if (r.ok) return;
-    ultimoErro = `código ${r.status}`;
-  } catch (e) { ultimoErro = e?.message || "sem resposta"; }
-  // Se o navegador barrou a leitura da resposta (CORS), manda de novo sem ler a resposta: o aviso chega igual.
-  if (!/^código/.test(ultimoErro)) {
-    try { await fetch(url, { method: "POST", body: corpo, mode: "no-cors" }); return; } catch { /* sem internet */ }
+    const r = await fetch(url, { cache: "no-store" });
+    if (!r.ok) throw new Error(`código ${r.status}`);
+    const d = await r.json().catch(() => ({}));
+    if (d.event !== "message" && !d.id) throw new Error("o servidor não confirmou");
+    return "confirmado";
+  } catch (e) {
+    if (/^código/.test(e.message)) throw e;
+    // O navegador barrou a leitura da resposta: manda sem ler. O ntfy recebe igual, só não dá para confirmar.
+    await fetch(url, { mode: "no-cors", cache: "no-store" });
+    return "sem-confirmacao";
   }
-  // Reserva: o formato JSON na raiz do ntfy.
-  try {
-    const r = await fetch(`${NTFY}/`, { method: "POST", body: JSON.stringify(montarAviso(pedido, opcoes)) });
-    if (r.ok) return;
-    ultimoErro += `, reserva código ${r.status}`;
-  } catch (e) { ultimoErro += `, reserva: ${e?.message || "sem resposta"}`; }
-  throw new Error(ultimoErro);
+}
+async function enviar(pedido) {
+  const { url } = montarEnvio(pedido, { topico: config.topico, nome: config.nome, cuidadorNome: config.cuidador });
+  return publicar(url);
 }
 
 function falar(texto) {
@@ -102,10 +100,10 @@ async function tocarPedido(pedido, botao) {
   falar(pedido.mensagem);
   navigator.vibrate?.(80);
   try {
-    await enviar(pedido);
+    const como = await enviar(pedido);
     historico = registrar(historico, pedido);
     gravar(CHAVE_HIST, historico);
-    status.textContent = `Pedido enviado às ${hora()}: ${pedido.rotulo}.`;
+    status.textContent = como === "confirmado" ? `Pedido entregue às ${hora()}: ${pedido.rotulo}.` : `Pedido enviado às ${hora()}: ${pedido.rotulo}.`;
     botao.classList.add("enviado");
   } catch (erro) {
     status.textContent = navigator.onLine === false
@@ -204,7 +202,8 @@ $("cfg-criar").addEventListener("click", () => {
 
 function textoConvite() {
   const { app } = linksDoCuidador(config.topico);
-  return `Oi! Instalei um comunicador para ${config.nome} chamar com um toque. Para receber os pedidos no seu celular:\n1. Instale o app ntfy (grátis, na Play Store ou na App Store).\n2. Abra o app ntfy, toque no + e digite este canal: ${config.topico}\n3. Toque em Inscrever-se e permita as notificações.\nNo Android, depois de instalar o app, este link também abre direto: ${app}\nAtenção: o site ntfy.sh aberto no navegador não toca no celular; use o aplicativo.`;
+  const atender = linkAtender(location.href, config.topico);
+  return `Oi! Instalei um comunicador para ${config.nome} chamar com um toque.\nPara ver e responder os pedidos agora, abra: ${atender}\nPara receber mesmo com o celular bloqueado:\n1. Instale o app ntfy (grátis, na Play Store ou na App Store).\n2. Abra o app ntfy, toque no + e digite este canal: ${config.topico}\n3. Toque em Inscrever-se e permita as notificações.\nNo Android, depois de instalar o app, este link também abre direto: ${app}\nAtenção: o site ntfy.sh aberto no navegador não toca no celular; use o aplicativo.`;
 }
 $("cv-whatsapp").addEventListener("click", () => {
   const url = config.telefone ? linkWhatsApp(config.telefone, textoConvite()) : `https://wa.me/?text=${encodeURIComponent(textoConvite())}`;
@@ -300,5 +299,98 @@ $("aj-salvar").addEventListener("click", () => {
 
 // ---------- início ----------
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-if (config && topicoValido(config.topico)) mostrar("tela-pedidos");
-else mostrar("tela-config");
+// ---------- modo de quem atende ----------
+const CHAVE_ATENDER = "com.atender";
+let atender = ler(CHAVE_ATENDER, null);
+let fonteAtender = null;
+const vistos = new Set();
+
+function trocarModo() {
+  if (fonte) { fonte.close(); fonte = null; }
+  if (fonteAtender) { fonteAtender.close(); fonteAtender = null; }
+  localStorage.removeItem(CHAVE);
+  localStorage.removeItem(CHAVE_ATENDER);
+  config = null; atender = null;
+  mostrar("tela-escolha");
+}
+for (const b of document.querySelectorAll(".trocar-modo")) b.addEventListener("click", trocarModo);
+$("es-pedir").addEventListener("click", () => mostrar("tela-config"));
+$("es-atender").addEventListener("click", () => mostrar("tela-atender-config"));
+
+$("at-entrar").addEventListener("click", () => {
+  const canal = $("at-canal").value.trim().replace(/^.*ntfy\.sh\//, "").replace(/^.*#atender=/, "");
+  if (!topicoValido(canal)) { avisar("Confira o canal: copie do aparelho de quem pede ajuda"); $("at-canal").focus(); return; }
+  atender = { topico: decodeURIComponent(canal), nome: $("at-nome").value.trim() };
+  gravar(CHAVE_ATENDER, atender);
+  abrirAtender();
+});
+
+function abrirAtender() {
+  for (const t of document.querySelectorAll(".tela")) t.hidden = t.id !== "tela-atender";
+  $("at-canal-mostra").textContent = atender.topico;
+  $("at-notificar").hidden = !("Notification" in window) || Notification.permission === "granted";
+  carregarRecentes();
+  if (!fonteAtender && "EventSource" in window) {
+    fonteAtender = new EventSource(`${NTFY}/${encodeURIComponent(atender.topico)}/sse`);
+    fonteAtender.addEventListener("open", () => { $("at-rede").textContent = "Recebendo"; $("at-rede").className = "rede on"; });
+    fonteAtender.addEventListener("error", () => { $("at-rede").textContent = "Reconectando..."; $("at-rede").className = "rede off"; });
+    fonteAtender.addEventListener("message", (e) => { try { const d = JSON.parse(e.data); if (d.event === "message") chegou(d, true); } catch { /* linha que não é mensagem */ } });
+  }
+}
+
+async function carregarRecentes() {
+  try {
+    const r = await fetch(`${NTFY}/${encodeURIComponent(atender.topico)}/json?poll=1&since=12h`, { cache: "no-store" });
+    const linhas = (await r.text()).split("\n").filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } });
+    for (const d of linhas) if (d?.event === "message") chegou(d, false);
+  } catch { /* sem internet: a lista começa vazia e vai enchendo pelo canal ao vivo */ }
+}
+
+function chegou(d, aoVivo) {
+  if (!d.id || vistos.has(d.id)) return;
+  vistos.add(d.id);
+  $("at-vazio").hidden = true;
+  const quando = new Date((d.time || Date.now() / 1000) * 1000);
+  const li = el("li", `pedido-recebido prio-${d.priority || 3}`);
+  li.append(el("span", "pr-hora", hora(quando)), el("strong", "pr-titulo", d.title || "Pedido"), el("span", "pr-msg", d.message || ""));
+  const acoes = el("div", "acoes linha");
+  for (const [rotulo, texto] of [["Estou indo", "está indo"], ["Em 5 minutos", "vai em 5 minutos"]]) {
+    const b = el("button", "botao-grande pequeno", rotulo);
+    b.addEventListener("click", async () => {
+      b.disabled = true;
+      try { await publicar(montarResposta(atender.topico, `${atender.nome || "Alguém"} ${texto}`)); li.classList.add("respondido"); b.textContent = "Resposta enviada"; }
+      catch { b.disabled = false; avisar("Não consegui responder. Confira a internet."); }
+    });
+    acoes.append(b);
+  }
+  li.append(acoes);
+  $("at-lista").prepend(li);
+  if (aoVivo) {
+    alarme((d.priority || 3) >= 5 ? 6 : 1.5);
+    if ("Notification" in window && Notification.permission === "granted" && document.visibilityState !== "visible") {
+      try { new Notification(d.title || "Pedido", { body: d.message, icon: "icone-192.png", tag: d.id }); } catch { /* sem suporte */ }
+    }
+  }
+}
+$("at-notificar").addEventListener("click", async () => {
+  try { const p = await Notification.requestPermission(); $("at-notificar").hidden = p === "granted"; } catch { /* sem suporte */ }
+});
+$("at-copiar").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(atender.topico); avisar("Canal copiado: no app ntfy, toque no + e cole"); } catch { avisar("Não consegui copiar"); }
+});
+$("at-testar-som").addEventListener("click", () => alarme(2));
+
+// ---------- início ----------
+function lerLinkAtender() {
+  const canal = (location.hash.match(/^#atender=(.+)$/) || [])[1];
+  if (!canal) return false;
+  history.replaceState(null, "", location.pathname);
+  $("at-canal").value = decodeURIComponent(canal);
+  if (atender && atender.topico === decodeURIComponent(canal)) abrirAtender();
+  else mostrar("tela-atender-config");
+  return true;
+}
+window.addEventListener("hashchange", lerLinkAtender);
+if (lerLinkAtender()) { /* aberto pelo link do convite */ } else if (atender && topicoValido(atender.topico)) abrirAtender();
+else if (config && topicoValido(config.topico)) mostrar("tela-pedidos");
+else mostrar("tela-escolha");
