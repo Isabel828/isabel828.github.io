@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Diagnóstico do envio</title>
+<style>body{font:16px system-ui;margin:16px}li{margin:6px 0}code{background:#eee;padding:1px 4px}</style></head>
+<body><h1>Diagnóstico do envio ao ntfy</h1><p>Canal: <code id="c"></code></p><ol id="r"></ol>
+<script>
+const canal = new URLSearchParams(location.search).get("canal") || "diagnostico-gumurknk5ey9";
+document.getElementById("c").textContent = canal;
+const B = "https://ntfy.sh/" + canal;
+const r = document.getElementById("r");
+const log = (t) => { const li = document.createElement("li"); li.textContent = t; r.append(li); };
+const pub = (m) => `${B}/publish?message=${encodeURIComponent(m)}`;
+(async () => {
+  try { const x = await fetch(pub("v1 fetch GET")); log(`1 fetch GET: ${x.status} ACAO=${x.headers.get("access-control-allow-origin")}`); } catch (e) { log(`1 fetch GET: erro ${e.name} ${e.message}`); }
+  try { const x = await fetch(pub("v2 fetch GET no-store"), { cache: "no-store" }); log(`2 fetch GET no-store: ${x.status}`); } catch (e) { log(`2 fetch GET no-store: erro ${e.name} ${e.message}`); }
+  try { const x = await fetch(B, { method: "POST", body: "v3 fetch POST" }); log(`3 fetch POST: ${x.status}`); } catch (e) { log(`3 fetch POST: erro ${e.name} ${e.message}`); }
+  try { const x = await fetch(pub("v4 no-cors GET"), { mode: "no-cors" }); log(`4 no-cors GET: tipo ${x.type}`); } catch (e) { log(`4 no-cors GET: erro ${e.name} ${e.message}`); }
+  await new Promise((ok) => { const i = new Image(); i.onload = () => { log("5 imagem: carregou"); ok(); }; i.onerror = () => { log("5 imagem: pedido feito (erro esperado de imagem)"); ok(); }; i.src = pub("v5 imagem"); setTimeout(ok, 5000); });
+  try { log(`6 sendBeacon: ${navigator.sendBeacon(B, "v6 beacon")}`); } catch (e) { log(`6 sendBeacon: erro ${e.message}`); }
+  try { const x = await fetch(`${B}/json?poll=1&since=10m`); const t = await x.text(); log(`7 ler mensagens: ${x.status}, ${t.split("\n").filter(Boolean).length} linhas: ${t.split("\n").filter(Boolean).map(l => { try { return JSON.parse(l).message; } catch { return "?"; } }).join(" | ")}`); } catch (e) { log(`7 ler mensagens: erro ${e.name} ${e.message}`); }
+  try { const es = new EventSource(`${B}-volta/sse`); es.onopen = () => { log("8 canal ao vivo (SSE): conectou"); es.close(); }; es.onerror = () => { log("8 canal ao vivo (SSE): erro"); es.close(); }; } catch (e) { log(`8 SSE: erro ${e.message}`); }
+  log("fim dos testes");
+})();
+</script></body></html>
