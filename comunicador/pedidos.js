@@ -50,6 +50,18 @@ export function montarAviso(pedido, { topico, nome = "", cuidadorNome = "" } = {
   };
 }
 
+/**
+ * Envio pelo endereço do canal, como o site do ntfy faz no navegador: a mensagem vai no corpo
+ * e o título, a prioridade, o ícone e os botões vão no endereço. Assim o navegador não bloqueia.
+ */
+export function montarEnvio(pedido, opcoes = {}) {
+  const a = montarAviso(pedido, opcoes);
+  const limpar = (t) => String(t).replace(/[,;=]/g, " ").trim();
+  const botoes = a.actions.map((b) => `http, ${limpar(b.label)}, ${b.url}, method=POST, body=${limpar(b.body)}, clear=true`).join("; ");
+  const q = new URLSearchParams({ title: a.title, priority: String(a.priority), tags: a.tags.join(","), actions: botoes });
+  return { url: `${NTFY}/${encodeURIComponent(a.topic)}?${q.toString()}`, corpo: a.message };
+}
+
 /** Link para o cuidador assinar o tópico no app ntfy (Android abre o app direto). */
 export function linksDoCuidador(topico) {
   return { web: `${NTFY}/${topico}`, app: `ntfy://ntfy.sh/${topico}` };

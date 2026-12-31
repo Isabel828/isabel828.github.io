@@ -1,4 +1,4 @@
-import { NTFY, PEDIDOS_PADRAO, gerarTopico, topicoValido, topicoResposta, montarAviso, linksDoCuidador, registrar, resumoDoHistorico } from "./pedidos.js";
+import { NTFY, PEDIDOS_PADRAO, gerarTopico, topicoValido, topicoResposta, montarAviso, montarEnvio, linksDoCuidador, registrar, resumoDoHistorico } from "./pedidos.js";
 
 const $ = (id) => document.getElementById(id);
 const CHAVE = "com.config";
@@ -40,10 +40,26 @@ const pedidosAtivos = () => {
 };
 
 // ---------- envio ----------
+let ultimoErro = "";
 async function enviar(pedido) {
-  const corpo = montarAviso(pedido, { topico: config.topico, nome: config.nome, cuidadorNome: config.cuidador });
-  const r = await fetch(NTFY, { method: "POST", body: JSON.stringify(corpo) });
-  if (!r.ok) throw new Error(`ntfy ${r.status}`);
+  const opcoes = { topico: config.topico, nome: config.nome, cuidadorNome: config.cuidador };
+  const { url, corpo } = montarEnvio(pedido, opcoes);
+  try {
+    const r = await fetch(url, { method: "POST", body: corpo });
+    if (r.ok) return;
+    ultimoErro = `código ${r.status}`;
+  } catch (e) { ultimoErro = e?.message || "sem resposta"; }
+  // Se o navegador barrou a leitura da resposta (CORS), manda de novo sem ler a resposta: o aviso chega igual.
+  if (!/^código/.test(ultimoErro)) {
+    try { await fetch(url, { method: "POST", body: corpo, mode: "no-cors" }); return; } catch { /* sem internet */ }
+  }
+  // Reserva: o formato JSON na raiz do ntfy.
+  try {
+    const r = await fetch(`${NTFY}/`, { method: "POST", body: JSON.stringify(montarAviso(pedido, opcoes)) });
+    if (r.ok) return;
+    ultimoErro += `, reserva código ${r.status}`;
+  } catch (e) { ultimoErro += `, reserva: ${e?.message || "sem resposta"}`; }
+  throw new Error(ultimoErro);
 }
 
 function falar(texto) {
@@ -89,10 +105,10 @@ async function tocarPedido(pedido, botao) {
     gravar(CHAVE_HIST, historico);
     status.textContent = `Pedido enviado às ${hora()}: ${pedido.rotulo}.`;
     botao.classList.add("enviado");
-  } catch {
+  } catch (erro) {
     status.textContent = navigator.onLine === false
       ? "Sem internet. O aparelho vai tocar um som para chamar quem estiver perto."
-      : "Não consegui enviar. Tente de novo ou use Chamar com som.";
+      : `Não consegui enviar (${erro.message}). Tente de novo ou use Chamar com som.`;
     if (pedido.urgente || navigator.onLine === false) alarme(pedido.urgente ? 8 : 4);
   } finally {
     botao.classList.remove("enviando");
@@ -168,10 +184,13 @@ $("cfg-criar").addEventListener("click", () => {
 });
 
 function textoConvite() {
-  const { app, web } = linksDoCuidador(config.topico);
-  return `Oi! Instalei um comunicador para ${config.nome} chamar com um toque. Para receber os pedidos no seu celular:\n1. Instale o app ntfy (grátis).\n2. Toque neste link: ${web}\nSe o ntfy não abrir sozinho, no app toque em + e assine o canal: ${config.topico}\n(No Android, este link também abre direto: ${app})`;
+  const { app } = linksDoCuidador(config.topico);
+  return `Oi! Instalei um comunicador para ${config.nome} chamar com um toque. Para receber os pedidos no seu celular:\n1. Instale o app ntfy (grátis, na Play Store ou na App Store).\n2. Abra o app ntfy, toque no + e digite este canal: ${config.topico}\n3. Toque em Inscrever-se e permita as notificações.\nNo Android, depois de instalar o app, este link também abre direto: ${app}\nAtenção: o site ntfy.sh aberto no navegador não toca no celular; use o aplicativo.`;
 }
 $("cv-whatsapp").addEventListener("click", () => window.open(`https://wa.me/?text=${encodeURIComponent(textoConvite())}`, "_blank", "noopener"));
+$("cv-copiar-canal").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(config.topico); avisar("Canal copiado"); } catch { avisar("Não consegui copiar"); }
+});
 $("cv-copiar").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(textoConvite()); avisar("Convite copiado"); } catch { avisar("Não consegui copiar"); }
 });
@@ -182,7 +201,7 @@ $("cv-testar").addEventListener("click", async () => {
     await enviar({ id: "teste", rotulo: "Teste", mensagem: "Teste do comunicador: se chegou, está tudo certo.", prioridade: 3, tag: "white_check_mark" });
     st.textContent = "Teste enviado. Confira se chegou no celular de quem cuida e toque em Estou indo para ver a resposta aqui.";
     escutarRespostas();
-  } catch { st.textContent = "Não consegui enviar. Confira a internet e tente de novo."; }
+  } catch (erro) { st.textContent = `Não consegui enviar (${erro.message}). Confira a internet e tente de novo.`; }
 });
 $("cv-pronto").addEventListener("click", () => mostrar("tela-pedidos"));
 $("aj-convite").addEventListener("click", () => mostrar("tela-convite"));
