@@ -1,0 +1,24 @@
+# Comunicador: pedir ajuda com um toque
+
+Aplicativo de celular para quem está de cama ou se recuperando de uma cirurgia. Um toque num botão (água, remédio, dor, banheiro, mudar de posição, ajuda urgente) e o celular de quem cuida recebe o pedido pelo [ntfy](https://ntfy.sh), mesmo em outro cômodo. Quem cuida responde "Estou indo" no próprio aviso, e a resposta aparece na tela da pessoa.
+
+É a versão em aplicativo do [Comunicador Assistivo com BitDogLab](https://github.com/Isabel828/comunicador-assistivo-bitdoglab): mesma lógica de pedidos e de prioridade, sem precisar da placa.
+
+## Como funciona
+
+- Na primeira vez, informa o nome de quem vai usar. O app cria um canal com nome difícil de adivinhar e um convite para mandar pelo WhatsApp a quem cuida.
+- Quem cuida instala o app ntfy e toca no link do convite.
+- Cada pedido tem uma prioridade: ajuda urgente (5) pode tocar mesmo no silencioso; dor, remédio e banheiro (4) chegam com destaque; "Estou bem" (2) chega sem som.
+- Sem internet, o próprio aparelho toca um som forte para chamar quem estiver perto. O botão "Chamar com som" faz isso a qualquer momento.
+- O histórico mostra o que foi pedido e quando, com um resumo de 24 horas para a equipe de saúde.
+- Dá para esconder botões e criar outros (por exemplo, "Ligar a TV"), falar o pedido em voz alta e manter a tela acesa.
+
+## Privacidade
+
+O nome, os ajustes e o histórico ficam só no aparelho. Cada pedido vai pelo ntfy apenas para quem assinou o canal; o app não tem servidor próprio.
+
+## Tecnologias
+
+HTML, CSS e JavaScript sem bibliotecas, PWA (funciona como app instalado), ntfy para os avisos e a resposta (Server-Sent Events), Web Audio, Vibration, Speech Synthesis e Wake Lock. Testes automatizados em Node (lógica) e Playwright com axe-core (fluxo completo e acessibilidade, temas claro e escuro).
+
+Autora: Isabel Conceição Sousa
