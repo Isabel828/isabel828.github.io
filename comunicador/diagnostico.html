@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Diagnóstico do envio</title>
 <style>body{font:16px system-ui;margin:16px}li{margin:6px 0}code{background:#eee;padding:1px 4px}</style></head>
-<body><h1>Diagnóstico do envio ao ntfy</h1><p>Canal: <code id="c"></code></p><ol id="r"></ol>
+<body><h1>Diagnóstico do envio ao ntfy</h1><p>Canal: <code id="c"></code></p><p><button id="aba">14 abrir em outra aba</button> <a id="link" href="#" referrerpolicy="no-referrer">15 link na mesma aba</a> <a id="link2" href="#" target="_blank" rel="noreferrer">16 link em nova aba</a></p><ol id="r"></ol>
 <script>
 const canal = new URLSearchParams(location.search).get("canal") || "diagnostico-gumurknk5ey9";
 document.getElementById("c").textContent = canal;
@@ -9,6 +9,10 @@ const B = "https://ntfy.sh/" + canal;
 const r = document.getElementById("r");
 const log = (t) => { const li = document.createElement("li"); li.textContent = t; r.append(li); };
 const pub = (m) => `${B}/publish?message=${encodeURIComponent(m)}`;
+document.getElementById("link").href = pub("v15 link mesma aba");
+document.getElementById("link2").href = pub("v16 link nova aba");
+document.getElementById("aba").onclick = () => { const w = window.open(pub("v14 aba"), "_blank"); log(`14 aba: ${w ? "abriu" : "bloqueada"}`); if (w) setTimeout(() => { try { w.close(); log("14 aba fechada"); } catch (e) { log("14 não fechou"); } }, 2500); };
+if (new URLSearchParams(location.search).has("so-botoes")) { /* não roda os testes automáticos */ } else
 (async () => {
   try { const x = await fetch(pub("v1 fetch GET")); log(`1 fetch GET: ${x.status} ACAO=${x.headers.get("access-control-allow-origin")}`); } catch (e) { log(`1 fetch GET: erro ${e.name} ${e.message}`); }
   try { const x = await fetch(pub("v2 fetch GET no-store"), { cache: "no-store" }); log(`2 fetch GET no-store: ${x.status}`); } catch (e) { log(`2 fetch GET no-store: erro ${e.name} ${e.message}`); }
