@@ -5,7 +5,7 @@
 <script>
 const canal = new URLSearchParams(location.search).get("canal") || "diagnostico-gumurknk5ey9";
 document.getElementById("c").textContent = canal;
-const B = "https://ntfy.sh/" + canal;
+const SERV = new URLSearchParams(location.search).get("servidor") || "https://ntfy.sh"; const B = SERV + "/" + canal;
 const r = document.getElementById("r");
 const log = (t) => { const li = document.createElement("li"); li.textContent = t; r.append(li); };
 const pub = (m) => `${B}/publish?message=${encodeURIComponent(m)}`;
