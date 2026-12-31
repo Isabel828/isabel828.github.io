@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-30T18:03+00:00",
+ "atualizado": "2026-12-31T02:02+00:00",
  "fontes": [
   "Jooble",
   "Remotive",
@@ -20,6 +20,179 @@
   "tutor EAD"
  ],
  "vagas": [
+  {
+   "id": "jooble-1327564057104316295",
+   "titulo": "Full-Stack Software Engineering Intern, Summer 2027",
+   "empresa": "General Dynamics",
+   "local": "Pittsfield, MA",
+   "remoto": false,
+   "descricao": "...documentation.\nDemonstrate a completed capability to users and incorporate their feedback.\nPreferred Qualifications\nExperience with Python, frontend or backend development, web applications, APIs, model or AI-service integration, automated testing, source control, code...",
+   "link": "https://jooble.org/desc/1327564057104316295?ckey=desenvolvedor+python&rgn=22&pos=3&groupId=41308&elckey=-1738662554194699536&p=1&aq=-5369592495476567632&cid=27548&jobAge=20&brelb=110&bscr=337.21396&scr=337.21396",
+   "fonte": "Jooble",
+   "publicada": "2026-12-30",
+   "salario": null,
+   "contrato": "Internship",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "Python",
+     "Desenvolvimento frontend",
+     "Desenvolvimento backend",
+     "Aplicações web",
+     "APIs",
+     "Testes automatizados",
+     "Controle de versão"
+    ],
+    "tipo": "Estágio",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "Você irá realizar documentação, demonstrar capacidades concluídas aos usuários e incorporar seus feedbacks.",
+    "prazo": ""
+   }
+  },
+  {
+   "id": "jooble--5390054562918873342",
+   "titulo": "Principal Electrical Engineer - FPGA Design",
+   "empresa": "Raytheon",
+   "local": "Tewksbury, MA",
+   "remoto": false,
+   "descricao": "...operation of computer hardware interfaces a plus\nWorking knowledge of C/C++ and/or in computer scripting language such as Shell/Perl/ Python a plus\nWorking knowledge/course work of signal & image processing, digital communications and/or control theories\nActive DoD...",
+   "link": "https://jooble.org/away/-5390054562918873342?p=1&pos=8&rgn=22&cid=27548&ckey=desenvolvedor+python&jobAge=18&scr=282.77374&bscr=282.77374&aq=-5369592495476567632&elckey=-1738662554194699536",
+   "fonte": "Jooble",
+   "publicada": "2026-12-30",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "C/C++",
+     "Shell",
+     "Perl",
+     "Python",
+     "Processamento de sinal e imagem",
+     "Comunicações digitais"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "Você atuará no projeto e operação de interfaces de hardware de computador e teorias de controle.",
+    "prazo": ""
+   }
+  },
+  {
+   "id": "jooble-5277407482908582054",
+   "titulo": "Principal Electrical Engineer - FPGA Verification",
+   "empresa": "Raytheon",
+   "local": "Tewksbury, MA",
+   "remoto": false,
+   "descricao": "..., and collaborative workflows\nFamiliarity with Vivado and Quartus FPGA simulation flows\nExperience with scripting languages ( Python, Tcl, Perl) for test automation and tooling\nExperience designing FPGAs using VHDL\nFamiliarity with SLURM workload manager for...",
+   "link": "https://jooble.org/desc/5277407482908582054?ckey=desenvolvedor+python&rgn=22&pos=10&groupId=41308&elckey=-1738662554194699536&p=1&aq=-5369592495476567632&cid=27548&jobAge=20&bscr=275.67654&scr=275.67654",
+   "fonte": "Jooble",
+   "publicada": "2026-12-30",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "Vivado",
+     "Quartus",
+     "Python",
+     "Tcl",
+     "Perl",
+     "VHDL",
+     "SLURM"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "Você irá projetar FPGAs e desenvolver fluxos de simulação e automação de testes.",
+    "prazo": ""
+   }
+  },
+  {
+   "id": "jooble--8691916560785698838",
+   "titulo": "Confluent Senior Software Engineer II, Secure Compute",
+   "empresa": "IBM",
+   "local": "Lowell, MA",
+   "remoto": false,
+   "descricao": "...solid grasp on good software engineering practices such as code reviews, deep focus on quality, and documentation *Strong knowledge of Python runtime environments (virtual environments, package management, and interpreter configurations). *Strong programming and...",
+   "link": "https://jooble.org/away/-8691916560785698838?p=1&pos=11&rgn=22&cid=27548&ckey=desenvolvedor+python&jobAge=20&brelb=10&scr=272.7212&bscr=272.7212&aq=-5369592495476567632&elckey=-1738662554194699536",
+   "fonte": "Jooble",
+   "publicada": "2026-12-30",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "Python",
+     "Ambientes virtuais",
+     "Gerenciamento de pacotes",
+     "Revisões de código"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "Você projetará e manterá sistemas seguros aplicando boas práticas de engenharia de software.",
+    "prazo": ""
+   }
+  },
+  {
+   "id": "jooble-6539005367756517174",
+   "titulo": "Confluent - Principal Engineer",
+   "empresa": "IBM",
+   "local": "Boston, MA",
+   "remoto": false,
+   "descricao": "...infrastructure projects * Solid understanding of basic systems operations (storage, network, operating systems, etc.) * Proficiency in C++, Go, Python, or other statically typed languages * Experience/knowledge with public clouds (AWS, Azure, or GCP) * Experience building and...",
+   "link": "https://jooble.org/away/6539005367756517174?p=1&pos=14&rgn=22&cid=27548&ckey=desenvolvedor+python&jobAge=20&brelb=10&scr=261.42703&bscr=261.42703&aq=-5369592495476567632&elckey=-1738662554194699536",
+   "fonte": "Jooble",
+   "publicada": "2026-12-30",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "C++",
+     "Go",
+     "Python",
+     "AWS",
+     "Azure",
+     "GCP"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "Você liderará projetos de infraestrutura e desenvolvimento utilizando linguagens tipadas estaticamente e nuvem pública.",
+    "prazo": ""
+   }
+  },
+  {
+   "id": "jobicy-173561",
+   "titulo": "Cloud Field Engineer",
+   "empresa": "Canonical",
+   "local": "Remoto (Anywhere)",
+   "remoto": true,
+   "descricao": "Help global companies embrace the latest private cloud infrastructure, Linux and cloud native operations, and open source applications. Our team applies expert insights to real-world customer problems, enabling the enterprise adoption of Linux Ubuntu, OpenStack, Kubernetes and a wide range of associated technology.\nThis role has very diverse responsibilities. The team members are Linux and cloud solutions architects for our customers, designing private and public cloud solutions fitting their workload needs. They are the cloud consultants who work hands-on with the technologies by deploying, testing and handing over the solution to our support or managed services team at the end of a project. They are also software engineers who use Python to develop Kubernetes operators and Linux open source infrastructure-as-code.\nThe people who love this role are developers who like to solve customer problems through architecture, presentations and training.\nLocation: This role will be home based.\nWhat your day will look like\n- Work across the entire Linux stack, from kernel, networking, storage, to applications\n- Work in Python to design and deliver open source code\n- Architect cloud infrastructure solutions like OpenStack, Kubernetes, Ceph, Hadoop and Spark either On-Premises or in Public Cloud (AWS, Azure, Google Cloud)\n- Coach and develop your colleagues where you have insights\n- Grow a healthy, collaborative engineering culture in line with the company values\n- Work from the comfort of your home\n- Global travel up to 25% of time for internal and external events\nWhat we are looking for in you\n- University degree in Computer Science or related software engineering expertise\n- You have sound knowledge of cloud computing concepts & technologies, such as Kubernetes, OpenStack, AWS, GCP, Azure, Ceph, etc.\n- You have practical knowledge of Linux and networking\n- You have Intermediate to Advanced level of Python programming skills\n- You are a dynamic person who loves to jump in new projects and interact with people\n- You have a demonstrated drive for continual learning\n- Excellent communication and presentation skills (English)\n- You have great organisational skills and follow-up reliably on commitments\n- (Optional) You speak a second language\nWhat you’ll learn\n- OpenStack and Kubernetes infrastructure\n- Linux Ubuntu and networking knowledge\n- Wide range of open source applications and skills\n- Work directly with customers in a range of different businesses\n- Real-life and hands-on exposure to a wide range of emerging technologies and tools\nWhat we offer you\nWe consider geographical location, experience, and performance in shaping compensation worldwide. We revisit compensation annually (and more often for graduates and associates) to ensure we recognise outstanding performance. In addition to base pay, we offer a performance-driven quarterly bonus. We provide all team members with additional benefits, which reflect our values and ideals. We balance our programs to meet local needs and ensure fairness globally.\n- Distributed work environment with twice-yearly team sprints in person - we’ve been working remotely since 2004!\n- Personal learning and development budget of USD 2,000 per year\n- Annual compensation review\n- Recognition rewards\n- 40 days annual leave per annum, including public holidays and our All Company holiday periods\n- Maternity and paternity leave\n- Employee Assistance Programme\n- Opportunity to travel to new locations to meet colleagues from your team and others\n- Priority Pass for travel and travel upgrades for long haul company events\nAbout Canonical\nCanonical is a pioneering tech firm that is at the forefront of the global move to open source. As the company that publishes Ubuntu, one of the most important open source projects and the platform for AI, IoT and the cloud, we are changing the world on a daily basis. We recruit on a global basis and set a very high standard for people joining the company. We expect excellence - ",
+   "link": "https://jobicy.com/jobs/173561-cloud-field-engineer-2",
+   "fonte": "Jobicy",
+   "publicada": "2026-12-30",
+   "salario": null,
+   "contrato": "Full-Time",
+   "nivel": "Any",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "Linux Ubuntu",
+     "OpenStack",
+     "Kubernetes",
+     "Python"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "Remoto",
+    "escolaridade": "",
+    "resumo": "Você ajudará empresas globais a adotarem infraestrutura de nuvem privada, Linux e operações nativas de nuvem.",
+    "prazo": ""
+   }
+  },
   {
    "id": "jobicy-173294",
    "titulo": "Binance Accelerator Program- Monitorship",
@@ -90,6 +263,33 @@
     "modalidade": "",
     "escolaridade": "",
     "resumo": "Trabalhar no desenvolvimento e acelerar o produto da empresa para ajudar clientes de pequenos negócios.",
+    "prazo": ""
+   }
+  },
+  {
+   "id": "wwr-modsquad-basque-euskara-english-remote-customer-support-phone-email",
+   "titulo": "Basque (Euskara) & English | Remote Customer Support | Phone & Email",
+   "empresa": "Modsquad",
+   "local": "Remoto (Anywhere in the World)",
+   "remoto": true,
+   "descricao": "Headquarters: USA\nURL: https://modsquad.com/\nWe Could Use Someone Like You in Our Crew.\nNote: Candidates may reside in any country, provided they are legally authorized to work in their country of residence.\nModSquad has partnered with a leading music streaming platform and is looking for experienced Customer Support Advisors to join our fully remote team!\nWe're seeking individuals with full professional proficiency in Basque/Euskara and English to support customers through inbound phone calls and email.\nWhat You'll Do\n- Provide customer support in Basque/Euskara and English.\n- Respond to customer inquiries, troubleshoot issues, and find solutions.\n- Navigate multiple systems while maintaining accurate customer records.\n- Follow established support procedures, security requirements, and escalation guidelines.\nWhat We're Looking For\n- Professional-level spoken and written Basque/Euskara proficiency.\n- Strong spoken and written English skills.\n- Excellent communication, active listening, and problem-solving skills.\n- Previous customer support or call center experience preferred.\n- Comfortable handling inbound calls and email inquiries.\n- Reliable internet and a suitable remote workspace.\n- Availability to work within Spanish business hours.\nOrientation & Production Schedule\nOrientation: 9 weeks | 40 hours per week\n- Monday - Friday: 12:00 AM - 9:00 AM PT\nProduction:\n- Monday - Friday | 12:00 AM - 9:00 AM PT\n- After completing orientation, a minimum commitment of 25 hours per week is required.\n- Weekend availability may be required in the future.\nWorkspace Requirements\n- Windows 11 or macOS Sequoia/Tahoe.\n- Minimum 8 GB RAM (16 GB recommended).\n- Broadband internet with at least 40 Mbps download speed .\n- Webcam or smartphone capable of taking clear photos.\n- Ability to install ModSquad security software and a mobile 2FA app.\n- Dual monitors strongly recommended.\nPlease note: A Chromebook is not sufficient for ModSquad projects.\nAbout ModSquad:\nModSquad has been reinventing the Customer Experience Services industry since 2007. Top brands around the globe turn to us for customer support, content moderation, trust and safety, community management, and social media services. We work with startups and Fortune 500 companies and everything in between. Our client list includes Spotify, VSCO, Vimeo, Tourism Ireland, and a ton of other companies we aren’t at liberty to talk about. We support over 50 languages in more than 90 countries. We’re primarily a remote company so you’ve already seen our/your office. If you want to work with great people on cool projects for amazing brands, you’ve come to the right place.\nModSquad is an Equal Opportunity Employer. All qualified applicants will receive consideration for employment without regard to race, color, religion, sex (including pregnancy), gender, national origin, ancestry, age, physical or mental disability, military status, status as a veteran or disabled veteran, sexual orientation, gender identity or expression, marital or family status, genetic information, medical condition, or any other basis protected by applicable federal, state, or local law, ordinance, or regulation.\nIndividual base pay or rate depends on various factors, in addition to primary work location, such as complexity and responsibility of role, job or contract duties/requirements, and relevant experience and skills. Although we have opportunities across the globe, this advertisement, unless otherwise specified, excludes individuals residing in California, Colorado, New York, and Washington at this time.\nTo apply: https://weworkremotely.com/remote-jobs/modsquad-basque-euskara-english-remote-customer-support-phone-email?utm_source=rss&utm_medium=feed&utm_campaign=remote-customer-support-jobs",
+   "link": "https://weworkremotely.com/remote-jobs/modsquad-basque-euskara-english-remote-customer-support-phone-email",
+   "fonte": "We Work Remotely",
+   "publicada": "2026-12-30",
+   "salario": null,
+   "contrato": "Contract",
+   "idioma": "en",
+   "aceitaBrasil": true,
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "Basco (Euskara)",
+     "Inglês"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "Remoto",
+    "escolaridade": "",
+    "resumo": "Você fornecerá suporte ao cliente respondendo a perguntas, solucionando problemas e encontrando soluções.",
     "prazo": ""
    }
   },
@@ -284,60 +484,13 @@
    }
   },
   {
-   "id": "jooble-3816124166780031372",
-   "titulo": "Fleet Mechanic- Weymouth, MA",
-   "empresa": "BREWSTER AMBULANCE SERVICES INC",
-   "local": "Weymouth, MA",
-   "remoto": false,
-   "descricao": "...not just taking a job—you're joining a team that makes a difference in people's lives every day. Whether you're just beginning your EMS career or bringing years of experience, Brewster offers the opportunity to grow, learn, and serve alongside dedicated professionals who...",
-   "link": "https://jooble.org/away/3816124166780031372?p=1&pos=17&rgn=22&cid=27548&ckey=est%c3%a1gio+em+dados&jobAge=35&relb=136&brelb=110&scr=808.150253090909&bscr=653.65094&aq=-3878193851665081557&elckey=4210273484959125705",
-   "fonte": "Jooble",
-   "publicada": "2026-12-29",
-   "salario": null,
-   "contrato": "",
-   "prazo": "",
-   "ia": {
-    "requisitos": [],
-    "tipo": "Emprego",
-    "modalidade": "",
-    "escolaridade": "",
-    "resumo": "Atuar na manutenção de frotas e prestar suporte técnico para serviços de emergência.",
-    "prazo": ""
-   }
-  },
-  {
-   "id": "jooble--1200045621065336654",
-   "titulo": "Graphic Designer I",
-   "empresa": "Florida Gulf Coast University",
-   "local": "Lexington, MA",
-   "remoto": false,
-   "descricao": "Job Summary The Graphic Designer I manages the design and development of graphic projects and visual communication consistent with SS& EM branding standards and communication initiatives. The Graphic Designer will support and manage the design and development of both...",
-   "link": "https://jooble.org/away/-1200045621065336654?p=1&pos=19&rgn=22&cid=27548&ckey=est%c3%a1gio+em+dados&jobAge=35&relb=123&brelb=100&scr=802.607472&bscr=652.5264&aq=-3878193851665081557&elckey=4210273484959125705",
-   "fonte": "Jooble",
-   "publicada": "2026-12-29",
-   "salario": null,
-   "contrato": "",
-   "prazo": "",
-   "ia": {
-    "requisitos": [
-     "Design gráfico",
-     "Comunicação visual"
-    ],
-    "tipo": "Emprego",
-    "modalidade": "",
-    "escolaridade": "",
-    "resumo": "Gerenciar o design e desenvolvimento de projetos gráficos e de comunicação visual alinhados aos padrões da marca.",
-    "prazo": ""
-   }
-  },
-  {
    "id": "jooble--6977916605450221264",
    "titulo": "Operador de Almacen (Warehousing Operator)",
    "empresa": "Nutresa USA Inc",
    "local": "Franklin, MA",
    "remoto": false,
    "descricao": "...Job Description\nJob Description Description: Reporta a: Territory Manager\nUbicacion: Franklin, MA\nTipo de Empleo: Tiempo completo (full-time)\nMision del Puesto\nGestionar eficazmente el flujo de mercancias dentro del almacen, garantizando un almacenamiento...",
-   "link": "https://jooble.org/away/-6977916605450221264?p=1&pos=13&rgn=22&cid=27548&ckey=analista+de+dados+j%c3%banior&jobAge=35&relb=121&brelb=110&scr=2761.14047&bscr=2510.1277&aq=6812398837599484567&elckey=-2475607691695938335",
+   "link": "https://jooble.org/away/-6977916605450221264?p=1&pos=12&rgn=22&cid=27548&ckey=t%c3%a9cnico+de+enfermagem&jobAge=44&relb=121&brelb=110&scr=2730.44387&bscr=2482.2217&aq=2925830029621982060&elckey=4949090166184328047",
    "fonte": "Jooble",
    "publicada": "2026-12-29",
    "salario": null,
@@ -359,7 +512,7 @@
    "local": "Sterling, MA",
    "remoto": false,
    "descricao": "A well-established special events entertainment and production company is seeking a full-time Event Production & Logistics Manager (Training Role) to help execute high-end events and assist with equipment, logistics, and event preparation.\nThis position combines hands-on...",
-   "link": "https://jooble.org/away/-6160935452303192571?p=1&pos=17&rgn=22&cid=27548&ckey=analista+de+dados+j%c3%banior&jobAge=35&relb=124&brelb=100&scr=2586.96054&bscr=2086.2585&aq=6812398837599484567&elckey=-2475607691695938335",
+   "link": "https://jooble.org/away/-6160935452303192571?p=1&pos=16&rgn=22&cid=27548&ckey=t%c3%a9cnico+de+enfermagem&jobAge=44&relb=124&brelb=100&scr=2562.894744&bscr=2066.8506&aq=2925830029621982060&elckey=4949090166184328047",
    "fonte": "Jooble",
    "publicada": "2026-12-29",
    "salario": null,
@@ -498,7 +651,7 @@
    "local": "Watertown, MA",
    "remoto": false,
    "descricao": "...Flow360 and Tidy3D adoption, supporting enterprise sales motions with exposure to complex engineering workflows and cutting-edge CFD/ EM technology. Strong performance is directly tied to rapid advancement potential within Flexcompute.\nRequirements\n• Research and identify...",
-   "link": "https://jooble.org/desc/258610759123049418?ckey=est%c3%a1gio+em+dados&rgn=22&pos=7&elckey=4210273484959125705&p=1&aq=-3878193851665081557&cid=27548&jobAge=59&relb=110&brelb=110&bscr=3900.5405&scr=3900.5405",
+   "link": "https://jooble.org/desc/258610759123049418?ckey=t%c3%a9cnico+em+inform%c3%a1tica&rgn=22&pos=7&elckey=165856226183646202&p=1&aq=-2307295561681669622&cid=27548&jobAge=68&relb=110&brelb=110&bscr=3875.24&scr=3875.24",
    "fonte": "Jooble",
    "publicada": "2026-12-28",
    "salario": null,
@@ -520,7 +673,7 @@
    "local": "Brighton, MA",
    "remoto": false,
    "descricao": "...Job Description\nJob Description Registered Nurse (RN) / Licensed Practical Nurse (LPN) | Let's Give ' Em Something to Chart About!\nPresentation Rehabilitation & Skilled Nursing Center | Brighton, MA\nLPN: $36.00–$43.00/hour PLUS shift differentials\nRN: $...",
-   "link": "https://jooble.org/away/-5844692152184861605?p=1&pos=16&rgn=22&cid=27548&ckey=est%c3%a1gio+em+dados&jobAge=59&relb=122&brelb=110&scr=810.0966807272727&bscr=730.41504&aq=-3878193851665081557&elckey=4210273484959125705",
+   "link": "https://jooble.org/away/-5844692152184861605?p=1&pos=20&rgn=22&cid=27548&ckey=t%c3%a9cnico+em+inform%c3%a1tica&jobAge=68&relb=122&brelb=110&scr=811.8058009090909&bscr=731.95605&aq=-2307295561681669622&elckey=165856226183646202",
    "fonte": "Jooble",
    "publicada": "2026-12-28",
    "salario": null,
@@ -534,52 +687,6 @@
     "modalidade": "",
     "escolaridade": "",
     "resumo": "Prestar assistência e cuidados de enfermagem em centro de reabilitação e cuidados continuados.",
-    "prazo": ""
-   }
-  },
-  {
-   "id": "jooble--7261698641094672368",
-   "titulo": "Machinist",
-   "empresa": "Synectics Inc",
-   "local": "Ashland, MA",
-   "remoto": false,
-   "descricao": "Job Description\nJob Description Machinist\nLocation: Massachusetts, USA\nShift: Second Shift - 2:30 PM-11:00 PM\nSalary Range: $25.00-$35.00 per hour\nPosition Overview\nWe are seeking a skilled and motivated Machinist to join a second-shift manufacturing...",
-   "link": "https://jooble.org/away/-7261698641094672368?p=1&pos=5&rgn=22&cid=27548&ckey=operador+de+caixa&jobAge=59&brelb=110&scr=169.86797&bscr=169.86797&aq=961960305604115859&elckey=-6245225699982418278",
-   "fonte": "Jooble",
-   "publicada": "2026-12-28",
-   "salario": null,
-   "contrato": "",
-   "prazo": "",
-   "ia": {
-    "requisitos": [
-     "Usinagem"
-    ],
-    "tipo": "Emprego",
-    "modalidade": "",
-    "escolaridade": "",
-    "resumo": "Operar máquinas e equipamentos de usinagem durante o segundo turno de produção.",
-    "prazo": ""
-   }
-  },
-  {
-   "id": "jooble-8367837743813950954",
-   "titulo": "Director, Specialty Operations (Beyond Payroll) / Directeur ou une directrice, Opérations spécialisées (Au-delà des services de paie)",
-   "empresa": "ADP - Automatic Data Processing",
-   "local": "Dartmouth, MA",
-   "remoto": false,
-   "descricao": "...customer experience year over year.ADP souhaite embaucher un directeur ou une directrice, Opérations spécialisées (Au-delà des services de paie)Cherchez-vous à faire progresser votre carrière dans un environnement agile et dynamique, qui offre de nombreuses possibilités d...",
-   "link": "https://jooble.org/desc/8367837743813950954?ckey=operador+de+caixa&rgn=22&pos=14&groupId=33616&elckey=-6245225699982418278&p=1&aq=961960305604115859&cid=27548&jobAge=59&brelb=10&bscr=142.14264&scr=142.14264",
-   "fonte": "Jooble",
-   "publicada": "2026-12-28",
-   "salario": null,
-   "contrato": "",
-   "prazo": "",
-   "ia": {
-    "requisitos": [],
-    "tipo": "Emprego",
-    "modalidade": "",
-    "escolaridade": "",
-    "resumo": "Gerenciar operações especializadas além dos serviços de folha de pagamento.",
     "prazo": ""
    }
   },
@@ -692,13 +799,66 @@
    }
   },
   {
+   "id": "jooble-8270200955950801196",
+   "titulo": "Sr Full Stack Software Engineer - TypeScript, REACT, Go, Python",
+   "empresa": "Everforth, Cybercoders",
+   "local": "Boston, MA",
+   "remoto": false,
+   "descricao": "...Job Description\nJob Description Sr Full Stack Software Engineer Senior Full Stack Software Engineer - TypeScript/React & Python/ Golang\nPosition Overview\nWe are seeking a Senior Full Stack Software Engineer to design, build, and maintain scalable web applications...",
+   "link": "https://jooble.org/away/8270200955950801196?p=1&pos=5&rgn=22&cid=27548&ckey=desenvolvedor+python&jobAge=92&brelb=110&scr=321.59106&bscr=321.59106&aq=-5369592495476567632&elckey=-1738662554194699536",
+   "fonte": "Jooble",
+   "publicada": "2026-12-27",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "TypeScript",
+     "React",
+     "Go",
+     "Python"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "Você irá projetar, construir e manter aplicações web escaláveis como engenheiro full stack sênior.",
+    "prazo": ""
+   }
+  },
+  {
+   "id": "jooble--4199637486455619177",
+   "titulo": "Engineer",
+   "empresa": "Actalent",
+   "local": "Burlington, MA",
+   "remoto": false,
+   "descricao": "...Support company quality initiatives, including adherence to Quality Management Systems (QMS), Environmental Management Systems ( EMS) , and other applicable regulatory requirements.\nComply with U.S. Food and Drug Administration (FDA) regulations, other relevant...",
+   "link": "https://jooble.org/away/-4199637486455619177?p=1&pos=17&rgn=22&cid=27548&ckey=t%c3%a9cnico+em+inform%c3%a1tica&jobAge=92&relb=122&brelb=110&scr=847.154690909091&bscr=763.828&aq=-2307295561681669622&elckey=165856226183646202",
+   "fonte": "Jooble",
+   "publicada": "2026-12-27",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "Sistemas de Gestão da Qualidade (QMS)",
+     "Sistemas de Gestão Ambiental (EMS)",
+     "Regulamentações da FDA"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "Apoiar iniciativas corporativas de qualidade e garantir conformidade com normas regulatórias e da FDA.",
+    "prazo": ""
+   }
+  },
+  {
    "id": "jooble--1179371689649474849",
    "titulo": "Microbiologist",
    "empresa": "Actalent",
    "local": "Westborough, MA",
    "remoto": false,
    "descricao": "...assays , along with a strong understanding of GMP laboratory practices.\nKey Responsibilities\nPerform environmental monitoring ( EM) sampling and routine microbiological testing within QC laboratories and GMP manufacturing areas.\nConduct bioburden testing,...",
-   "link": "https://jooble.org/away/-1179371689649474849?p=1&pos=13&rgn=22&cid=27548&ckey=est%c3%a1gio+em+dados&jobAge=83&relb=122&brelb=110&scr=849.6285514545455&bscr=766.05853&aq=-3878193851665081557&elckey=4210273484959125705",
+   "link": "https://jooble.org/away/-1179371689649474849?p=1&pos=18&rgn=22&cid=27548&ckey=t%c3%a9cnico+em+inform%c3%a1tica&jobAge=92&relb=122&brelb=110&scr=843.8112254545455&bscr=760.8134&aq=-2307295561681669622&elckey=165856226183646202",
    "fonte": "Jooble",
    "publicada": "2026-12-27",
    "salario": null,
@@ -720,39 +880,13 @@
    }
   },
   {
-   "id": "jooble--4199637486455619177",
-   "titulo": "Engineer",
-   "empresa": "Actalent",
-   "local": "Burlington, MA",
-   "remoto": false,
-   "descricao": "...Support company quality initiatives, including adherence to Quality Management Systems (QMS), Environmental Management Systems ( EMS) , and other applicable regulatory requirements.\nComply with U.S. Food and Drug Administration (FDA) regulations, other relevant...",
-   "link": "https://jooble.org/away/-4199637486455619177?p=1&pos=14&rgn=22&cid=27548&ckey=est%c3%a1gio+em+dados&jobAge=83&relb=122&brelb=110&scr=846.5485727272728&bscr=763.2815&aq=-3878193851665081557&elckey=4210273484959125705",
-   "fonte": "Jooble",
-   "publicada": "2026-12-27",
-   "salario": null,
-   "contrato": "",
-   "prazo": "",
-   "ia": {
-    "requisitos": [
-     "Sistemas de Gestão da Qualidade (QMS)",
-     "Sistemas de Gestão Ambiental (EMS)",
-     "Regulamentações da FDA"
-    ],
-    "tipo": "Emprego",
-    "modalidade": "",
-    "escolaridade": "",
-    "resumo": "Apoiar iniciativas corporativas de qualidade e garantir conformidade com normas regulatórias e da FDA.",
-    "prazo": ""
-   }
-  },
-  {
    "id": "jooble-6319476549330383176",
    "titulo": "Presentador de Podcast",
    "empresa": "YMCA of Metro North, Inc",
    "local": "Lynn, MA",
    "remoto": false,
    "descricao": "Medio tiempo · Centro de Música y Artes Escénicas\nRango salarial: $35.00 - $40.00 por hora\nHorario: Grabación de podcast el segundo martes o jueves de cada mes, de 10:00 a. m. a 2:00 p. m. Las horas de preparación de episodios son flexibles dentro del horario operativo...",
-   "link": "https://jooble.org/away/6319476549330383176?p=1&pos=4&rgn=22&cid=27548&ckey=analista+de+dados+j%c3%banior&jobAge=83&relb=124&brelb=100&scr=3580.4766880000006&bscr=2887.4812&aq=6812398837599484567&elckey=-2475607691695938335",
+   "link": "https://jooble.org/away/6319476549330383176?p=1&pos=3&rgn=22&cid=27548&ckey=t%c3%a9cnico+de+enfermagem&jobAge=92&relb=124&brelb=100&scr=3564.59452&bscr=2874.673&aq=2925830029621982060&elckey=4949090166184328047",
    "fonte": "Jooble",
    "publicada": "2026-12-27",
    "salario": null,
@@ -774,7 +908,7 @@
    "local": "East Longmeadow, MA",
    "remoto": false,
    "descricao": "Benefits: Simple IRA with 3% Company Match\nBonus based on performance\nCompany parties\nAbout the Role: David C Livingstone CPA is looking for an experienced Senior Tax Preparer to join our team in East Longmeadow, MA. This is a fantastic opportunity to bring your tax expertise...",
-   "link": "https://jooble.org/away/2369468302783973217?p=1&pos=5&rgn=22&cid=27548&ckey=analista+de+dados+j%c3%banior&jobAge=83&relb=124&brelb=100&scr=3406.2472639999996&bscr=2746.9736&aq=6812398837599484567&elckey=-2475607691695938335",
+   "link": "https://jooble.org/away/2369468302783973217?p=1&pos=5&rgn=22&cid=27548&ckey=t%c3%a9cnico+de+enfermagem&jobAge=92&relb=124&brelb=100&scr=3375.3142239999997&bscr=2722.0276&aq=2925830029621982060&elckey=4949090166184328047",
    "fonte": "Jooble",
    "publicada": "2026-12-27",
    "salario": null,
@@ -796,7 +930,7 @@
    "local": "Lynn, MA",
    "remoto": false,
    "descricao": "YMCA de Metro North, en el Centro de Música y Artes Escénicas de la YMCA de la Familia Demakes en Lynn, busca un presentador de podcast para dar voz a su programa comunitario mensual. La persona conducirá entrevistas con miembros, participantes, personal y socios, y ayudar...",
-   "link": "https://jooble.org/away/1778218492842748111?p=1&pos=11&rgn=22&cid=27548&ckey=analista+de+dados+j%c3%banior&jobAge=83&relb=124&brelb=100&scr=2784.8150640000003&bscr=2245.8186&aq=6812398837599484567&elckey=-2475607691695938335",
+   "link": "https://jooble.org/away/1778218492842748111?p=1&pos=10&rgn=22&cid=27548&ckey=t%c3%a9cnico+de+enfermagem&jobAge=92&relb=124&brelb=100&scr=2772.4623079999997&bscr=2235.8567&aq=2925830029621982060&elckey=4949090166184328047",
    "fonte": "Jooble",
    "publicada": "2026-12-27",
    "salario": null,
@@ -812,60 +946,13 @@
    }
   },
   {
-   "id": "jobicy-172231",
-   "titulo": "Technical Recruiter - Engineering",
-   "empresa": "TRM Labs",
-   "local": "Remoto (Brazil, USA)",
-   "remoto": true,
-   "descricao": "Build a Safer World.\nTRM Labs provides AI-powered intelligence solutions that help public and private sector agencies investigate and disrupt crime. TRM's platforms enable investigators to trace illicit activity, build cases, and construct operating pictures of threat networks. Leading agencies and businesses worldwide rely on TRM to make the world safer and more secure.\nOur ability to identify, hire, and retain exceptional talent is foundational to our mission. The Talent team at TRM is made up of seasoned professionals who have experience hiring world-class Engineering, Data Science, GTM, and People teams for the most notable startups in Silicon Valley. As a Technical Recruiter, you will help drive the R&D Org's ability to attract, engage, and hire top talent at TRM. Your success will be measured by the velocity and quality of TRM's talent acquisition.\nThe impact you'll have here\n-\nBuild a high-velocity recruiting engine that efficiently identifies and recruits the best technical talent to TRM.\n-\nManage the full recruiting lifecycle across a variety of technical roles and teams.\n-\nCreate positive candidate experiences throughout every touchpoint.\n-\nDevelop creative and impactful sourcing strategies that will help us find and hire a diverse and exceptional team.\n-\nContinuously improve our recruiting processes and increase the efficiency of our hiring.\nWhat we're looking for\n-\n5-7+ years of technical recruiting experience in high-growth US-headquartered tech startups\n-\nProven experience in hiring hard-to-fill technical roles, with expertise in using sourcing tools, conducting market research, and developing personalized outreach strategies.\n-\nAbility to analyze and interpret recruiting metrics, conversion rates, and market data, using these insights to refine strategies and provide actionable feedback to hiring managers.\n-\nQuickly familiarize oneself with new roles and requirements, showcasing flexibility, curiosity, and a high tolerance for change in a fast-paced, high-growth environment.\n-\nExceptional communication skills to work effectively with hiring managers, provide regular updates, and manage expectations. Skilled at building trust and acting as a strategic partner in the hiring process.\n-\nStrong persistence and a results-oriented mindset to handle challenges, follow up on passive leads, and meet ambitious outreach targets.\n-\nBonus if you’ve sourced for the following teams: Data Science, Backend, Frontend, Full-Stack, Infrastructure, and/orSecurity.\nLearn about TRM Speed in this position:\n-\nWithin 72 hours of receiving a position, you schedule the intake meeting, open the position in the ATS, post the description, design the interview process, configure the interview plan.\n-\nWithin week of opening a position, you have conducted 5-10 Recruiter Screens and have conducted the first sync with the Hiring Team for calibration.\n-\nTwo weeks after the initial interviews, you analyze the data to identify what is and isn’t driving pass rates and conversions. You share your insights and recommendations with the hiring team to refine and optimize the search, and you continue to monitor and adjust the approach until the position is filled.\nOur Onboarding Process:\n-\nWithin your first 30 days , you’ll be fully onboarded, calibrated, and operating as the DRI for your positions.\n-\nWithin your first 60 days , you’ll have your first sourced candidates reaching final rounds.\n-\nWithin your first 90 days , you’ll have made 3-4 hires .\nThe following represents the expected range of compensation for this role:\n-\nIndividual pay is determined by skills, qualifications, experience, and location. The compensation details listed in this posting reflect the US base salary only.\n-\nThe estimated base salary range for this role is $130,000 - $170,000.\n-\nAdditionally, this role may be eligible to participate in TRM’s equity plan.\n-\nPlease note – we factor in the different costs for geographies outside the United States.\nApplication Instructions\nIf you’r",
-   "link": "https://jobicy.com/jobs/172231-technical-recruiter-engineering",
-   "fonte": "Jobicy",
-   "publicada": "2026-12-27",
-   "salario": null,
-   "contrato": "Full-Time",
-   "nivel": "Any",
-   "prazo": "",
-   "ia": {
-    "requisitos": [
-     "Engenharia",
-     "Ciência de dados"
-    ],
-    "tipo": "Emprego",
-    "modalidade": "",
-    "escolaridade": "",
-    "resumo": "Você vai ajudar a impulsionar a capacidade da organização de P&D de atrair, engajar e contratar talentos de alto nível."
-   }
-  },
-  {
-   "id": "jobicy-172108",
-   "titulo": "Account Manager (Remote - Mexico)",
-   "empresa": "Housecall Pro",
-   "local": "Remoto (Mexico)",
-   "remoto": true,
-   "descricao": "Why Housecall Pro ?\nHelp us build solutions that build better lives. At Housecall Pro, we show up to work every day to make a difference for real people: the home service professionals that support America’s 100 million homes. We’re all about the Pro, and dedicate our days to helping them streamline operations, scale their businesses, and—ultimately—save time so they can be with their families and live well.\nWhile our headquarters are based in Denver, Colorado, our team spans the globe, with teammates across Brazil, Poland, the Philippines, Mexico, and beyond. We care deeply about our customers and foster a culture where our company, people and Pros grow and succeed together—no matter where they’re based. Leadership is as focused on growing team members’ careers as they expect their teams to be on creating solutions for Pros.\nWe also offer:\n- Paid holidays and flexible, take-it-as-you-need-it paid time off\n- A culture built on innovation that values big ideas, no matter where they come from\nRole Overview:\nAs an Associate, Account Management, you oversee and manage relationships with high-value Pros, ensuring their continued success and growth. You focus on supporting existing accounts, driving account expansion, and selling add-on products to maximize revenue potential. With a portfolio of approximately 100–130 Pros, you build strong, trust-based relationships by delivering consultative, tailored solutions aligned to each Pro’s business goals. You take a proactive, customer-focused approach to retention, identifying opportunities to increase engagement, strengthen partnerships, and drive measurable growth across your book of business.\nOur team is passionate, empathetic, hard working, and above all else focused on improving the lives of our service professionals (our Pros). Our success is their success.\nWhat you do each day:\n- Establish, manage, and nurture long-term relationships with Pros to drive engagement, satisfaction, and account growth\n- Serve as the primary point of contact for your portfolio, ensuring clear communication, goal alignment, and timely follow-through\n- Support contract renewal efforts by proactively addressing concerns, reinforcing value, and strengthening long-term partnerships\n- Identify and execute opportunities to grow accounts through consultative upselling and cross-selling of add-on products\n- Provide ongoing support to ensure Pros have a seamless and successful experience with our company’s solutions\n- Analyze account performance, customer behavior, and product usage data to recommend strategies that optimize retention and expansion\n- Manage and maintain account-specific Standard Operating Procedures (SOPs) to ensure consistency and scalability\n- Conduct regular check-ins and business reviews to assess needs and present solutions aligned with each Pro’s goals\n- Collaborate cross-functionally with Sales, Customer Success, Marketing, Product, and Support teams to deliver a cohesive customer experience\n- Meet and exceed Key Performance Indicators (KPIs) related to renewals, expansion\nQualifications:\n- Bachelor’s degree or equivalent work experience\n- 2+ years of experience in account management, customer success, sales, or customer support within a Software-as-a-Service (SaaS) environment\n- Experience managing mid-market accounts ($20K–$200K Annual Recurring Revenue (ARR)) with a focus on retention and expansion\n- Proficiency using Customer Relationship Management (CRM) systems (i.e. Salesforce) for account tracking, reporting, and pipeline management\n- Strong consultative selling and negotiation skills grounded in data and customer insights\n- Experience using AI tools to increase quality and efficiency of work\n- Ability to manage a portfolio of 100–130 accounts while maintaining organization and attention to detail\n- Experience contributing feedback to improve processes and workflows in evolving environments\n- Contractor or home services industry experience is a plus\nWhat will help you succeed in th",
-   "link": "https://jobicy.com/jobs/172108-account-manager-remote-mexico-2",
-   "fonte": "Jobicy",
-   "publicada": "2026-12-27",
-   "salario": null,
-   "contrato": "Contract",
-   "nivel": "Any",
-   "prazo": "",
-   "ia": {
-    "requisitos": [],
-    "tipo": "Emprego",
-    "modalidade": "Remoto",
-    "escolaridade": "",
-    "resumo": "Você vai ajudar profissionais de serviços domésticos a otimizar operações e escalar seus negócios."
-   }
-  },
-  {
    "id": "jooble--3426482567593843351",
    "titulo": "Food Runner - Ayudante de Mesero",
    "empresa": "Border Café/Jose Tejas",
    "local": "Lynn, MA",
    "remoto": false,
    "descricao": "...and weekend availability\nLocation: 356 Broadway, Saugus, MA 01906\nExperience: Restaurant experience preferred\nAyudante de Mesero Border Cafe | Saugus, MA\nBorder Cafe en Saugus está buscando personas motivadas para unirse a nuestro equipo como Food Runners...",
-   "link": "https://jooble.org/away/-3426482567593843351?p=1&pos=15&rgn=22&cid=27548&ckey=analista+de+dados+j%c3%banior&jobAge=107&relb=121&brelb=110&scr=2710.3659000000002&bscr=2463.969&aq=6812398837599484567&elckey=-2475607691695938335",
+   "link": "https://jooble.org/away/-3426482567593843351?p=1&pos=14&rgn=22&cid=27548&ckey=t%c3%a9cnico+de+enfermagem&jobAge=116&relb=121&brelb=110&scr=2693.6419400000004&bscr=2448.7654&aq=2925830029621982060&elckey=4949090166184328047",
    "fonte": "Jooble",
    "publicada": "2026-12-26",
    "salario": null,
@@ -889,7 +976,7 @@
    "local": "Dunstable, MA",
    "remoto": false,
    "descricao": "...Job Description\nJob Description Benefits:\n~401(k)\nLead Privacy Engineer/Technical De- Identification ArchitectIntroduction\nWe are seeking a Lead Privacy Engineer / Technical De-Identification Architect to design, implement, and operationalize advanced de...",
-   "link": "https://jooble.org/away/-5150480971258117048?p=1&pos=16&rgn=22&cid=27548&ckey=analista+de+dados+j%c3%banior&jobAge=107&relb=135&brelb=110&scr=2652.276272727273&bscr=2161.114&aq=6812398837599484567&elckey=-2475607691695938335",
+   "link": "https://jooble.org/away/-5150480971258117048?p=1&pos=15&rgn=22&cid=27548&ckey=t%c3%a9cnico+de+enfermagem&jobAge=116&relb=135&brelb=110&scr=2623.9525363636367&bscr=2138.0354&aq=2925830029621982060&elckey=4949090166184328047",
    "fonte": "Jooble",
    "publicada": "2026-12-26",
    "salario": null,
@@ -901,28 +988,6 @@
     "modalidade": "",
     "escolaridade": "",
     "resumo": "A pessoa vai projetar, implementar e operacionalizar arquiteturas avançadas de desidentificação.",
-    "prazo": ""
-   }
-  },
-  {
-   "id": "jooble--5192376618996053439",
-   "titulo": "Senior Advanced Machinist Technician",
-   "empresa": "General Dynamics Mission Systems, Inc",
-   "local": "Quincy, MA",
-   "remoto": false,
-   "descricao": "Job Description\nJob Description Overview\nGeneral Dynamics Mission Systems (GDMS) engineers a diverse portfolio of high technology solutions, products and services that enable customers to successfully execute missions across all domains of operation. With a global...",
-   "link": "https://jooble.org/away/-5192376618996053439?p=1&pos=12&rgn=22&cid=27548&ckey=operador+de+caixa&jobAge=107&brelb=110&scr=144.43324&bscr=144.43324&aq=961960305604115859&elckey=-6245225699982418278",
-   "fonte": "Jooble",
-   "publicada": "2026-12-26",
-   "salario": null,
-   "contrato": "",
-   "prazo": "",
-   "ia": {
-    "requisitos": [],
-    "tipo": "Emprego",
-    "modalidade": "",
-    "escolaridade": "",
-    "resumo": "Executar atividades técnicas avançadas de usinagem no desenvolvimento de produtos e soluções tecnológicas.",
     "prazo": ""
    }
   },
@@ -1195,13 +1260,13 @@
    }
   },
   {
-   "id": "jooble-5091510662585592565",
-   "titulo": "PCT - Emergency Department",
-   "empresa": "Emerson Health",
-   "local": "Concord, MA",
+   "id": "jooble--3310772883080695309",
+   "titulo": "Principal Systems Engineer",
+   "empresa": "Raytheon",
+   "local": "Tewksbury, MA",
    "remoto": false,
-   "descricao": "...Services.\nMinimum Qualifications\nEducation\nHigh School diploma or equivalent preferred.\n~ Experience\n~1 year pre-hospital EMS experience preferred.\nLicensure and/or Certification\nBLS healthcare provider required.\nEMT Certification preferred....",
-   "link": "https://jooble.org/desc/5091510662585592565?ckey=est%c3%a1gio+em+dados&rgn=22&pos=11&elckey=4210273484959125705&p=1&aq=-3878193851665081557&cid=27548&jobAge=179&relb=160&brelb=100&bscr=621.1425&scr=993.828",
+   "descricao": "...in developing and managing requirements.\nExperience developing both scripts and functions with MATLAB.\nExperience with C++, Python, or similar\nExperience with generating technical documentation, such as test plans, procedures, or technical reports.\nExperience...",
+   "link": "https://jooble.org/away/-3310772883080695309?p=1&pos=9&rgn=22&cid=27548&ckey=desenvolvedor+python&jobAge=188&brelb=10&scr=278.67593&bscr=278.67593&aq=-5369592495476567632&elckey=-1738662554194699536",
    "fonte": "Jooble",
    "publicada": "2026-12-23",
    "salario": null,
@@ -1209,38 +1274,71 @@
    "prazo": "",
    "ia": {
     "requisitos": [
-     "BLS healthcare provider",
-     "EMT Certification",
+     "MATLAB",
+     "C++",
+     "Python"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "O profissional irá desenvolver e gerenciar requisitos, além de criar scripts, funções e documentação técnica.",
+    "prazo": ""
+   }
+  },
+  {
+   "id": "jooble--7744956812733913210",
+   "titulo": "Site Reliability Engineer",
+   "empresa": "Cypress HCM",
+   "local": "Waltham, MA",
+   "remoto": false,
+   "descricao": "...customers.\nRequired Skills & Qualifications:\n~2-3 years professional experience in a production environment.\n~ Chef / Ruby\n~ Python\n~ Lua\n~ SQL (postgres)\n~ OpenTelemetry / Prometheus / Grafana\n~ SMTP / email deliverability a plus.\nCompensation:\n~$4...",
+   "link": "https://jooble.org/away/-7744956812733913210?p=1&pos=12&rgn=22&cid=27548&ckey=desenvolvedor+python&jobAge=188&brelb=110&scr=266.3298&bscr=266.3298&aq=-5369592495476567632&elckey=-1738662554194699536",
+   "fonte": "Jooble",
+   "publicada": "2026-12-23",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "Chef",
+     "Ruby",
+     "Python",
+     "Lua",
+     "SQL",
+     "OpenTelemetry",
+     "Prometheus",
+     "Grafana",
+     "SMTP"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "O profissional atuará como Site Reliability Engineer prestando suporte e desenvolvendo melhorias em ambiente de produção.",
+    "prazo": ""
+   }
+  },
+  {
+   "id": "jooble--4501156378083512318",
+   "titulo": "PCT - Emergency Department",
+   "empresa": "Emerson Health",
+   "local": "Concord, MA",
+   "remoto": false,
+   "descricao": "...Minimum Qualifications Education\n• High School Diploma or GED preferred\nExperience\n• Minimum of one year pre-hospital EMS experience preferred\nLicensure & Certification\n• BLS Certification - Healthcare Provider required\n• Emergency Medical...",
+   "link": "https://jooble.org/desc/-4501156378083512318?ckey=t%c3%a9cnico+em+inform%c3%a1tica&rgn=22&pos=13&elckey=165856226183646202&p=1&aq=-2307295561681669622&cid=27548&jobAge=188&relb=160&brelb=100&bscr=617.5738&scr=988.1180800000001",
+   "fonte": "Jooble",
+   "publicada": "2026-12-23",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "BLS Certification",
      "EMS experience"
     ],
     "tipo": "Emprego",
     "modalidade": "",
     "escolaridade": "Ensino Médio",
-    "resumo": "Prestar serviços de atendimento médico de emergência como técnico de atendimento.",
-    "prazo": ""
-   }
-  },
-  {
-   "id": "jooble-7853987947076572555",
-   "titulo": "CNC Grinder/Machinist",
-   "empresa": "The Alpha Group",
-   "local": "North Attleboro, MA",
-   "remoto": false,
-   "descricao": "Job Description\nJob Description\nCurrently seeking a CNC Grinder / Machinist for a full-time temporary to permanent position in North Attleboro.\nResponsibilities of CNC Grinder/Machinist\n-Set-up and operate various machines including manual and CNC grinding...",
-   "link": "https://jooble.org/away/7853987947076572555?p=1&pos=6&rgn=22&cid=27548&ckey=operador+de+caixa&jobAge=179&brelb=110&scr=153.40608&bscr=153.40608&aq=961960305604115859&elckey=-6245225699982418278",
-   "fonte": "Jooble",
-   "publicada": "2026-12-23",
-   "salario": null,
-   "contrato": "",
-   "prazo": "",
-   "ia": {
-    "requisitos": [
-     "CNC grinding"
-    ],
-    "tipo": "Emprego",
-    "modalidade": "",
-    "escolaridade": "",
-    "resumo": "Configurar e operar diversas máquinas, incluindo retíficas manuais e CNC.",
+    "resumo": "O profissional prestará assistência na sala de emergência.",
     "prazo": ""
    }
   },
@@ -1272,24 +1370,27 @@
    }
   },
   {
-   "id": "jooble--2173242276643595557",
-   "titulo": "Machinist Senior",
-   "empresa": "NextDeavor",
-   "local": "Devens, MA",
+   "id": "jooble-5158504446901167422",
+   "titulo": "Customer Service Agent",
+   "empresa": "Empire Auto Parts",
+   "local": "Taunton, MA",
    "remoto": false,
-   "descricao": "Job Description\nJob Description Job Ref: #4309\n### Become a Key Player as a Machinist Senior\nYou will produce precision machined components to tight tolerances and support production objectives on the 1st shift (6am–2:30pm). You will work onsite at 14 Robbins...",
-   "link": "https://jooble.org/away/-2173242276643595557?p=1&pos=19&rgn=22&cid=27548&ckey=operador+de+caixa&jobAge=203&brelb=110&scr=137.7359&bscr=137.7359&aq=961960305604115859&elckey=-6245225699982418278",
+   "descricao": "...sus aplicaciones.\n• Habilidades técnicas: Dominio de sistemas CRM, software de procesamiento de pedidos y otras aplicaciones informáticas relevantes.\n• Conocimiento del sector: Mantenerse al día sobre las tendencias y los cambios en el sector de repuestos para colisiones...",
+   "link": "https://jooble.org/away/5158504446901167422?p=1&pos=11&rgn=22&cid=27548&ckey=t%c3%a9cnico+em+inform%c3%a1tica&jobAge=212&relb=125&brelb=110&scr=1288.302159090909&bscr=1133.7059&aq=-2307295561681669622&elckey=165856226183646202",
    "fonte": "Jooble",
    "publicada": "2026-12-22",
    "salario": null,
    "contrato": "",
    "prazo": "",
    "ia": {
-    "requisitos": [],
+    "requisitos": [
+     "CRM",
+     "Software de procesamiento de pedidos"
+    ],
     "tipo": "Emprego",
-    "modalidade": "Presencial",
+    "modalidade": "",
     "escolaridade": "",
-    "resumo": "Você vai produzir componentes usinados de precisão com tolerâncias rigorosas e apoiar os objetivos de produção.",
+    "resumo": "O agente de atendimento ao cliente cuidará de aplicativos e processamento de pedidos.",
     "prazo": ""
    }
   },
@@ -1347,24 +1448,29 @@
    }
   },
   {
-   "id": "jooble-8661578274353323407",
-   "titulo": "Plastics Manufacturing Machine Operator I",
-   "empresa": "Clayens US LLC",
-   "local": "Fitchburg, MA",
+   "id": "jooble-4282149220002086584",
+   "titulo": "Lead RF Systems Integration Engineer",
+   "empresa": "STR",
+   "local": "Boston, MA",
    "remoto": false,
-   "descricao": "Join Clayens NP as an Operator I in our Plastics division and become an integral part of a team dedicated to excellence in manufacturing high-performance polymer products. At Clayens NP, your work supports major industries such as healthcare and automotive, ensuring they...",
-   "link": "https://jooble.org/away/8661578274353323407?p=1&pos=15&rgn=22&cid=27548&ckey=operador+de+caixa&jobAge=207&brelb=10&scr=140.29271&bscr=140.29271&aq=961960305604115859&elckey=-6245225699982418278",
+   "descricao": "...Familiarity with RF component technology and performance characteristics\nStrong scientific programming skills including Matlab, Python, Simulink and/or C/C++\nAbility to translate customer requirements to determine research focus\nStrong communication skills...",
+   "link": "https://jooble.org/away/4282149220002086584?p=1&pos=13&rgn=22&cid=27548&ckey=desenvolvedor+python&jobAge=236&brelb=110&scr=263.9409&bscr=263.9409&aq=-5369592495476567632&elckey=-1738662554194699536",
    "fonte": "Jooble",
    "publicada": "2026-12-21",
    "salario": null,
    "contrato": "",
    "prazo": "",
    "ia": {
-    "requisitos": [],
+    "requisitos": [
+     "Matlab",
+     "Python",
+     "Simulink",
+     "C/C++"
+    ],
     "tipo": "Emprego",
     "modalidade": "",
     "escolaridade": "",
-    "resumo": "Você vai trabalhar na divisão de plásticos fabricando produtos de polímeros de alto desempenho.",
+    "resumo": "O profissional vai liderar a integração de sistemas de RF e traduzir os requisitos dos clientes para pesquisas.",
     "prazo": ""
    }
   },
@@ -1397,13 +1503,41 @@
    }
   },
   {
-   "id": "jooble--1149923379832907448",
-   "titulo": "Machinist",
-   "empresa": "Apidel Technologies",
-   "local": "Worcester, MA",
+   "id": "jooble-2378626446390803822",
+   "titulo": "Lead Platform Engineer",
+   "empresa": "Scientific Systems Company, Inc.",
+   "local": "Burlington, MA",
    "remoto": false,
-   "descricao": "Job Description\nJob Description Responsibilities:\nThis position sets up and operates a limited variety of machine tools to fit and/or assemble parts to machine given jobs.\nOperates conventional and/or computerized numerical control machines to perform grinding...",
-   "link": "https://jooble.org/away/-1149923379832907448?p=1&pos=16&rgn=22&cid=27548&ckey=operador+de+caixa&jobAge=251&brelb=110&scr=137.94629&bscr=137.94629&aq=961960305604115859&elckey=-6245225699982418278",
+   "descricao": "...Enterprise or Terraform Cloud.\nExperience deploying and operating Kubernetes clusters in production.\nExperience working with Python and Bash, with experience writing automation and infrastructure tooling.\nExperience building and maintaining CI/CD pipelines...",
+   "link": "https://jooble.org/away/2378626446390803822?p=1&pos=16&rgn=22&cid=27548&ckey=desenvolvedor+python&jobAge=260&brelb=110&scr=249.43846&bscr=249.43846&aq=-5369592495476567632&elckey=-1738662554194699536",
+   "fonte": "Jooble",
+   "publicada": "2026-12-20",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "Terraform",
+     "Kubernetes",
+     "Python",
+     "Bash",
+     "CI/CD"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "O profissional trabalhará na construção e manutenção de pipelines de CI/CD e operação de clusters Kubernetes.",
+    "prazo": ""
+   }
+  },
+  {
+   "id": "jooble-5266137112694201250",
+   "titulo": "Floor Table Assistant - Auxiliar de Montagem de Treliças",
+   "empresa": "Cornerstone Truss and Components",
+   "local": "Uxbridge, MA",
+   "remoto": false,
+   "descricao": "...Job Description\nJob Description Description:\nFloor Table Assistant / Auxiliar de Montagem de Treliças de Piso\nCornerstone Truss & Components | Uxbridge, MA\nEmployment: Full-Time\nPay: $18.00–$20.00 per hour\nBuild Your Career with Cornerstone Truss...",
+   "link": "https://jooble.org/desc/5266137112694201250?ckey=auxiliar+de+log%c3%adstica&rgn=22&pos=3&elckey=-5820333124653397127&p=1&aq=2428552175515849395&cid=27548&jobAge=260&relb=110&brelb=110&bscr=6186.9346&scr=6186.9346",
    "fonte": "Jooble",
    "publicada": "2026-12-20",
    "salario": null,
@@ -1414,7 +1548,7 @@
     "tipo": "Emprego",
     "modalidade": "",
     "escolaridade": "",
-    "resumo": "Você vai configurar e operar uma variedade limitada de máquinas-ferramenta para ajustar e montar peças.",
+    "resumo": "O auxiliar de montagem atuará na fabricação de treliças de piso.",
     "prazo": ""
    }
   },
@@ -1443,6 +1577,33 @@
    }
   },
   {
+   "id": "jooble--2822099703130307492",
+   "titulo": "Caregivers for seniors/Assistente per anziani",
+   "empresa": "Guardian Angel Senior Services",
+   "local": "Gloucester, MA",
+   "remoto": false,
+   "descricao": "...Job Description\nJob Description Bilingual Caregiver (HHA/CNA) | English & Italian\nAssistente domiciliare bilingue (HHA/CNA) | Inglese e italiano\nGuardian Angel Senior Services is hiring compassionate, dependable bilingual Home Health Aides (HHA), Certified...",
+   "link": "https://jooble.org/desc/-2822099703130307492?ckey=assistente+financeiro&rgn=22&pos=1&elckey=6064558654471617362&p=1&aq=8645883892375188827&cid=27548&jobAge=284&relb=110&brelb=110&bscr=5006.4067&scr=5006.4067",
+   "fonte": "Jooble",
+   "publicada": "2026-12-19",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "HHA",
+     "CNA",
+     "Inglês",
+     "Italiano"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "O cuidador auxiliará idosos domiciliados utilizando os idiomas inglês e italiano.",
+    "prazo": ""
+   }
+  },
+  {
    "id": "wwr-grouse-software-labs-inc-part-time-growth-marketing-manager-4",
    "titulo": "Part Time: Growth & Marketing Manager",
    "empresa": "Grouse Software Labs Inc",
@@ -1467,52 +1628,90 @@
    }
   },
   {
-   "id": "jooble-5647074473291325379",
-   "titulo": "CDL A Owner Operator Truck Driver",
-   "empresa": "Clark Transfer",
-   "local": "Wakefield, MA",
+   "id": "jooble-6651616446545162338",
+   "titulo": "Founding Full Stack Engineer",
+   "empresa": "twenty80.io",
+   "local": "Boston, MA",
    "remoto": false,
-   "descricao": "Transport Broadway shows and other live entertainment as an owner-operator, handling time-sensitive freight with a no-touch policy. Work is available year-round. Applicants need a 2020 or newer tractor, a safe driving record, a passport, and at least two years of verifiable...",
-   "link": "https://jooble.org/away/5647074473291325379?p=1&pos=13&rgn=22&cid=27548&ckey=operador+de+caixa&jobAge=286&brelb=10&scr=142.82402&bscr=142.82402&aq=961960305604115859&elckey=-6245225699982418278",
+   "descricao": "...Environment The stack is flexible, but commonly includes:\nFrontend: React, TypeScript, Next.js\nBackend: Node.js (Express/NestJS) or Python (Django/FastAPI)\nDatabases: PostgreSQL, Redis\nCloud & Infrastructure: AWS or GCP, Docker, CI/CD\nAPIs: REST, GraphQL...",
+   "link": "https://jooble.org/away/6651616446545162338?p=1&pos=2&rgn=22&cid=27548&ckey=desenvolvedor+python&jobAge=332&brelb=110&scr=341.46414&bscr=341.46414&aq=-5369592495476567632&elckey=-1738662554194699536",
    "fonte": "Jooble",
-   "publicada": "2026-12-18",
+   "publicada": "2026-12-17",
    "salario": null,
    "contrato": "",
    "prazo": "",
    "ia": {
     "requisitos": [
-     "CDL A",
-     "Trator 2020 ou mais novo",
-     "Histórico de direção seguro",
-     "Passaporte",
-     "Pelo menos dois anos verificáveis"
+     "React",
+     "TypeScript",
+     "Next.js",
+     "Node.js",
+     "Python",
+     "PostgreSQL",
+     "Redis",
+     "AWS",
+     "GCP",
+     "Docker"
     ],
     "tipo": "Emprego",
     "modalidade": "",
     "escolaridade": "",
-    "resumo": "Você vai transportar espetáculos da Broadway e outros entretenimentos ao vivo como motorista autônomo.",
+    "resumo": "Atuar como engenheiro full stack fundador desenvolvendo soluções com tecnologias modernas.",
     "prazo": ""
    }
   },
   {
-   "id": "jooble--5079685955498779531",
-   "titulo": "Miembro del equipo de recepción",
-   "empresa": "Chick-fil-A",
+   "id": "jooble-7153677452086410662",
+   "titulo": "Senior Full Stack Software Engineer",
+   "empresa": "twenty80.io",
    "local": "Boston, MA",
    "remoto": false,
-   "descricao": "...En Chick-fil-A, el papel de miembro del equipo es más que un trabajo; Es una oportunidad. Además de trabajar directamente para un propietario/operador independiente, los miembros del equipo adquieren experiencia de vida que va mucho más allá de servir un gran producto...",
-   "link": "https://jooble.org/desc/-5079685955498779531?ckey=analista+de+dados+j%c3%banior&rgn=22&pos=10&elckey=-2475607691695938335&p=1&aq=6812398837599484567&cid=27548&jobAge=323&relb=110&brelb=110&bscr=2792.734&scr=2792.734",
+   "descricao": "...works with a modern startup stack, including:\nFrontend: React, TypeScript, Next.js\nBackend: Node.js (Express or NestJS) and/or Python (Django or FastAPI)\nDatabases: PostgreSQL, Redis\nCloud & Infrastructure: AWS or GCP, Docker, CI/CD\nAPIs: REST and...",
+   "link": "https://jooble.org/away/7153677452086410662?p=1&pos=4&rgn=22&cid=27548&ckey=desenvolvedor+python&jobAge=332&brelb=110&scr=326.48782&bscr=326.48782&aq=-5369592495476567632&elckey=-1738662554194699536",
    "fonte": "Jooble",
    "publicada": "2026-12-17",
    "salario": null,
-   "contrato": "Full-time, Part-time",
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "React",
+     "TypeScript",
+     "Next.js",
+     "Node.js",
+     "Python",
+     "PostgreSQL",
+     "Redis",
+     "AWS",
+     "GCP",
+     "Docker"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "Trabalhar como engenheiro de software full stack sênior usando uma pilha de tecnologia moderna.",
+    "prazo": ""
+   }
+  },
+  {
+   "id": "jooble-3842600611781560950",
+   "titulo": "Warehouse Floor Technician",
+   "empresa": "Kellermeyer Bergensons Services",
+   "local": "Charlton, MA",
+   "remoto": false,
+   "descricao": "...Job Description\nJob Description Técnico de piso de almacén\nKellermeyer Bergensons Services (KBS) tiene vacantes inmediatas de tiempo completo y permanentes para unirse a nuestro equipo de Técnicos de Piso de Almacén . Si te gusta trabajar en un entorno din...",
+   "link": "https://jooble.org/desc/3842600611781560950?ckey=t%c3%a9cnico+em+inform%c3%a1tica&rgn=22&pos=15&elckey=165856226183646202&p=1&aq=-2307295561681669622&cid=27548&jobAge=332&relb=110&brelb=110&bscr=986.66235&scr=986.6623499999998",
+   "fonte": "Jooble",
+   "publicada": "2026-12-17",
+   "salario": null,
+   "contrato": "",
    "prazo": "",
    "ia": {
     "requisitos": [],
     "tipo": "Emprego",
     "modalidade": "",
     "escolaridade": "",
-    "resumo": "Você vai atuar na recepção e adquirir experiência de vida servindo produtos.",
+    "resumo": "Trabalhar como técnico de piso de armazém em um ambiente dinâmico.",
     "prazo": ""
    }
   },
@@ -1702,7 +1901,7 @@
    "local": "Lynn, MA",
    "remoto": false,
    "descricao": "...Fundada en 2010, Wash Cycle Laundry es la forma más rápida, conveniente y sostenible para que las empresas urbanas gestionen su servicio de lavandería. Somos una empresa social de triple impacto comprometida con crear oportunidades que impulsen carreras con crecimiento y...",
-   "link": "https://jooble.org/away/-8429118611786339770?p=1&pos=12&rgn=22&cid=27548&ckey=analista+de+dados+j%c3%banior&jobAge=347&relb=119&brelb=110&scr=2769.2786418181818&bscr=2559.8374&aq=6812398837599484567&elckey=-2475607691695938335",
+   "link": "https://jooble.org/away/-8429118611786339770?p=1&pos=11&rgn=22&cid=27548&ckey=t%c3%a9cnico+de+enfermagem&jobAge=356&relb=119&brelb=110&scr=2755.1386290909086&bscr=2546.7668&aq=2925830029621982060&elckey=4949090166184328047",
    "fonte": "Jooble",
    "publicada": "2026-12-16",
    "salario": null,
@@ -1714,57 +1913,6 @@
     "modalidade": "",
     "escolaridade": "",
     "resumo": "Você vai atuar como motorista para gerenciar o serviço de lavanderia.",
-    "prazo": ""
-   }
-  },
-  {
-   "id": "jooble-8840390445077174387",
-   "titulo": "Part Time Receptionist (New Bedford)",
-   "empresa": "Dental Dreams",
-   "local": "New Bedford, MA",
-   "remoto": false,
-   "descricao": "...Titulaciones mínimas:\nDiploma de escuela secundaria o equivalente.\nExperiencia comprobada en un puesto de recepción, recepcionista o servicio al cliente.\nDominio en el uso de equipos de oficina como teléfonos, computadoras e impresoras....",
-   "link": "https://jooble.org/away/8840390445077174387?p=1&pos=1&rgn=22&cid=27548&ckey=recepcionista&jobAge=347&relb=110&brelb=110&scr=1112.0663&bscr=1112.0663&aq=9026479924358591517&elckey=6207763841259374344",
-   "fonte": "Jooble",
-   "publicada": "2026-12-16",
-   "salario": null,
-   "contrato": "",
-   "prazo": "",
-   "ia": {
-    "requisitos": [
-     "Equipamentos de escritório",
-     "Telefones",
-     "Computadores",
-     "Impressoras"
-    ],
-    "tipo": "Emprego",
-    "modalidade": "",
-    "escolaridade": "Diploma de escola secundaria ou equivalente",
-    "resumo": "Você vai atuar em um cargo de recepção ou atendimento ao cliente.",
-    "prazo": ""
-   }
-  },
-  {
-   "id": "jooble-6868802067233959030",
-   "titulo": "Class A CDL Owner Operator Specialized Flatbed and Heavy Haul Driver",
-   "empresa": "Miller Transfer",
-   "local": "Wakefield, MA",
-   "remoto": false,
-   "descricao": "Haul specialized flatbed, over-dimensional and heavy-haul freight for Miller Transfer as an independent owner-operator. Miller Transfer handles the permits while you operate your trucking business.",
-   "link": "https://jooble.org/away/6868802067233959030?p=1&pos=2&rgn=22&cid=27548&ckey=operador+de+caixa&jobAge=327&brelb=10&scr=174.55307&bscr=174.55307&aq=961960305604115859&elckey=-6245225699982418278",
-   "fonte": "Jooble",
-   "publicada": "2026-12-16",
-   "salario": null,
-   "contrato": "",
-   "prazo": "",
-   "ia": {
-    "requisitos": [
-     "Class A CDL"
-    ],
-    "tipo": "Emprego",
-    "modalidade": "",
-    "escolaridade": "",
-    "resumo": "Você vai transportar cargas especializadas de plataforma, sobredimensionadas e de grande porte.",
     "prazo": ""
    }
   },
@@ -1879,28 +2027,6 @@
     "modalidade": "",
     "escolaridade": "",
     "resumo": "Você vai projetar e construir serviços backend para a plataforma de IA NetworkOS.",
-    "prazo": ""
-   }
-  },
-  {
-   "id": "jooble--984282601894306494",
-   "titulo": "Machinist",
-   "empresa": "Kelly Services",
-   "local": "Raynham, MA",
-   "remoto": false,
-   "descricao": "Job Description\nJob Description Kelly® , in partnership with Johnson & Johnson , is seeking a Machinist (Polish) to support DePuy Synthes in Raynham, MA.\nFor those who want to keep growing, learning, and evolving. We at Kelly® hear you, and we’re here for...",
-   "link": "https://jooble.org/away/-984282601894306494?p=1&pos=4&rgn=22&cid=27548&ckey=operador+de+caixa&jobAge=371&brelb=110&scr=170.39192&bscr=170.39192&aq=961960305604115859&elckey=-6245225699982418278",
-   "fonte": "Jooble",
-   "publicada": "2026-12-15",
-   "salario": null,
-   "contrato": "",
-   "prazo": "",
-   "ia": {
-    "requisitos": [],
-    "tipo": "Emprego",
-    "modalidade": "Presencial",
-    "escolaridade": "",
-    "resumo": "Você vai atuar como maquinista (polimento) para apoiar a DePuy Synthes.",
     "prazo": ""
    }
   },
@@ -2049,37 +2175,13 @@
    }
   },
   {
-   "id": "jooble-577993957567983950",
-   "titulo": "Full-Time or Part-Time Experienced Machinist (Rockland, MA)",
-   "empresa": "HH Arnold Co Inc",
-   "local": "Rockland, MA",
-   "remoto": false,
-   "descricao": "Job Description\nJob Description Full-time or part-time position in our Precision Grinding Department. Attention to detail and ability to work to tight tolerances necessary. Experience with CNC a plus, but we will provide training. Attention to detail and ability to...",
-   "link": "https://jooble.org/away/577993957567983950?p=1&pos=3&rgn=22&cid=27548&ckey=operador+de+caixa&jobAge=419&brelb=110&scr=170.8829&bscr=170.8829&aq=961960305604115859&elckey=-6245225699982418278",
-   "fonte": "Jooble",
-   "publicada": "2026-12-13",
-   "salario": null,
-   "contrato": "",
-   "prazo": "",
-   "ia": {
-    "requisitos": [
-     "CNC"
-    ],
-    "tipo": "Emprego",
-    "modalidade": "Presencial",
-    "escolaridade": "",
-    "resumo": "Você vai atuar no Departamento de Retificação de Precisão trabalhando com tolerâncias rigorosas.",
-    "prazo": ""
-   }
-  },
-  {
    "id": "jooble-4554010491222579165",
    "titulo": "Truss Stacker - Empilhador de Treliças",
    "empresa": "Cornerstone Truss and Components",
    "local": "Uxbridge, MA",
    "remoto": false,
    "descricao": "...production team to keep operations running smoothly\nKeep work areas clean and safe\nFollow all safety procedures\nEmpilhador de Treliças Cornerstone Truss & Components | Uxbridge, MA\nSalário: $18,00-$20,00 por hora\nTempo Integral | Treinamento Pago | Nã...",
-   "link": "https://jooble.org/away/4554010491222579165?p=1&pos=19&rgn=22&cid=27548&ckey=analista+de+dados+j%c3%banior&jobAge=443&relb=121&brelb=110&scr=2505.92463&bscr=2278.1133&aq=6812398837599484567&elckey=-2475607691695938335",
+   "link": "https://jooble.org/away/4554010491222579165?p=1&pos=19&rgn=22&cid=27548&ckey=t%c3%a9cnico+de+enfermagem&jobAge=452&relb=121&brelb=110&scr=2483.3547200000003&bscr=2257.5952&aq=2925830029621982060&elckey=4949090166184328047",
    "fonte": "Jooble",
    "publicada": "2026-12-12",
    "salario": null,
@@ -2101,7 +2203,7 @@
    "local": "Nantucket, MA",
    "remoto": false,
    "descricao": "...exceptional customer service. If you're friendly, dependable, and enjoy helping people, we encourage you to apply.\nNota: La solicitud de empleo está en inglés. Si necesita ayuda para completar la solicitud, comuníquese con nosotros y con gusto le asistiremos.\nReports...",
-   "link": "https://jooble.org/away/-8242505259514617921?p=1&pos=18&rgn=22&cid=27548&ckey=analista+de+dados+j%c3%banior&jobAge=467&relb=122&brelb=110&scr=2558.6793818181814&bscr=2307.006&aq=6812398837599484567&elckey=-2475607691695938335",
+   "link": "https://jooble.org/away/-8242505259514617921?p=1&pos=18&rgn=22&cid=27548&ckey=t%c3%a9cnico+de+enfermagem&jobAge=476&relb=122&brelb=110&scr=2509.7573818181822&bscr=2262.896&aq=2925830029621982060&elckey=4949090166184328047",
    "fonte": "Jooble",
    "publicada": "2026-12-11",
    "salario": null,
@@ -2115,28 +2217,6 @@
     "modalidade": "",
     "escolaridade": "",
     "resumo": "Você prestará atendimento excepcional ao cliente com simpatia e dedicação.",
-    "prazo": ""
-   }
-  },
-  {
-   "id": "jooble-3808554554467376829",
-   "titulo": "Machinist",
-   "empresa": "Zulu Pods",
-   "local": "Northampton, MA",
-   "remoto": false,
-   "descricao": "Job Description\nJob Description Zulu Pods is building the critical infrastructure behind expendable and attritable platforms, and we are seeking highly motivated team players to join us in this mission.\nAt Zulu Pods, we\noperate with Integrity ,\ntake Extreme...",
-   "link": "https://jooble.org/away/3808554554467376829?p=1&pos=20&rgn=22&cid=27548&ckey=operador+de+caixa&jobAge=467&brelb=110&scr=137.54146&bscr=137.54146&aq=961960305604115859&elckey=-6245225699982418278",
-   "fonte": "Jooble",
-   "publicada": "2026-12-11",
-   "salario": null,
-   "contrato": "",
-   "prazo": "",
-   "ia": {
-    "requisitos": [],
-    "tipo": "Emprego",
-    "modalidade": "",
-    "escolaridade": "",
-    "resumo": "Você vai trabalhar construindo a infraestrutura crítica por trás de plataformas descartáveis e atribuíveis.",
     "prazo": ""
    }
   },
@@ -2193,7 +2273,7 @@
    "local": "Boston, MA",
    "remoto": false,
    "descricao": "...Major Food Group is hiring an experienced Chef de Cuisine to join the team at Contessa!Contessa is the crown jewel of dining atop one of Boston’s most glamorous hotels, The Newbury Boston. Delightfully re-imagined, this rooftop destination is inspired by the old-world...",
-   "link": "https://jooble.org/desc/1542394191901860392?ckey=analista+de+dados+j%c3%banior&rgn=22&pos=7&elckey=-2475607691695938335&p=1&aq=6812398837599484567&cid=27548&jobAge=491&relb=110&brelb=110&bscr=3043.2637&scr=3043.2637",
+   "link": "https://jooble.org/desc/1542394191901860392?ckey=t%c3%a9cnico+de+enfermagem&rgn=22&pos=7&elckey=4949090166184328047&p=1&aq=2925830029621982060&cid=27548&jobAge=500&relb=110&brelb=110&bscr=2990.529&scr=2990.529",
    "fonte": "Jooble",
    "publicada": "2026-12-10",
    "salario": null,
@@ -2207,36 +2287,6 @@
     "modalidade": "",
     "escolaridade": "",
     "resumo": "Você atuará como Chef de Cuisine em um restaurante sofisticado.",
-    "prazo": ""
-   }
-  },
-  {
-   "id": "getonboard-executive-assistant-part-time-niuro-remote",
-   "titulo": "Executive Assistant (Part Time)",
-   "empresa": "Niuro",
-   "local": "Remoto (Remote)",
-   "remoto": true,
-   "descricao": "Experience and Skills\n- Clear, confident spoken English C1+\n- Strong written and reading English.\n- Experience using Claude and comfort working with AI tools.\n- Working proficiency in Excel, Word, Google Sheets, Google Docs, and Slack; advanced spreadsheet expertise is not required.\n- Availability for a part-time commitment of 15–25 hours per week.\n- Experience as an executive or administrative assistant supporting finance, accounting, or professional-services teams is preferred.\nSkills\n- Spoken English\n- Written English\n- Claude\n- Excel\n- Word\n- Google Sheets\n- Google Docs\n- Slack\nKey Responsibilities\n- Manage calendars and schedule internal and client meetings across U.S. time zones, including agendas and reminders.\n- Join team calls, take notes, and follow up on action items through Slack and email until they are closed.\n- Draft, proofread, and format emails, documents, and slide decks in English.\n- Maintain Excel and Google Sheets trackers for deadlines, client deliverables, invoices, and expenses for finance and accounting work.\n- Organize shared files and folders in Google Drive and keep team documentation current.\n- Use Claude to summarize meetings, prepare first drafts, and research questions, and check the output before sharing it.\nNice to Have\n- Executive or administrative support experience with finance, accounting, or professional-services teams",
-   "link": "https://www.getonbrd.com/jobs/executive-assistant-part-time-niuro-remote",
-   "fonte": "Get on Board",
-   "publicada": "2026-12-10",
-   "salario": null,
-   "contrato": "",
-   "nivel": "Pleno",
-   "prazo": "",
-   "ia": {
-    "requisitos": [
-     "Claude",
-     "Excel",
-     "Word",
-     "Google Sheets",
-     "Google Docs",
-     "Slack"
-    ],
-    "tipo": "Emprego",
-    "modalidade": "Remoto",
-    "escolaridade": "",
-    "resumo": "Prestar assistência executiva em meio período para equipes de finanças e serviços.",
     "prazo": ""
    }
   },
@@ -2270,13 +2320,100 @@
    }
   },
   {
-   "id": "jooble--875126941452290098",
-   "titulo": "School Based Nurse",
-   "empresa": "Pediatric Developmental Services",
-   "local": "Everett, MA",
+   "id": "jooble--1359327738504216779",
+   "titulo": "Senior Full Stack Developer (Hybrid)",
+   "empresa": "The Cigna Group",
+   "local": "Newton, MA",
    "remoto": false,
-   "descricao": "...records, documentation, and compliance with state and district guidelines.\nRespond to medical emergencies and coordinate care with EMS when needed.\nARE YOU READY TO JOIN OUR TEAM?\nIf you feel that would be right for this position, please fill out our initial 3-...",
-   "link": "https://jooble.org/away/-875126941452290098?p=1&pos=20&rgn=22&cid=27548&ckey=est%c3%a1gio+em+dados&jobAge=515&relb=136&brelb=110&scr=796.0781018181817&bscr=643.8867&aq=-3878193851665081557&elckey=4210273484959125705",
+   "descricao": "...reliable full-stack applications that deliver strong user experiences.\nDevelop modern solutions using Go, React, TypeScript, .NET, Python, and AI-enabled technologies.\nDesign and build cloud-native solutions on AWS, including REST APIs and microservices.\nPartner...",
+   "link": "https://jooble.org/away/-1359327738504216779?p=1&pos=1&rgn=22&cid=27548&ckey=desenvolvedor+python&jobAge=524&brelb=100&scr=423.07483&bscr=423.07483&aq=-5369592495476567632&elckey=-1738662554194699536",
+   "fonte": "Jooble",
+   "publicada": "2026-12-09",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "Go",
+     "React",
+     "TypeScript",
+     ".NET",
+     "Python",
+     "AWS"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "Híbrido",
+    "escolaridade": "",
+    "resumo": "Desenvolver aplicações full-stack modernas e soluções nativas em nuvem na AWS.",
+    "prazo": ""
+   }
+  },
+  {
+   "id": "jooble-6932002286776446372",
+   "titulo": "Mid-Level Application Security Engineer (35710716)",
+   "empresa": "TIER4 GROUP",
+   "local": "Springfield, MA",
+   "remoto": false,
+   "descricao": "...10) and their mitigations.\nAdvanced understanding and experience with writing source code (e.g., JavaScript, Java, C/C++/C#, Python, etc.) and familiarity with software security frameworks (e.g., Maven, Node, Gradle, etc.).\nExperience with identifying security...",
+   "link": "https://jooble.org/away/6932002286776446372?p=1&pos=17&rgn=22&cid=27548&ckey=desenvolvedor+python&jobAge=524&brelb=110&scr=247.87622&bscr=247.87622&aq=-5369592495476567632&elckey=-1738662554194699536",
+   "fonte": "Jooble",
+   "publicada": "2026-12-09",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "JavaScript",
+     "Java",
+     "C/C++/C#",
+     "Python",
+     "Maven",
+     "Node",
+     "Gradle"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "Atuar como engenheiro de segurança de aplicações identificando riscos e escrevendo código-fonte seguro.",
+    "prazo": ""
+   }
+  },
+  {
+   "id": "jooble--4674196342863756078",
+   "titulo": "Backend Engineer/FullStack",
+   "empresa": "ICONSTAFF",
+   "local": "Cambridge, MA",
+   "remoto": false,
+   "descricao": "...applications\n~ Strong backend or full-stack fundamentals: APIs, databases, asynchronous processing, testing\n~ Production experience with Python and SQL\n~ Familiarity with Git and CI/CD workflows\n~ Excellent problem-solving and analytical skills\n~ Interest in applied...",
+   "link": "https://jooble.org/away/-4674196342863756078?p=1&pos=20&rgn=22&cid=27548&ckey=desenvolvedor+python&jobAge=524&brelb=110&scr=243.69475&bscr=243.69475&aq=-5369592495476567632&elckey=-1738662554194699536",
+   "fonte": "Jooble",
+   "publicada": "2026-12-09",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "APIs",
+     "Python",
+     "SQL",
+     "Git",
+     "CI/CD"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "Desenvolver aplicações de backend ou full-stack com foco em APIs, bancos de dados e testes.",
+    "prazo": ""
+   }
+  },
+  {
+   "id": "jooble-7648737126283863692",
+   "titulo": "Warehouse Associate",
+   "empresa": "Kellermeyer Bergensons Services",
+   "local": "Charlton, MA",
+   "remoto": false,
+   "descricao": "...Job Description\nJob Description Asociado de almacén\nKBS busca Auxiliares de Almacén (Reciclador de Corrugado) motivados y dinámicos para... ...clave, como el comercio minorista, la industria y la logística, la salud, la educación, la manufactura y más, a mantener...",
+   "link": "https://jooble.org/away/7648737126283863692?p=1&pos=13&rgn=22&cid=27548&ckey=auxiliar+de+log%c3%adstica&jobAge=524&relb=121&brelb=110&scr=2917.1724999999997&bscr=2651.975&aq=2428552175515849395&elckey=-5820333124653397127",
    "fonte": "Jooble",
    "publicada": "2026-12-09",
    "salario": null,
@@ -2287,7 +2424,7 @@
     "tipo": "Emprego",
     "modalidade": "",
     "escolaridade": "",
-    "resumo": "Você vai responder a emergências médicas, coordenar o atendimento com o EMS e gerenciar registros e conformidade.",
+    "resumo": "Atuar como associado de armazém auxiliando em atividades de reciclagem e logística.",
     "prazo": ""
    }
   },
@@ -2383,7 +2520,7 @@
    "local": "West Boylston, MA",
    "remoto": false,
    "descricao": "...Job Description\nJob Description EM Assembler I\nEastridge Workforce Solutions is committed to connecting skilled professionals with meaningful career opportunities. We are seeking a EM Assembler I to support our client’s team.\nCreated/Revised Date: 11/4...",
-   "link": "https://jooble.org/away/4317656830162307415?p=1&pos=2&rgn=22&cid=27548&ckey=est%c3%a1gio+em+dados&jobAge=539&relb=134&brelb=110&scr=4750.438872727273&bscr=3899.614&aq=-3878193851665081557&elckey=4210273484959125705",
+   "link": "https://jooble.org/away/4317656830162307415?p=1&pos=2&rgn=22&cid=27548&ckey=t%c3%a9cnico+em+inform%c3%a1tica&jobAge=548&relb=134&brelb=110&scr=4681.685909090909&bscr=3843.175&aq=-2307295561681669622&elckey=165856226183646202",
    "fonte": "Jooble",
    "publicada": "2026-12-08",
    "salario": null,
@@ -2399,13 +2536,35 @@
    }
   },
   {
+   "id": "jooble--2566079254279656962",
+   "titulo": "Floor Technician",
+   "empresa": "Kellermeyer Bergensons Services",
+   "local": "Swansea, MA",
+   "remoto": false,
+   "descricao": "...Kellermeyer Bergensons Services (KBS) tiene vacantes inmediatas de tiempo completo y permanentes para unirse a nuestro equipo de técnicos de pisos. Si disfruta trabajando en un entorno dinámico y contribuyendo a la seguridad en el lugar de trabajo, ¡este es el trabajo...",
+   "link": "https://jooble.org/desc/-2566079254279656962?ckey=t%c3%a9cnico+em+inform%c3%a1tica&rgn=22&pos=16&elckey=165856226183646202&p=1&aq=-2307295561681669622&cid=27548&jobAge=548&relb=110&brelb=110&bscr=980.47577&scr=980.47577",
+   "fonte": "Jooble",
+   "publicada": "2026-12-08",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "Trabalhar como técnico de pisos em um ambiente dinâmico contribuindo para a segurança no trabalho.",
+    "prazo": ""
+   }
+  },
+  {
    "id": "jooble-2293918199319063319",
    "titulo": "Chef de Cuisine",
    "empresa": "AFFILIATED GROUP LLC",
    "local": "Springfield, MA",
    "remoto": false,
    "descricao": "...Job Description\nJob Description We are seeking a Chef De Cuisine to join our team! You will thrive in a fast-paced environment and dedicate time to expanding our clientele base to establish the restaurant's brand and reputation.\nResponsibilities:\nOversee day...",
-   "link": "https://jooble.org/away/2293918199319063319?p=1&pos=3&rgn=22&cid=27548&ckey=analista+de+dados+j%c3%banior&jobAge=539&relb=152&brelb=110&scr=3594.5595636363637&bscr=2601.326&aq=6812398837599484567&elckey=-2475607691695938335",
+   "link": "https://jooble.org/away/2293918199319063319?p=1&pos=4&rgn=22&cid=27548&ckey=t%c3%a9cnico+de+enfermagem&jobAge=548&relb=152&brelb=110&scr=3552.28712&bscr=2570.7341&aq=2925830029621982060&elckey=4949090166184328047",
    "fonte": "Jooble",
    "publicada": "2026-12-08",
    "salario": null,
@@ -2419,28 +2578,6 @@
     "modalidade": "",
     "escolaridade": "",
     "resumo": "Você supervisionará as operações diárias e expandirá a base de clientes do restaurante.",
-    "prazo": ""
-   }
-  },
-  {
-   "id": "jooble-8959651532692717546",
-   "titulo": "Prototype Machinist",
-   "empresa": "Specter Aerospace",
-   "local": "Peabody, MA",
-   "remoto": false,
-   "descricao": "Job Description\nJob Description Role Summary\nSpecter Aerospace is seeking a Prototype\nMachinist to produce components for hypersonic flight vehicles and ground testing. They will machine a high-mix, low-volume of parts in a prototyping environment. The individual...",
-   "link": "https://jooble.org/away/8959651532692717546?p=1&pos=17&rgn=22&cid=27548&ckey=operador+de+caixa&jobAge=539&brelb=110&scr=137.8592&bscr=137.8592&aq=961960305604115859&elckey=-6245225699982418278",
-   "fonte": "Jooble",
-   "publicada": "2026-12-08",
-   "salario": null,
-   "contrato": "",
-   "prazo": "",
-   "ia": {
-    "requisitos": [],
-    "tipo": "Emprego",
-    "modalidade": "",
-    "escolaridade": "",
-    "resumo": "Você vai produzir componentes para veículos de voo hipersônico e testes de solo em um ambiente de prototipagem.",
     "prazo": ""
    }
   },
@@ -2493,6 +2630,38 @@
     "modalidade": "Remoto",
     "escolaridade": "",
     "resumo": "Realizar atendimento ao cliente e cobranças em serviços digitais e educação online.",
+    "prazo": ""
+   }
+  },
+  {
+   "id": "jooble--622423096753122718",
+   "titulo": "Senior Full Stack Engineer",
+   "empresa": "Sincere Corporation",
+   "local": "Framingham, MA",
+   "remoto": false,
+   "descricao": "...and Next.js. We’re open to engineers with strong full-stack experience in Rails or closely related backend frameworks such as Django/ Python, Laravel/PHP, or Phoenix/Elixir. We’re looking for engineers with deep React and Next.js experience and a strong track record of...",
+   "link": "https://jooble.org/away/-622423096753122718?p=1&pos=7&rgn=22&cid=27548&ckey=desenvolvedor+python&jobAge=572&brelb=110&scr=306.19226&bscr=306.19226&aq=-5369592495476567632&elckey=-1738662554194699536",
+   "fonte": "Jooble",
+   "publicada": "2026-12-07",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "Next.js",
+     "React",
+     "Rails",
+     "Django",
+     "Python",
+     "Laravel",
+     "PHP",
+     "Phoenix",
+     "Elixir"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "Atuar como engenheiro de software full stack desenvolvendo com Next.js, React e frameworks backend.",
     "prazo": ""
    }
   },
@@ -2594,7 +2763,7 @@
    "local": "Westborough, MA",
    "remoto": false,
    "descricao": "...insurance\n~401(k)\n~401(k) matching\n~ Dental insurance\nJob Summary\nWorking under close supervision about 100% of the time, the EM Assembler I performs a variety of assembly operations associated with a wide variety of electrical and mechanical products, according...",
-   "link": "https://jooble.org/away/6998773826097929413?p=1&pos=1&rgn=22&cid=27548&ckey=est%c3%a1gio+em+dados&jobAge=587&relb=118&brelb=110&scr=4927.171527272728&bscr=4593.126&aq=-3878193851665081557&elckey=4210273484959125705",
+   "link": "https://jooble.org/away/6998773826097929413?p=1&pos=1&rgn=22&cid=27548&ckey=t%c3%a9cnico+em+inform%c3%a1tica&jobAge=596&relb=118&brelb=110&scr=4919.3806309090905&bscr=4585.8633&aq=-2307295561681669622&elckey=165856226183646202",
    "fonte": "Jooble",
    "publicada": "2026-12-06",
    "salario": null,
@@ -2616,7 +2785,7 @@
    "local": "Westborough, MA",
    "remoto": false,
    "descricao": "...development\n~ Vision insurance\n~401(k)\n~401(k) matching\n~ Dental insurance\nJob Summary\nWorking under 50-80% supervision, the EM Assembler II performs a variety of assembly operations associated with a wide variety of electrical and mechanical products,...",
-   "link": "https://jooble.org/away/-4570692864101286813?p=1&pos=3&rgn=22&cid=27548&ckey=est%c3%a1gio+em+dados&jobAge=587&relb=118&brelb=110&scr=4645.806320000001&bscr=4330.8364&aq=-3878193851665081557&elckey=4210273484959125705",
+   "link": "https://jooble.org/away/-4570692864101286813?p=1&pos=3&rgn=22&cid=27548&ckey=t%c3%a9cnico+em+inform%c3%a1tica&jobAge=596&relb=118&brelb=110&scr=4617.386985454545&bscr=4304.3438&aq=-2307295561681669622&elckey=165856226183646202",
    "fonte": "Jooble",
    "publicada": "2026-12-06",
    "salario": null,
@@ -2638,7 +2807,7 @@
    "local": "Westborough, MA",
    "remoto": false,
    "descricao": "Job Description\nJob Description Benefits:\n~ Health insurance\n~ Opportunity for advancement\n~ Paid time off\n~ Parental leave\n~ Profit sharing\n~ Training & development\n~ Vision insurance\n~401(k)\n~401(k) matching\n~ Dental insurance\nJob Summary ...",
-   "link": "https://jooble.org/desc/-7982740127419527665?ckey=est%c3%a1gio+em+dados&rgn=22&pos=5&elckey=4210273484959125705&p=1&aq=-3878193851665081557&cid=27548&jobAge=587&relb=110&brelb=110&bscr=4151.1123&scr=4151.1123",
+   "link": "https://jooble.org/desc/-7982740127419527665?ckey=t%c3%a9cnico+em+inform%c3%a1tica&rgn=22&pos=5&elckey=165856226183646202&p=1&aq=-2307295561681669622&cid=27548&jobAge=596&relb=110&brelb=110&bscr=4084.5112&scr=4084.5112000000004",
    "fonte": "Jooble",
    "publicada": "2026-12-06",
    "salario": null,
@@ -2691,7 +2860,7 @@
    "local": "Cambridge, MA",
    "remoto": false,
    "descricao": "...panadería y cafetería familiar, ubicada en 1629 Cambridge St., Cambridge, MA . Estamos buscando personas talentosas con muchas ganas de aprender, apasionadas por el mundo de la panadería y cafetería, y entusiasmadas por formar parte de un pequeño equipo dedicado a...",
-   "link": "https://jooble.org/desc/-4342759582491342852?ckey=analista+de+dados+j%c3%banior&rgn=22&pos=8&elckey=-2475607691695938335&p=1&aq=6812398837599484567&cid=27548&jobAge=611&relb=110&brelb=110&bscr=2936.5762&scr=2936.5762",
+   "link": "https://jooble.org/desc/-4342759582491342852?ckey=t%c3%a9cnico+de+enfermagem&rgn=22&pos=8&elckey=4949090166184328047&p=1&aq=2925830029621982060&cid=27548&jobAge=620&relb=110&brelb=110&bscr=2906.4392&scr=2906.4392",
    "fonte": "Jooble",
    "publicada": "2026-12-05",
    "salario": null,
@@ -2716,7 +2885,7 @@
    "local": "Lynn, MA",
    "remoto": false,
    "descricao": "...efficiently is essential.\nReliable, punctual, and team-oriented.\nAbility to work nights, weekends, and holidays.\nCocinero de Preparación\nBorder Cafe | Saugus, MA\nBorder Cafe busca un Cocinero de Preparación responsable y confiable para unirse a nuestro...",
-   "link": "https://jooble.org/away/8593181193461979498?p=1&pos=9&rgn=22&cid=27548&ckey=analista+de+dados+j%c3%banior&jobAge=611&relb=119&brelb=110&scr=2850.970410909091&bscr=2635.3508&aq=6812398837599484567&elckey=-2475607691695938335",
+   "link": "https://jooble.org/away/8593181193461979498?p=1&pos=9&rgn=22&cid=27548&ckey=t%c3%a9cnico+de+enfermagem&jobAge=620&relb=119&brelb=110&scr=2795.7604690909093&bscr=2584.3164&aq=2925830029621982060&elckey=4949090166184328047",
    "fonte": "Jooble",
    "publicada": "2026-12-05",
    "salario": null,
@@ -2738,7 +2907,7 @@
    "local": "Cambridge, MA",
    "remoto": false,
    "descricao": "...buscando individuos talentosos que deseen aprender. Apasionados por hornear y preparar alimentos y bebidas, al igual que emocionados de formar parte de un pequeño equipo dedicado a crear alimentos y bebidas de alta calidad para todos nuestros clientes.\nRequisitos:...",
-   "link": "https://jooble.org/desc/5872911338875156493?ckey=analista+de+dados+j%c3%banior&rgn=22&pos=20&elckey=-2475607691695938335&p=1&aq=6812398837599484567&cid=27548&jobAge=611&relb=110&brelb=110&bscr=2475.1426&scr=2475.1425999999997",
+   "link": "https://jooble.org/desc/5872911338875156493?ckey=t%c3%a9cnico+de+enfermagem&rgn=22&pos=20&elckey=4949090166184328047&p=1&aq=2925830029621982060&cid=27548&jobAge=620&relb=110&brelb=110&bscr=2441.504&scr=2441.504",
    "fonte": "Jooble",
    "publicada": "2026-12-05",
    "salario": null,
@@ -2780,13 +2949,70 @@
    }
   },
   {
+   "id": "jooble--5942011311743989723",
+   "titulo": "Software Engineer: Full-Stack Web Developer",
+   "empresa": "Nanobiosym",
+   "local": "Cambridge, MA",
+   "remoto": false,
+   "descricao": "...SSL/TLS, OAuth2, encryption) and ensure GDPR, HIPAA, and other compliances.\nAdopt modular, flexible frameworks (React, Node.js, Python/ Django) to accommodate rapid scalability and evolving business needs.\nPartner directly with the CEO to align technical execution...",
+   "link": "https://jooble.org/away/-5942011311743989723?p=1&pos=6&rgn=22&cid=27548&ckey=desenvolvedor+python&jobAge=644&brelb=110&scr=319.5155&bscr=319.5155&aq=-5369592495476567632&elckey=-1738662554194699536",
+   "fonte": "Jooble",
+   "publicada": "2026-12-04",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "React",
+     "Node.js",
+     "Python",
+     "Django",
+     "SSL/TLS",
+     "OAuth2"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "Desenvolver aplicações web full-stack adotando estruturas modulares e garantindo conformidade e segurança.",
+    "prazo": ""
+   }
+  },
+  {
+   "id": "jooble--1169783435257135544",
+   "titulo": "Full Stack Engineer- Cascadience",
+   "empresa": "VIABILITY, INC",
+   "local": "Springfield, MA",
+   "remoto": false,
+   "descricao": "...wants your work to have a meaningful impact, we'd love to hear from you.\nKey Responsibilities\nBuild and maintain our Python/ FastAPI backend running on AWS ECS Fargate.\nDevelop and improve AI-powered multi-agent workflows using Amazon Bedrock and LangGraph...",
+   "link": "https://jooble.org/away/-1169783435257135544?p=1&pos=18&rgn=22&cid=27548&ckey=desenvolvedor+python&jobAge=644&brelb=110&scr=246.40982&bscr=246.40982&aq=-5369592495476567632&elckey=-1738662554194699536",
+   "fonte": "Jooble",
+   "publicada": "2026-12-04",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "Python",
+     "FastAPI",
+     "AWS ECS Fargate",
+     "Amazon Bedrock",
+     "LangGraph"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "Construir e manter backend em Python/FastAPI na AWS e desenvolver fluxos de trabalho de IA.",
+    "prazo": ""
+   }
+  },
+  {
    "id": "jooble--1295704140004880703",
    "titulo": "Chef de Cuisine",
    "empresa": "HHM Hotels",
    "local": "Boston, MA",
    "remoto": false,
    "descricao": "...Job Description\nJob Description Overview\nOpportunity: Chef de Cuisine\nAssist Executive Chef in leading the kitchen with scheduling and coordinating associates as well as supervising the staff to ensure all food preparation is done according to standard. Chef...",
-   "link": "https://jooble.org/away/-1295704140004880703?p=1&pos=1&rgn=22&cid=27548&ckey=analista+de+dados+j%c3%banior&jobAge=635&relb=152&brelb=110&scr=4073.937163636364&bscr=2948.244&aq=6812398837599484567&elckey=-2475607691695938335",
+   "link": "https://jooble.org/away/-1295704140004880703?p=1&pos=1&rgn=22&cid=27548&ckey=t%c3%a9cnico+de+enfermagem&jobAge=644&relb=152&brelb=110&scr=3994.859578181818&bscr=2891.0168&aq=2925830029621982060&elckey=4949090166184328047",
    "fonte": "Jooble",
    "publicada": "2026-12-04",
    "salario": null,
@@ -2907,13 +3133,38 @@
    }
   },
   {
+   "id": "jooble--2811231470610715164",
+   "titulo": "Mid-Level AI Engineer",
+   "empresa": "Nou Systems Inc",
+   "local": "Lexington, MA",
+   "remoto": false,
+   "descricao": "...We are looking for extensive hands-on experience with deep learning models. We expect strong software development fundamentals in Python and the ability to organize a team to work efficiently. This position requires technical ingenuity, intellectual curiosity, hands on...",
+   "link": "https://jooble.org/away/-2811231470610715164?p=1&pos=19&rgn=22&cid=27548&ckey=desenvolvedor+python&jobAge=668&brelb=110&scr=244.91444&bscr=244.91444&aq=-5369592495476567632&elckey=-1738662554194699536",
+   "fonte": "Jooble",
+   "publicada": "2026-12-03",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "Deep Learning",
+     "Python"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "Trabalhar com modelos de deep learning e fundamentos de desenvolvimento de software em Python.",
+    "prazo": ""
+   }
+  },
+  {
    "id": "jooble-1771158019786759680",
    "titulo": "EMS Facilitator at Melrose-Wakefield",
    "empresa": "Armstrong Ambulance",
    "local": "Arlington, MA",
    "remoto": false,
    "descricao": "...Job Description\nJob Description The EMS Facilitator will be located onsite at one of our partner hospitals to manage patient medical transportation needs and is responsible for ensuring that each patient receives on time and appropriate ALS, BLS,...",
-   "link": "https://jooble.org/away/1771158019786759680?p=1&pos=4&rgn=22&cid=27548&ckey=est%c3%a1gio+em+dados&jobAge=659&relb=118&brelb=110&scr=4378.961012727273&bscr=4082.0823&aq=-3878193851665081557&elckey=4210273484959125705",
+   "link": "https://jooble.org/away/1771158019786759680?p=1&pos=4&rgn=22&cid=27548&ckey=t%c3%a9cnico+em+inform%c3%a1tica&jobAge=668&relb=118&brelb=110&scr=4308.108556363636&bscr=4016.0334&aq=-2307295561681669622&elckey=165856226183646202",
    "fonte": "Jooble",
    "publicada": "2026-12-03",
    "salario": null,
@@ -2935,7 +3186,7 @@
    "local": "Worcester, MA",
    "remoto": false,
    "descricao": "Are you a current UMass Memorial Health caregiver? Apply now through Workday.\nExemption Status:\nNon-Exempt\nHiring Range:\n$23.81 - $35.08(based on a full time schedule of 40 hours per week).\nPlease note that the final offer will vary based on scheduled...",
-   "link": "https://jooble.org/desc/4438859630914195230?ckey=est%c3%a1gio+em+dados&rgn=22&pos=10&elckey=4210273484959125705&p=1&aq=-3878193851665081557&cid=27548&jobAge=659&relb=100&brelb=100&bscr=2581.1016&scr=2581.1016",
+   "link": "https://jooble.org/desc/4438859630914195230?ckey=t%c3%a9cnico+em+inform%c3%a1tica&rgn=22&pos=10&elckey=165856226183646202&p=1&aq=-2307295561681669622&cid=27548&jobAge=668&relb=100&brelb=100&bscr=2564.9578&scr=2564.9578",
    "fonte": "Jooble",
    "publicada": "2026-12-03",
    "salario": null,
@@ -2957,7 +3208,7 @@
    "local": "Plymouth, MA",
    "remoto": false,
    "descricao": "...Job Description\nJob Description *$5,000 Sign On Bonus for Full-Time Paramedics! Looking for an EMS service that truly cares about their team members? Look no further! Coastal Medical Transportation Systems is currently seeking Paramedics of all experience levels...",
-   "link": "https://jooble.org/away/-7721335037337944743?p=1&pos=15&rgn=22&cid=27548&ckey=est%c3%a1gio+em+dados&jobAge=659&relb=132&brelb=110&scr=835.80048&bscr=696.5004&aq=-3878193851665081557&elckey=4210273484959125705",
+   "link": "https://jooble.org/away/-7721335037337944743?p=1&pos=19&rgn=22&cid=27548&ckey=t%c3%a9cnico+em+inform%c3%a1tica&jobAge=668&relb=132&brelb=110&scr=836.41152&bscr=697.0096&aq=-2307295561681669622&elckey=165856226183646202",
    "fonte": "Jooble",
    "publicada": "2026-12-03",
    "salario": null,
@@ -2973,35 +3224,13 @@
    }
   },
   {
-   "id": "jooble--5290812250895755375",
-   "titulo": "Quality Engineer",
-   "empresa": "MC Test Service Inc",
-   "local": "North Billerica, MA",
-   "remoto": false,
-   "descricao": "...Quality Engineer!\nSMTC Corporation was founded in 1985. SMTC is a mid-size provider of end-to-end electronics manufacturing services ( EMS) including PCBA production, systems integration and comprehensive testing services, enclosure fabrication, as well as product design,...",
-   "link": "https://jooble.org/away/-5290812250895755375?p=1&pos=18&rgn=22&cid=27548&ckey=est%c3%a1gio+em+dados&jobAge=659&relb=134&brelb=110&scr=804.5503745454546&bscr=660.4518&aq=-3878193851665081557&elckey=4210273484959125705",
-   "fonte": "Jooble",
-   "publicada": "2026-12-03",
-   "salario": null,
-   "contrato": "",
-   "prazo": "",
-   "ia": {
-    "requisitos": [],
-    "tipo": "Emprego",
-    "modalidade": "",
-    "escolaridade": "",
-    "resumo": "Atuar como engenheiro de qualidade em serviços de fabricação eletrônica.",
-    "prazo": ""
-   }
-  },
-  {
    "id": "jooble-8617372075714718008",
    "titulo": "Chef De Cuisine",
    "empresa": "DIG INN Restaurant Teams",
    "local": "Boston, MA",
    "remoto": false,
    "descricao": "...Job Description\nJob Description Chef de Cuisine\n[Assistant General Manager]\nCOMPENSATION:\nSalary Range: $70,000-75,000/year with annual increase + quarterly bonus with high growth potential\nPERKS AND BENEFITS:\n~16 weeks of Fully Paid Parental Leave...",
-   "link": "https://jooble.org/away/8617372075714718008?p=1&pos=2&rgn=22&cid=27548&ckey=analista+de+dados+j%c3%banior&jobAge=659&relb=152&brelb=110&scr=3661.139432727273&bscr=2649.5088&aq=6812398837599484567&elckey=-2475607691695938335",
+   "link": "https://jooble.org/away/8617372075714718008?p=1&pos=2&rgn=22&cid=27548&ckey=t%c3%a9cnico+de+enfermagem&jobAge=668&relb=152&brelb=110&scr=3608.4161599999998&bscr=2611.3538&aq=2925830029621982060&elckey=4949090166184328047",
    "fonte": "Jooble",
    "publicada": "2026-12-03",
    "salario": null,
@@ -3023,7 +3252,7 @@
    "local": "East Boston, MA",
    "remoto": false,
    "descricao": "...Job Description\nJob Description Job Posting - Seasonal De- Icing Technician – BOS - Boston, MA\nJob Type: Seasonal – Full-time and Part-time Shifts (depending on weather)\nStart Date: September 2026\nLocation: Boston, MA\nApplication...",
-   "link": "https://jooble.org/desc/7685694044788023975?ckey=analista+de+dados+j%c3%banior&rgn=22&pos=14&elckey=-2475607691695938335&p=1&aq=6812398837599484567&cid=27548&jobAge=659&relb=110&brelb=110&bscr=2732.5994&scr=2732.5994",
+   "link": "https://jooble.org/desc/7685694044788023975?ckey=t%c3%a9cnico+de+enfermagem&rgn=22&pos=13&elckey=4949090166184328047&p=1&aq=2925830029621982060&cid=27548&jobAge=668&relb=110&brelb=110&bscr=2702.7231&scr=2702.7231",
    "fonte": "Jooble",
    "publicada": "2026-12-03",
    "salario": null,
@@ -3035,76 +3264,6 @@
     "modalidade": "Presencial",
     "escolaridade": "",
     "resumo": "Realizar serviços de desclassificação e degelo de aeronaves em turnos sazonais.",
-    "prazo": ""
-   }
-  },
-  {
-   "id": "jooble--1285044330941037950",
-   "titulo": "CNC Milling Machinist",
-   "empresa": "JMT Staffing Solutions, LLC.",
-   "local": "Westfield, MA",
-   "remoto": false,
-   "descricao": "Our client an aerospace company in Westfield, MA is looking for CNC Milling Machinists on a direct hire/permanent basis as soon as possible. They are looking for someone interested in a 1st Shift Mon-Fri 7am-3:30pm position, who comes with experience using 4 and 5-Axis...",
-   "link": "https://jooble.org/away/-1285044330941037950?p=1&pos=9&rgn=22&cid=27548&ckey=operador+de+caixa&jobAge=659&brelb=15&scr=146.12581&bscr=146.12581&aq=961960305604115859&elckey=-6245225699982418278",
-   "fonte": "Jooble",
-   "publicada": "2026-12-03",
-   "salario": null,
-   "contrato": "",
-   "prazo": "",
-   "ia": {
-    "requisitos": [
-     "Experiência com fresadoras CNC de 4 e 5 "
-    ],
-    "tipo": "Emprego",
-    "modalidade": "Presencial",
-    "escolaridade": "",
-    "resumo": "A pessoa vai trabalhar como maquinista fresador CNC em uma empresa aeroespacial.",
-    "prazo": ""
-   }
-  },
-  {
-   "id": "jooble-5193332373650991374",
-   "titulo": "CNC Lathe Machinist",
-   "empresa": "JMT Staffing Solutions, LLC.",
-   "local": "Southwick, MA",
-   "remoto": false,
-   "descricao": "Our client an aerospace company located in Southwick, MA is looking for a CNC Lathe Machinist on a direct hire basis. This will be a Mon-Fri 2nd shift opportunity with a 4:30pm start time. There would be a 25% shift differential for this position as well.\nThe individual...",
-   "link": "https://jooble.org/away/5193332373650991374?p=1&pos=10&rgn=22&cid=27548&ckey=operador+de+caixa&jobAge=659&brelb=15&scr=145.7054&bscr=145.7054&aq=961960305604115859&elckey=-6245225699982418278",
-   "fonte": "Jooble",
-   "publicada": "2026-12-03",
-   "salario": null,
-   "contrato": "",
-   "prazo": "",
-   "ia": {
-    "requisitos": [
-     "Usinagem CNC"
-    ],
-    "tipo": "Emprego",
-    "modalidade": "Presencial",
-    "escolaridade": "",
-    "resumo": "A pessoa vai atuar como maquinista de torno CNC em uma empresa aeroespacial.",
-    "prazo": ""
-   }
-  },
-  {
-   "id": "jooble-4915936589226034738",
-   "titulo": "Machinist",
-   "empresa": "GCX Corporation",
-   "local": "Franklin, MA",
-   "remoto": false,
-   "descricao": "Job Description\nJob Description CAREERS AT GCX\nGCX has been a provider of medical instruments and IT mounting solutions for the healthcare industry since 1971. A dedication to the healthcare industry has allowed our teams to develop a unique understanding of...",
-   "link": "https://jooble.org/away/4915936589226034738?p=1&pos=18&rgn=22&cid=27548&ckey=operador+de+caixa&jobAge=659&brelb=110&scr=137.7359&bscr=137.7359&aq=961960305604115859&elckey=-6245225699982418278",
-   "fonte": "Jooble",
-   "publicada": "2026-12-03",
-   "salario": null,
-   "contrato": "",
-   "prazo": "",
-   "ia": {
-    "requisitos": [],
-    "tipo": "Emprego",
-    "modalidade": "",
-    "escolaridade": "",
-    "resumo": "A pessoa vai trabalhar como maquinista na fabricação de instrumentos médicos e soluções de montagem de TI.",
     "prazo": ""
    }
   },
@@ -3145,7 +3304,7 @@
    "local": "Chelmsford, MA",
    "remoto": false,
    "descricao": "Job Title: Electro-Mechanical Assembly Technician\nIf Interested please use think link to schedule a virtual interview:\nJob Description\nThe Electro-Mechanical Assembly Technician plays a key role in the manufacturing of a diverse product line of industrial equipment...",
-   "link": "https://jooble.org/desc/-5507056351654035752?ckey=est%c3%a1gio+em+dados&rgn=22&pos=6&elckey=4210273484959125705&p=1&aq=-3878193851665081557&cid=27548&jobAge=683&relb=100&brelb=100&bscr=4072.6445&scr=4072.6445000000003",
+   "link": "https://jooble.org/desc/-5507056351654035752?ckey=t%c3%a9cnico+em+inform%c3%a1tica&rgn=22&pos=6&elckey=165856226183646202&p=1&aq=-2307295561681669622&cid=27548&jobAge=692&relb=100&brelb=100&bscr=4012.5906&scr=4012.5906",
    "fonte": "Jooble",
    "publicada": "2026-12-02",
    "salario": null,
@@ -3216,81 +3375,6 @@
     "modalidade": "Remoto",
     "escolaridade": "",
     "resumo": "Construir aplicações de inteligência artificial de nível de produção de ponta a ponta, da camada de dados à interface.",
-    "prazo": ""
-   }
-  },
-  {
-   "id": "jooble-33188828284116609",
-   "titulo": "CNC Mill-Turn Machinist - Okuma Multus",
-   "empresa": "Circor",
-   "local": "Warren, MA",
-   "remoto": false,
-   "descricao": "At a glance\nCompany: hireCNC\nLocation: Worcester, MA\nPay: $38.66–$42.95/hour, plus a 15% (2nd shift) or 20% (3rd shift) differential\nJob Type: Full-Time\nShift: 2nd or 3rd shift, after training on 1st shift (6 am start)\nExperience: 3+ years CNC machining...",
-   "link": "https://jooble.org/away/33188828284116609?p=1&pos=7&rgn=22&cid=27548&ckey=operador+de+caixa&jobAge=690&brelb=15&scr=146.22543&bscr=146.22543&aq=961960305604115859&elckey=-6245225699982418278",
-   "fonte": "Jooble",
-   "publicada": "2026-12-01",
-   "salario": null,
-   "contrato": "",
-   "prazo": "",
-   "ia": {
-    "requisitos": [
-     "3+ anos de experiência em usinagem CNC"
-    ],
-    "tipo": "Emprego",
-    "modalidade": "",
-    "escolaridade": "",
-    "resumo": "A pessoa vai trabalhar como maquinista CNC operando Okuma Multus.",
-    "prazo": ""
-   }
-  },
-  {
-   "id": "jooble-943912676196983838",
-   "titulo": "CNC Programmer - Mill/Lathe (ESPRIT)",
-   "empresa": "Circor",
-   "local": "Worcester, MA",
-   "remoto": false,
-   "descricao": "At a glance\nCompany: hireCNC\nLocation: Worcester, MA\nPay: $70,000–$88,000/year\nJob Type: Full-Time\nShift: 1st, 2nd or 3rd shift, with flexibility on schedule\nExperience: 5+ years programming and machining\nMachines: CNC lathes (including multi...",
-   "link": "https://jooble.org/away/943912676196983838?p=1&pos=8&rgn=22&cid=27548&ckey=operador+de+caixa&jobAge=690&brelb=15&scr=146.22543&bscr=146.22543&aq=961960305604115859&elckey=-6245225699982418278",
-   "fonte": "Jooble",
-   "publicada": "2026-12-01",
-   "salario": null,
-   "contrato": "",
-   "prazo": "",
-   "ia": {
-    "requisitos": [
-     "5+ years programming and machining",
-     "ESPRIT",
-     "CNC lathes"
-    ],
-    "tipo": "Emprego",
-    "modalidade": "",
-    "escolaridade": "",
-    "resumo": "O profissional irá atuar como programador CNC para fresadoras e tornos.",
-    "prazo": ""
-   }
-  },
-  {
-   "id": "jooble--1329043599251359579",
-   "titulo": "CNC Lathe Machinist - TRAK Toolroom Lathe",
-   "empresa": "Circor",
-   "local": "Warren, MA",
-   "remoto": false,
-   "descricao": "At a glance\nCompany: hireCNC\nLocation: Worcester, MA\nPay: $38.66–$42.95/hour, plus a 15% 2nd shift differential\nJob Type: Full-Time\nShift: 2nd shift (2:00 pm to 10:30 pm), after training on 1st shift (6 am start)\nExperience: 3+ years, conversational...",
-   "link": "https://jooble.org/away/-1329043599251359579?p=1&pos=11&rgn=22&cid=27548&ckey=operador+de+caixa&jobAge=690&brelb=15&scr=145.64946&bscr=145.64946&aq=961960305604115859&elckey=-6245225699982418278",
-   "fonte": "Jooble",
-   "publicada": "2026-12-01",
-   "salario": null,
-   "contrato": "",
-   "prazo": "",
-   "ia": {
-    "requisitos": [
-     "3+ years experience",
-     "TRAK Toolroom Lathe"
-    ],
-    "tipo": "Emprego",
-    "modalidade": "",
-    "escolaridade": "",
-    "resumo": "O profissional irá operar torno CNC em segundo turno.",
     "prazo": ""
    }
   },
@@ -3385,13 +3469,39 @@
    }
   },
   {
+   "id": "jooble-8927188742308979213",
+   "titulo": "Lead Frontend Engineer",
+   "empresa": "ICONSTAFF",
+   "local": "Boston, MA",
+   "remoto": false,
+   "descricao": "...Engineering: Expert-level proficiency in modern backend cloud software engineering practices.\nWhile not strictly required, fluency in Python and experience building LLM agents and tooling will give you a significant head start in our data-driven environment.\nScale:...",
+   "link": "https://jooble.org/away/8927188742308979213?p=1&pos=15&rgn=22&cid=27548&ckey=desenvolvedor+python&jobAge=740&brelb=110&scr=256.785&bscr=256.785&aq=-5369592495476567632&elckey=-1738662554194699536",
+   "fonte": "Jooble",
+   "publicada": "2026-11-30",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "Cloud software engineering",
+     "Python",
+     "LLM agents"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "Atuar em engenharia de software em nuvem com foco em ambiente orientado a dados.",
+    "prazo": ""
+   }
+  },
+  {
    "id": "jooble--7670570113420686799",
    "titulo": "Chef De Cuisine - Fine Dining & High Volume",
    "empresa": "Gecko Hospitality",
    "local": "Boston, MA",
    "remoto": false,
    "descricao": "Job Description Job Description Chef de Cuisine – Confidential Opening\nUpscale Seafood Restaurant – Boston, MA\nAre you a Chef de Cuisine who thrives under pressure, leads with precision, and knows what it takes to run a high-volume kitchen the right way? One...",
-   "link": "https://jooble.org/away/-7670570113420686799?p=1&pos=6&rgn=22&cid=27548&ckey=analista+de+dados+j%c3%banior&jobAge=731&relb=152&brelb=110&scr=3095.0599272727272&bscr=2239.846&aq=6812398837599484567&elckey=-2475607691695938335",
+   "link": "https://jooble.org/away/-7670570113420686799?p=1&pos=6&rgn=22&cid=27548&ckey=t%c3%a9cnico+de+enfermagem&jobAge=740&relb=152&brelb=110&scr=3040.0208654545454&bscr=2200.0151&aq=2925830029621982060&elckey=4949090166184328047",
    "fonte": "Jooble",
    "publicada": "2026-11-30",
    "salario": null,
@@ -3403,6 +3513,28 @@
     "modalidade": "",
     "escolaridade": "",
     "resumo": "Liderar com precisão e gerenciar uma cozinha de alto volume em um restaurante de frutos do mar sofisticado.",
+    "prazo": ""
+   }
+  },
+  {
+   "id": "jooble--1462532044440183274",
+   "titulo": "Roof Table Assistant - Auxiliar de Montagem de Treliças",
+   "empresa": "Cornerstone Truss and Components",
+   "local": "Uxbridge, MA",
+   "remoto": false,
+   "descricao": "...Job Description\nJob Description Description:\nRoof Table Assistant / Auxiliar de Montagem de Treliças Cornerstone Truss & Components | Uxbridge, MA\nFull-Time\nPay: $18.00–$20.00 per hour\nBuild Your Career with Cornerstone Truss & Components Cornerstone...",
+   "link": "https://jooble.org/desc/-1462532044440183274?ckey=auxiliar+de+log%c3%adstica&rgn=22&pos=2&elckey=-5820333124653397127&p=1&aq=2428552175515849395&cid=27548&jobAge=740&relb=110&brelb=110&bscr=6711.6606&scr=6711.6606",
+   "fonte": "Jooble",
+   "publicada": "2026-11-30",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "Auxiliar na montagem de treliças e construção de carreira na empresa.",
     "prazo": ""
    }
   },
@@ -3465,34 +3597,6 @@
    }
   },
   {
-   "id": "wwr-bright-tax-client-engagement-specialist-expat-tax",
-   "titulo": "Client Engagement Specialist, Expat Tax",
-   "empresa": "Bright!Tax",
-   "local": "Remoto (Anywhere in the World)",
-   "remoto": true,
-   "descricao": "Headquarters: New York, NY, USA\nURL: https://www.brighttax.com/\nThe Opportunity\nBright!Tax is growing its Client Engagement team. We want a high-output closer with real US expat tax knowledge. This is a role with a clear, performance-based path to a permanent position with a base salary.\nThe Reality\nWe provide the leads. You provide the close. You manage a high-volume pipeline of inbound expat leads. We measure your success by Win Rate and Contract Value. We benchmark you against our internal team, and we use real-time data to send the most leads to our top performers.\nRole Details\n- Location: Remote (US Eastern Time hours required)\n- Tools: Google Meet, HubSpot, Google Workspace\nWhat You'll Do\n- Consult: Lead video and phone consultations on Google Meet with confidence and authority from the first minute.\n- Scope: Diagnose complex US expat tax situations (1040, 2555, 1116, FBAR, 5471) and quote fees accurately on the call.\n- Convert: Move warm leads to signed engagement letters.\n- Compete: Keep a high conversion rate to earn priority in the lead rotation.\nWho You Are\n- The Expert: 2+ years of US expat tax experience. You handle complex tax scenarios in live conversations without a safety net.\n- The Closer: A confident, virtual-first communicator with high EQ. You know how to lead a prospect to a decision.\n- The Professional: A self-starter who lives in HubSpot and knows that follow-up is where the money is made.\nRequirements\n- Experience: 2+ years of strong US tax experience (expat focus preferred)\n- Availability: Available for calls during US Eastern Time business hours\n- Tech: Confident with HubSpot and virtual meetings\nJoin Us\nThis role is for professionals who want to be measured by results, not hours. If you have the technical depth to handle complex US expat tax and the hunger to drive revenue in a fast-growing company, show us your track record. At Bright!Tax, we reward performance with autonomy, high-quality lead flow and a clear path to leadership.\nApply now and take your place on our Client Engagement team.\nTo apply: https://weworkremotely.com/remote-jobs/bright-tax-client-engagement-specialist-expat-tax?utm_source=rss&utm_medium=feed&utm_campaign=remote-sales-and-marketing-jobs",
-   "link": "https://weworkremotely.com/remote-jobs/bright-tax-client-engagement-specialist-expat-tax",
-   "fonte": "We Work Remotely",
-   "publicada": "2026-11-29",
-   "salario": null,
-   "contrato": "Contract",
-   "idioma": "en",
-   "aceitaBrasil": true,
-   "prazo": "",
-   "ia": {
-    "requisitos": [
-     "Google Meet",
-     "HubSpot",
-     "Google Workspace"
-    ],
-    "tipo": "Emprego",
-    "modalidade": "Remoto",
-    "escolaridade": "",
-    "resumo": "Gerenciar um pipeline de alto volume de leads de expatriação e conduzir consultas em vídeo e telefone.",
-    "prazo": ""
-   }
-  },
-  {
    "id": "getonboard-senior-ai-engineer-niuro-remote-78bc",
    "titulo": "Senior AI Engineer",
    "empresa": "Niuro",
@@ -3523,6 +3627,28 @@
     "modalidade": "Remoto",
     "escolaridade": "",
     "resumo": "Desenvolver e operar sistemas baseados em LLM, arquiteturas RAG e microsserviços em nuvem.",
+    "prazo": ""
+   }
+  },
+  {
+   "id": "jooble-5139576637519581654",
+   "titulo": "Senior Supplier Quality Engineer",
+   "empresa": "Olympus Corporation of the Americas",
+   "local": "Westborough, MA",
+   "remoto": false,
+   "descricao": "...elevando o padrão de atendimento ao paciente para que as pessoas em todos os lugares possam realizar seus desejos, sonhos e viver... ...Identifica lacunas nas capacidades dos fornecedores / riscos técnicos do projeto. Toma decisões sobre aceitação ou rejeição de contribui...",
+   "link": "https://jooble.org/desc/5139576637519581654?ckey=t%c3%a9cnico+em+inform%c3%a1tica&rgn=22&pos=12&elckey=165856226183646202&p=1&aq=-2307295561681669622&cid=27548&jobAge=829&relb=100&brelb=100&bscr=1246.3093&scr=1246.3093",
+   "fonte": "Jooble",
+   "publicada": "2026-11-26",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "Identificar lacunas de capacidade de fornecedores e riscos técnicos de projetos para tomada de decisões.",
     "prazo": ""
    }
   },
@@ -3694,7 +3820,7 @@
    "local": "Boston, MA",
    "remoto": false,
    "descricao": "...Provides support for Energy Management Systems ( EMS) power systems applications portfolio such as Power Flow, State Estimator, Contingency Analysis, Load Frequency Control, Dynamic Stability Analysis, Load Forecasting, Operator Training Simulator (OTS) etc. Actively involved...",
-   "link": "https://jooble.org/desc/-2304474557126491622?ckey=est%c3%a1gio+em+dados&rgn=22&pos=8&elckey=4210273484959125705&p=1&aq=-3878193851665081557&cid=27548&jobAge=1020&relb=100&brelb=100&bscr=2932.7395&scr=2932.7395",
+   "link": "https://jooble.org/desc/-2304474557126491622?ckey=t%c3%a9cnico+em+inform%c3%a1tica&rgn=22&pos=8&elckey=165856226183646202&p=1&aq=-2307295561681669622&cid=27548&jobAge=1028&relb=100&brelb=100&bscr=2893.0183&scr=2893.0183",
    "fonte": "Jooble",
    "publicada": "2026-11-17",
    "salario": null,
@@ -3713,6 +3839,80 @@
     "modalidade": "",
     "escolaridade": "",
     "resumo": "Prestar suporte ao portfólio de aplicações de sistemas de energia EMS.",
+    "prazo": ""
+   }
+  },
+  {
+   "id": "jooble-3346129242718985177",
+   "titulo": "Supervisor de Recepción",
+   "empresa": "Chick-fil-A",
+   "local": "Worcester, MA",
+   "remoto": false,
+   "descricao": "...Un supervisor es aquel que demuestra consistentemente nuestros valores fundamentales, abraza la cultura de Chick-fil-A y tiene un corazón de servidor. Tienen pasión por las personas y por servir a los demás, tienen un carácter fuerte, toman la iniciativa y trabajan con...",
+   "link": "https://jooble.org/desc/3346129242718985177?ckey=t%c3%a9cnico+de+enfermagem&rgn=22&pos=17&elckey=4949090166184328047&p=1&aq=2925830029621982060&cid=27548&jobAge=1076&relb=110&brelb=110&bscr=2545.758&scr=2545.7580000000003",
+   "fonte": "Jooble",
+   "publicada": "2026-11-16",
+   "salario": null,
+   "contrato": "Full-time, Part-time",
+   "prazo": "",
+   "ia": {
+    "requisitos": [],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "Supervisionar a recepção demonstrando valores da empresa e servindo aos clientes e equipe.",
+    "prazo": ""
+   }
+  },
+  {
+   "id": "jooble--4994488516621395171",
+   "titulo": "FN - Assistente de Produção de Impressão 3D",
+   "empresa": "Formlabs",
+   "local": "Billerica, MA",
+   "remoto": false,
+   "descricao": "...dicos que salvam vidas. Nossa tecnologia de impressão 3D impulsiona a inovação em mais... ...de forma clara com os supervisores.\nAuxiliar no cumprimento das metas diárias de produ... ...Requisitos\nExperiência anterior em manufatura, logística (armazenagem) ou funções similares é um...",
+   "link": "https://jooble.org/desc/-4994488516621395171?ckey=auxiliar+de+log%c3%adstica&rgn=22&pos=10&elckey=-5820333124653397127&p=1&aq=2428552175515849395&cid=27548&jobAge=1070&relb=100&brelb=100&bscr=3253.8696&scr=3253.8696",
+   "fonte": "Jooble",
+   "publicada": "2026-11-16",
+   "salario": null,
+   "contrato": "Full-time",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "Experiência em manufatura",
+     "Experiência em logística",
+     "Experiência em armazenagem"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "",
+    "escolaridade": "",
+    "resumo": "O profissional vai auxiliar no cumprimento das metas diárias de produção e na comunicação com os supervisores.",
+    "prazo": ""
+   }
+  },
+  {
+   "id": "jooble--2054701349941931951",
+   "titulo": "Assistente Virtual Bilíngue | Administrativo, Comercial e Atendimento",
+   "empresa": "Talent Works RH",
+   "local": "Weymouth, MA",
+   "remoto": false,
+   "descricao": "...Estamos em busca de um(a) Assistente Virtual Bilíngue para atuar no suporte administrativo, comercial e operacional de uma empresa do segmento de beleza, com operações nos Estados Unidos.\nO profissional será responsável pelo atendimento aos clientes, organização de...",
+   "link": "https://jooble.org/desc/-2054701349941931951?ckey=assistente+financeiro&rgn=22&pos=3&elckey=6064558654471617362&p=1&aq=8645883892375188827&cid=27548&jobAge=1076&relb=100&brelb=100&bscr=3980.3699&scr=3980.3698999999997",
+   "fonte": "Jooble",
+   "publicada": "2026-11-16",
+   "salario": null,
+   "contrato": "",
+   "prazo": "",
+   "ia": {
+    "requisitos": [
+     "Inglês bilíngue",
+     "Suporte administrativo",
+     "Atendimento ao cliente"
+    ],
+    "tipo": "Emprego",
+    "modalidade": "Remoto",
+    "escolaridade": "",
+    "resumo": "O profissional será responsável pelo atendimento aos clientes, organização e suporte administrativo, comercial e operacional.",
     "prazo": ""
    }
   },
@@ -3956,7 +4156,7 @@
    "local": "Boston, MA",
    "remoto": false,
    "descricao": "Site: The Brigham and Women's Hospital, Inc.\nMass General Brigham relies on a wide range of professionals, including doctors, nurses, business people, tech experts, researchers, and systems analysts to advance our mission. As a not-for-profit, we support patient...",
-   "link": "https://jooble.org/desc/8837405543366944035?ckey=est%c3%a1gio+em+dados&rgn=22&pos=9&elckey=4210273484959125705&p=1&aq=-3878193851665081557&cid=27548&jobAge=1835&relb=100&brelb=100&bscr=2864.7703&scr=2864.7703",
+   "link": "https://jooble.org/desc/8837405543366944035?ckey=t%c3%a9cnico+em+inform%c3%a1tica&rgn=22&pos=9&elckey=165856226183646202&p=1&aq=-2307295561681669622&cid=27548&jobAge=1844&relb=100&brelb=100&bscr=2828.1565&scr=2828.1565",
    "fonte": "Jooble",
    "publicada": "2026-10-15",
    "salario": null,
@@ -4322,6 +4522,15 @@
    "prazo": ""
   },
   {
+   "id": "edital-saoluizdoanauarrabreselecaodaeducacaocom126vagasinscricoesem6e701|meupreparatori",
+   "titulo": "São Luiz do Anauá (RR) abre seleção da Educação com 126 vagas; inscrições em 6 e 7/01",
+   "tipo": "Processo seletivo",
+   "fonte": "Meu Preparatório",
+   "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQYi1SVW80bUR6cllsM2phamd6MFQ5WkRiUHViZm1HYkZIdUVadlZQRGd4aDlvM0ROTVZPQnRFeVFTSXVheDZfNmhvazBMLTdIR0ZvaVdheTQ1WTZaWG5EWDV6bjZUNmZEcHJqQ2J3VjZjc2xNUHhTSXdUU1VCZHItekJiQ0VQSU1jTzFXZVo4ODNGN0dhSDNnWGVWcw?oc=5",
+   "publicada": "2026-12-30",
+   "prazo": ""
+  },
+  {
    "id": "edital-ifnmgabreinscricoesparaespecializacaoembiocienciasgratuitaeead|pebsp",
    "titulo": "IFNMG abre inscrições para Especialização em Biociências gratuita e EAD",
    "tipo": "Especialização",
@@ -4331,29 +4540,11 @@
    "prazo": ""
   },
   {
-   "id": "edital-vagasdeestagiosaooferecidasparauniversitariosnagrandesaoluis|imirantecom",
-   "titulo": "Vagas de estágio são oferecidas para universitários na Grande São Luís",
-   "tipo": "Vagas em São Luís",
-   "fonte": "Imirante.com",
-   "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNa1ZVblZvOFFaV1lrZEVLYmlwbUlXMjlmZGNPVjVuUmM0M2xKb214eUQwRmpydTRSNTBDQzdDRmJibjVZUVlkcjBzZlYxSFJXR1Q3aVVjemZpdjZiVnVjakIyeEdfTUJkajhBRUwyOFJ3VEljT25uZmZCRUpkVDVQSTE1NGZHMjl1UUxaZFRsRjR4bUZRT19Ed2NGMENhenRWWHJVbmxnY9IBrAFBVV95cUxPMnFhNXRsY2U0UGdSRm9mTkdWb0w5VmFBbnBMMC03WXhQQnJZTm9WdFJHYmo2TENKcGpQV1V5eU9YVjY5eFdrdHNfZ3VGUW03S1ppNVFtUmkxLXBlNWZfbVp6MFVRMU9vR0tLdXlJcEFibjdvNkhKQ085NU43SWFGZk1MTksyUVJxTmQySDVidzE3T1B2U0RWdS1oMlJ5OUpHUWpmQ1ZGZHJxaGhs?oc=5",
-   "publicada": "2026-12-30",
-   "prazo": ""
-  },
-  {
-   "id": "edital-brasilperde12milempregosemnovembrosaldodoanoepositivo|imaranhense",
-   "titulo": "Brasil perde 12 mil empregos em novembro; saldo do ano é positivo",
-   "tipo": "Estágio",
-   "fonte": "iMaranhense",
-   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNcEhjUkFaSDRvVUhTaXcwUHg4UW82b2c2UjE4eVZsMmxRd1JnTi1UWHdNRmdYVDluVE5qR2RJTHpxQnhaNnk3eDRmS3VlX3ZiMHpGS3FBTEphd1FwT3RLeWVIMWwtTmxOVTZoT25GTHp0YTNBZmNodUtWZmUzY3QzUDFMVDhKam50djRSRXI5cjZxUFh2RFdEdHVEMjdueE5LdEx5NA?oc=5",
-   "publicada": "2026-12-30",
-   "prazo": ""
-  },
-  {
-   "id": "edital-irmaosmuffatochegama15doassaielideramredesenhodossupermercadosnobrasil|andravirt",
-   "titulo": "Irmãos Muffato chegam a 15% do Assaí e lideram redesenho dos supermercados no Brasil",
-   "tipo": "Estágio",
-   "fonte": "Andravirtual",
-   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNSk9IRTJ3ZVNrSUlzX0pjSWtMbk1FMTJqMXd6MWFZaUVBUkhJY2NzR3R1eEw1anNzSGJ6UG16M0FsTURhSFp2a18wZ2RyZGUtZXJ1V0NXNGZIQi1QX0FGaU90bXM5b1h0cGRPWmdwZzMxUkZadkdYTWNzSk9QX0NzUzN2c2t6RzMxX0lKV056QkdjWWI3OHV2V0FQYUU2ZDRESGFWYnpUM3NDR2dvVjkyUUU4Z0VxNmlTZEtfRmJNVE1oRi1k?oc=5",
+   "id": "edital-grupohiperfarmaotivaparvieoutrasempresastemmaisdemilvagasnomaranhao|agenciaserta",
+   "titulo": "Grupo Hiper Farma, Otiva, PARVI e outras empresas têm mais de mil vagas no Maranhão",
+   "tipo": "Jovem aprendiz",
+   "fonte": "Agência Sertão",
+   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNV19TbEZNZGx2RC1zOHZzREdqSEJvWlZ1WDlXTjVIcHlUYkFDdl9vVVBWXzFCVjZnRUFzY0NjUTNoUG53X3NOdi1VTDNfbWlkQzB5Q3V6bmJZMDZ2NjRNeVV4RVZOUTNKUFlrZVVxSnZERC1KcENOcGpvSFoxT3NJalR2cmZtMFNCTG1OY0QwMXd0TVRXcEF6dy16clNvdGRZRjdIeTJqNG5CaFJSbVlaLXZNVF9VVkNqNFhtMEZVSG40cmM?oc=5",
    "publicada": "2026-12-30",
    "prazo": ""
   },
@@ -4367,38 +4558,20 @@
    "prazo": ""
   },
   {
-   "id": "edital-senacmaprorrogainscricoesdeprocessoseletivocom6vagasemsaoluis|jornalimperatriz",
-   "titulo": "Senac-MA prorroga inscrições de processo seletivo com 6 vagas em São Luís",
-   "tipo": "Vagas em São Luís",
-   "fonte": "Jornal Imperatriz",
-   "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQbXY4OEh3d3RCWnVBdkN2eXM5ejFTQ3lwNDVQUXp3OUZQVExsOGt4X0I0dWhmLUhTWkU2d2JjRERFNWEzUXQ0RVRqRkRENWlRZW9YZVJjZndjLVRCNFBJOG5HVVpJRjAxTTZqV3lJNjIxbkxJZ3pUaFlSVkJmdU5naFBlT3poekpmeUFPNVlGRmp6UkJpRGM5c3BtUTNXNF9lZTJxUnRrQXZEV0gzRXRyMWM0OUhRWDFV?oc=5",
-   "publicada": "2026-12-29",
-   "prazo": ""
-  },
-  {
    "id": "edital-senacmaprorrogainscricoesdeseletivocomsalariosdeater72milemsaoluis|g1",
    "titulo": "Senac-MA prorroga inscrições de seletivo com salários de até R$ 7,2 mil em São Luís",
-   "tipo": "Vagas em São Luís",
+   "tipo": "Processo seletivo",
    "fonte": "G1",
    "link": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxNMVY0dmUyb0w0QXktLW5BVEJpTkFXSGJuMV9rQU5QZ2NBeEwtYThnNEFxa21mRndWLXhHS0IxWEhBM1diME1qZmN1SVJ4OVc2S3ZOOU83MlllVVQyOHJzYWhISWpGeEtBLUFGY0tGT3lmQTNQWWtoTTM0b2EwLUk3eV9WcHlQZjA1ZWpNdm1RM2FxalVlaGw2ZF9RSTBfRnB2TmRPVENxeG1hdTJuOXotVmgwaGR2Mkg4TG13TmZCOVp6RnI3U3pHc1o1djNNcUQyYUdXaWg1RFE5blRZT3QzWGFEMUhfRmxvY3FNLUd0WkXSAf8BQVVfeXFMTjl0VjF1WG03SG0xeDlvQXNwRFJKYTZTX09aQ2taQlpJZXNKX3JhUU1SbGtJMzJtRTZLN05meWhqRHdmajY2SEg5SVVocFFOQkxSU01TbGc1Rk91MmpTUmk0d09oQWU1ajczWnRXejFHWDBaa3BkRmdJWXdIaHlVX1NLR3RlaFRyMjZRSnl5b0hBUm03M0dyNFpUZ3RycXY4eXViaU5yRHlOMmQxZzIxVnA2bkc1ajZ3MHpaNnlxSC1PbXdzN0V6M1dvd3poTTZJbVF2YlFRa3AzNy1tVlR1blpUeURDelNXTFRuVGRGY0VkeXQtQVEyMW1vSzg4Y2FZ?oc=5",
    "publicada": "2026-12-29",
    "prazo": ""
   },
   {
-   "id": "edital-climaparaamanhaemsaoluissolepancadasisoladasdividemaquartafeira|portaldoholanda",
-   "titulo": "Clima para amanhã em São Luís: sol e pancadas isoladas dividem a quarta-feira",
-   "tipo": "Vagas em São Luís",
-   "fonte": "Portal do Holanda",
-   "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNbHNyX3c0dGFsZXZRY1pKemxiSTFTbmNQdW5aUUI0V0ZoUVh0ZzBhcVZBT2txSE4zR2FFOFRsZ2JlOEZodGRGQnQxM2JHenVObVRzOWMzQWctckNucHBCRE1YanVqVHV0MmVoOVN1eHZZLWxGN0pyT05qMFBYTXFUNldObU1Yb1hMWHZZOXZGRlBnVm9OX3Rxbm1mYkNiWDZyRUhWeDV3WkRVbUtqVVZXbEtnUmZmY09NczJ2Vg?oc=5",
-   "publicada": "2026-12-29",
-   "prazo": ""
-  },
-  {
-   "id": "edital-senacmaprorrogainscricoesparaprocessoseletivoate2027|diariodoestado",
-   "titulo": "Senac-MA prorroga inscrições para processo seletivo até 2027",
+   "id": "edital-senacmaprorrogainscricoesdeprocessoseletivocom6vagasemsaoluis|jornalimperatriz",
+   "titulo": "Senac-MA prorroga inscrições de processo seletivo com 6 vagas em São Luís",
    "tipo": "Processo seletivo",
-   "fonte": "Diário do Estado",
-   "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOeVk0UmM1MHhtVlJGb0thVEV1MUcwbHZtRHgwbWhiWkZJZDZUVWFPendEbXNZTjNlc1hUeDRsazJ3cEtPMUhaemhiRG9kZmxJbmxxZG44c2lzVWhMWEZaZmpwZzhTMGpIazdBdlpOY0lmZWNYeEtUam4tbzhHV3ozeUZVb3JnSXZTWXl6SkdTR3dwT0pzUTFobw?oc=5",
+   "fonte": "Jornal Imperatriz",
+   "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQbXY4OEh3d3RCWnVBdkN2eXM5ejFTQ3lwNDVQUXp3OUZQVExsOGt4X0I0dWhmLUhTWkU2d2JjRERFNWEzUXQ0RVRqRkRENWlRZW9YZVJjZndjLVRCNFBJOG5HVVpJRjAxTTZqV3lJNjIxbkxJZ3pUaFlSVkJmdU5naFBlT3poekpmeUFPNVlGRmp6UkJpRGM5c3BtUTNXNF9lZTJxUnRrQXZEV0gzRXRyMWM0OUhRWDFV?oc=5",
    "publicada": "2026-12-29",
    "prazo": ""
   },
@@ -4408,15 +4581,6 @@
    "tipo": "Especialização",
    "fonte": "Hora Brasil",
    "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQdGdGSURaV3dBMjBaSHFUVHBYVDlSZ0Z6Z1pwQ3laVXJUTmpYQl91Q1NSVGd2MTRWdk5YNkRkT1I0SEVCZlpZX2ZLNDA2Y2ZrLV9SQ2NKNW1Ga1h1dFhUYmdLN1pyWmd3WXpYakVVUWFheU5uVW0wSERNZFh6VmpQUFlyc2VnbWM3aFI2ZjRIZGlzdDBnd3NiclcxaG0xcFhqV2ZLVFlsTnRxbGxzMTdTY1RsODkyR0R1dmNvemVHck96eEI1aFRVR0ZhZw?oc=5",
-   "publicada": "2026-12-28",
-   "prazo": ""
-  },
-  {
-   "id": "edital-comece2027deempregonovoportaldevagasdasolidesreunemaisde340oportunidadesemsaolui",
-   "titulo": "Comece 2027 de emprego novo: Portal de Vagas da Sólides reúne mais de 340 oportunidades em São Luís e região metropolitana",
-   "tipo": "Vagas em São Luís",
-   "fonte": "iMaranhense",
-   "link": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxONjgwYTRuTHhScU5sZWFOMko3cktMQVNwUWk1bGZuLW4xQW9oZkdJUmhvS2ZzOWxoY2FCMjJTQXgwMGhXaEFHSFZBT3JYdHB0b0hGT1lIeHAyalRPYkFEV2NjNzNuTnFYZHBMdmVjNlk1UzJNNzNSSjRkUmdMSjJGVy01akNiX3lPU0JKemlCZXFYbzJrOGN3dWk1NUhXQTlhd1ByMWtkQWlYOVJ6TEpVNEFNWnZoX0Fya3NYNWIyNkZtRVpub1l2eVlraXhaUWI5ckpuWkpNSEp1SUJDX1pEOEFhVGZMOXdxTExCV21aOFI?oc=5",
    "publicada": "2026-12-28",
    "prazo": ""
   },
@@ -4466,11 +4630,11 @@
    "prazo": ""
   },
   {
-   "id": "edital-confiramaisde800vagasdeempregoeestagioemempresascomousiminasgrupozeloenevagrupoe",
-   "titulo": "Confira mais de 800 vagas de emprego e estágio em empresas como Usiminas, Grupo Zelo, Eneva, Grupo Equatorial e MRV",
-   "tipo": "Estágio",
-   "fonte": "Click Guarulhos",
-   "link": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxOMUk0eUVSUVE5WnJuNExLTVhESTZBWTFLSzlma0Exb0hJSWZHai1vOEt4ekVUUTA2WjZlWXZQamo2QjN0YnRMTmNwWmdqSUw1d1hpYmR2emJBM2UxWlZ6TG1QRlN5VlNlNWJiZS1tSEFNd0lYZF9CanloR2wtd0R5Sjh2NDdZcmNLZl9pd0pyUXhlUnExYTY4SXZTTGp0LWQ2eVl1Uks0SUF6V0drU1diLU82bkNBcjR4RENiRWtmX2NpZjloSHFuaXdWdDdKR2wzSTZqOFJJZEJ1OWtIY0V6YWJubW1odjU0Q1RFcjAzTQ?oc=5",
+   "id": "edital-fiocruzabreselecaodeprofessoresparaeadepagabolsader2200|pebsp",
+   "titulo": "Fiocruz abre seleção de professores para EAD e paga bolsa de R$ 2.200",
+   "tipo": "Especialização",
+   "fonte": "PEBSP",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOM1FyeGNfNjZvQlJKaUJFdUpnQmtMSTM2WXMySVdhZzY1WjA1dVhWZWFObmpVQ1BnN3NDMzJhU2pqZmRrTFNjT0IybVpZZTRPc25TcUFWU3hwY2RoRDhRZENVZW5XdjVXUkEwcGhXVllrMU9qUkhwS2JGY0hBSEFDdEZ6OTU0dURwWFJ4MEdWUEJZMURnV3c?oc=5",
    "publicada": "2026-12-26",
    "prazo": ""
   },
@@ -4481,15 +4645,6 @@
    "fonte": "Portal Canaã",
    "link": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNMTBfMnF5TlI0UEhZTmF4NGFMd05KdUNBX05xeW5DejJiLTROTjRkR1JGd1ZiR09wcmt4V1BkVUNhYi1vc3NyMUVMeHg0ZldaOUpwd0xvRHRYZTJhdVRyY0wtVElNemlWZ1RHai15NXJ5bnVSeThyRzd5VWx5Vy1IVFp3b29QU1RObGE2eVFyNXlFRU95TWwzUGtNVVh0bExDb0k5ZmNGUTh5MlhWN3c2QTVCMkVtcklzMUJEOTIzLWVfTWdDOVdXUERqOEZsTm5HVU56ckRYVGl6RHlIVjZIMFln?oc=5",
    "publicada": "2026-12-26",
-   "prazo": ""
-  },
-  {
-   "id": "edital-fundacaoitauabre30vagasemmestradoprofissionalgratuitocomaulasonlinesincronas|inf",
-   "titulo": "Fundação Itaú abre 30 vagas em mestrado profissional gratuito com aulas online síncronas",
-   "tipo": "Especialização",
-   "fonte": "InfoEducação",
-   "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPWlJ4OEw1VmRDaWZHbFFWSWdMelhmUUpvNndCUWphRjUzT0kwbzhEcm12Qzh3bDlTRTVUc0F3aGFNbklPMmRVaUZQLWZCRW4xNFpVdnhxZ2tMZlp5LUo0M2xtVXpGeHVBdWdtU1dtZFNRb0k2NGtjeVZUb1FwTWpRd3FZckJHazJ3XzRDLXlmaC1tdm9HOU03b0JxUXdTYmdzaGtyblI1WTNHeFA2aWRLVEJUQWlRdDBD?oc=5",
-   "publicada": "2026-12-25",
    "prazo": ""
   },
   {
@@ -4516,6 +4671,15 @@
    "tipo": "Mestrado ou doutorado",
    "fonte": "IFPB",
    "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNdHNiZ0Itc09rWEVQcFVLMk5XaFBFQUFrZ2pmaWlXeEEwVGdqNDlOVWZ5M2tSUkhDd2JBUGFiN01QVnhjWEhYQ21EMFBEZ3JUZXF3OHVJdV9lOVZObERzZWg4UUhYM3paVmswU19jOHM4OTlrc3pJWktjamRRZUQ3dzN2VlF6cHN5YVJ4NHYyRzJvQ0N4bUtjTEYyR19VbklvZTcxQUZ3b0wwNWhn?oc=5",
+   "publicada": "2026-12-24",
+   "prazo": ""
+  },
+  {
+   "id": "edital-especializacaogratuitaemdocenciaparaaeducacaoprofissionalcientificaetecnologicas",
+   "titulo": "Especialização gratuita em Docência para a Educação Profissional, Científica e Tecnológica seleciona alunos para vagas remanescentes",
+   "tipo": "Especialização",
+   "fonte": "Hora Brasil",
+   "link": "https://news.google.com/rss/articles/CBMigwJBVV95cUxQbGFVR2E4dUxUd1RNTGd6aXlac0ZSZnFnNkp0MXU0RVJGc0JLLTJ1eGxrMVRXRkFFR1ltVlNuSXQ3UDhpaUZDRkI4blFaRTAtSE1nNmVLYVJlcEROQU1yVTFYUG9mYXB1VExGSUR0eWtJMUxudXFKemZTcURRd1pzY2ZsS0ctZFByS0RRX0RNb3BEVW5nUWhPQ3oxSFBIRHhwN3VYVFduZ0s2N3BmdXVPV1RlMEt4MVR4UGExRDFrcjVVdXZoeDhIdVVaWXc0Ym9rLW9FMmVRX2tDem9raVdGT0NodElRZE5KRXVpTEw3bFFaV3I0YjB0X1F1RE54YnRGNkE4?oc=5",
    "publicada": "2026-12-24",
    "prazo": ""
   },
@@ -4619,33 +4783,6 @@
    "prazo": ""
   },
   {
-   "id": "edital-equatorialabreinscricoesparaestagioemsaoluisimperatrizebalsasvejacomoparticipar|",
-   "titulo": "Equatorial abre inscrições para estágio em São Luís, Imperatriz e Balsas; veja como participar",
-   "tipo": "Vagas em São Luís",
-   "fonte": "G1",
-   "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQbng5VTRTeFN0OUtFcTVwX0RncXAzNkFpTTBpZ1FwOTBrSG9GYURJS1Nmb2g4OGIwTFgxVDdxbmZWLXNOeDZqNXhYTzhyWHNVTk9aUlN6Vnk3TkdsTXRfcnVVQ2V3TUNRZmpNNjM1VFd6WTVJdE50VkhfQi1MUTdEaE5BSkRHR1dWTjJ4X3dzYjRLU19iWVM5RzVVSWdkRDdBbVM3cE9ELWl2YmRBZVU5a1NVRTV2WEpDSTZnamVONNIBzgFBVV95cUxPODg2V1RhVzFJYm9yUDBsenZ4MzZIVzBZUEVnWEpyRkQxTUhOY3hTNHVBbFBoNk8zRXp3RF9tNWM5M29ITjNCakdHQlg5bThreVhZejd4bWNCUlBMYkZJYkVtOEc1eURsenBEZnlYMFFkV0l1WkFlTDBwOV9CaW5LNDZ3UlVkMWtaZnNhSFRyaGxLR1E0ZnlhdFFaNUprbEw5V213NXFaUDRLanpDRFh5VVliajItQmlwMUNVZ2RWcjBFWHlWNHdGcXpyeU1LUQ?oc=5",
-   "publicada": "2026-12-21",
-   "prazo": ""
-  },
-  {
-   "id": "edital-grupoequatorialabreselecaodeestagioparasaoluisecidadesdomaranhao|jornalimperatri",
-   "titulo": "Grupo Equatorial abre seleção de estágio para São Luís e cidades do Maranhão",
-   "tipo": "Vagas em São Luís",
-   "fonte": "Jornal Imperatriz",
-   "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPam10YV9ZWnk5SlNSQkJMTEd2dkZTV3Z6V2ZtZVlSVVFmUXl0MmpxMGFRbmFZZHVDOFZRNE1zLTBkVWlJaU1nOENURDJ3ZW1maVhGc3JwZW9OUWk2bWlSeEpXSzFzSEl3SzZPckNzdmRHNzNfOEJwbFk5aGxySnV1MU1ib0FKYXZBeEpiRkd0eWJJNEs1eW1MZG1BN3d5dklXV1FxYzAwSVNVMHpNb3Eta1IyRmJfX1Z2SEpfNA?oc=5",
-   "publicada": "2026-12-21",
-   "prazo": ""
-  },
-  {
-   "id": "edital-grupoequatorialabreinscricoesparaestagio2027comvagasembalsassaoluiseimperatriz|d",
-   "titulo": "Grupo Equatorial abre inscrições para estágio 2027 com vagas em Balsas, São Luís e Imperatriz",
-   "tipo": "Vagas em São Luís",
-   "fonte": "Diário Sul Maranhense",
-   "link": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxPV3hHM2k0d3dLV0FuMlV3YmtSS3kwY2wxNUE2Mi1GNEx5LWVVWXJNbEpzWlZ0ZjJBLVA1dG1ScndYckFrRjdxQ2lXMmtvd0tsOEFRQ2lKVmQwNHFpQTl4Z0VCLXFlYk9RM19wTFlFWWduX0JEaGpxemtZY0dlZFRmTnlvQlIxb2pmcFJGaUpfR0d0bG9VSWI3Y3pudnRQX0pFR0lCRTZiYWdEZFFCZVVpODJMeDNCRzZHZWtsVUVabnNTYkdZZER5SlFYSjJySmFWdFZUemxn?oc=5",
-   "publicada": "2026-12-21",
-   "prazo": ""
-  },
-  {
    "id": "edital-universidadefederalabrevagasdeposgraduacaoemcienciadacomputacao|pebsp",
    "titulo": "Universidade Federal abre vagas de Pós-graduação em Ciência da Computação",
    "tipo": "Mestrado ou doutorado",
@@ -4655,47 +4792,11 @@
    "prazo": ""
   },
   {
-   "id": "edital-empresaabre24vagasdeempregoeestagioemsaoluissaibacomoseinscrever|imirantecom",
-   "titulo": "Empresa abre 24 vagas de emprego e estágio em São Luís; saiba como se inscrever",
-   "tipo": "Vagas em São Luís",
-   "fonte": "Imirante.com",
-   "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQMWF6TEVQUU5XV1E3ZXluUjE3Q1g1a2hXRmR6aTI0X3ZBY2ZXY280ZFktR2dXTVQxTmIydDBBWG1BSFh4N3VDQ0xPZmdWSjBrTl9vUEpENS10ZDZtbXNBUmdGZnZVdXhCcWp6Y0RUcENIVHRtbUE5dnhqS0MwTm9BYzUybjczaVdkdmtZQ0pPLUg0SEs4WlNj0gGcAUFVX3lxTE9UOHUzYU1rOFhlcjQ3VlhVZmhJMFVRNDRJMmc3QTFQSGh1ZWVuS05lbVVoT2NkMzFmV3BOZElYYUtUYjFMaFZMcDZwekRrTG1DMk5lb0hvcDNGNi1CeW1rV2lsWDhYNmFyb0hKT2VMbWtrRTNrdDI4ZU9iWVBfVjNKQ3FZTzkwM052MHlZSTQ1UERtdC1FbjhlTURzdA?oc=5",
-   "publicada": "2026-12-20",
-   "prazo": ""
-  },
-  {
-   "id": "edital-empresaanuncia24vagasdeempregoeestagioemsaoluisvejaoportunidades|g1",
-   "titulo": "Empresa anuncia 24 vagas de emprego e estágio em São Luís; veja oportunidades",
-   "tipo": "Vagas em São Luís",
-   "fonte": "G1",
-   "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPZEkydF8zYUZDZUhNUDU1RmNKbms1eVFpb0Fua0w1YXllMnhTVnAtaEhENjk4Q1d1bldrYXlacnRrZ3pJOFZ2YlZ5cm1MaW94clE4NDFnRVlrZVZNZXVWUXlHeUt6TlAwQkFZVjZDeXhJSWQtVnV4N2pEX0dPeVBvZ1NJaFE5VVB2RTdlU0tTVGUwNVl4azVWQnVPSVk0MmVOc1gzb2hUVlhPcjl2SngwMlRERklmZ1XSAcYBQVVfeXFMT1Z3WlE4bjFSd0U1UkwxQ0YyNmY5QlpXbWZjOTdsX2xNTkx6dWwwYzFjTm5uTnk0dkNMTzVWcUkxQjNlbVA2eHlNZW1VZ3NPcVFjZkNFdWRvTjlaM3N3TlllRkxIZjR0cXA4VDhVNHl3LTJlQkpldXB6V1BwaF9XcVR4UVZuUVZ6REZaNkY3a3lZblJLUHVvMFhnTUlXR2RRWUJleWxtUlVRUEItTzAtNlZzUjNJRjlrbDIzZG5pcEVoMmJkZkdB?oc=5",
-   "publicada": "2026-12-20",
-   "prazo": ""
-  },
-  {
-   "id": "edital-radiofmmaranhaodosul1063mhz|radiofmmaranhaodosulcombr",
-   "titulo": "Rádio FM Maranhão do Sul 106,3 MHz",
-   "tipo": "Vagas em São Luís",
-   "fonte": "radiofmmaranhaodosul.com.br",
-   "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQTGVmOGZIb28zQzBaVVNtV3ZHTnV4ZVJMNWhRZEptbkNhdjdBM28tSDhKUTBHUGdIa1VVencwREh0a2djSmZCcHU2bWZGVEV5eUQ3X2ctTlBXRjhIbkVsQUxTU2o5Z0pDNW90QjlZTlRoZHlNSE9GaC1BdXI5Q0NhaWxfMmF0WUF1VnhSM25GRDJrY1Noa0xhdGF0QXpVLUZiaEl2OUFlMkM0My1Xc2ZlMnk1RDh6TXJOTjJDQkxjUFp1TktRTm5tUkhsZTc?oc=5",
-   "publicada": "2026-12-20",
-   "prazo": ""
-  },
-  {
    "id": "edital-sinedomaranhaoorientacadastroparavagasemsaoluisenointerior|portalcanaa",
    "titulo": "Sine do Maranhão orienta cadastro para vagas em São Luís e no interior",
    "tipo": "Vagas em São Luís",
    "fonte": "Portal Canaã",
    "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQREJwT2RrMzB0eDlzRU1nbUo0OVZOdFVrM3lrNWdKQ1Bydy1iWTRPMVNmS3VEWUFDR3lidmU2TzJVS3dlLUJvRGE3UmdGQm9ubE1DaU5hczVERGZIWTFVZWgzOEg4ZHFCdnc1Rk1naU9icGRwUm45eEo5SXQxSWJBZ1AzRlNveEg5RkczZ0xIdHZxRDJrcUlDeHY5OTlpa1hfeVdDNGxYNzBHdWlvOFJKcmxsUEtoRGpvR0tXcQ?oc=5",
-   "publicada": "2026-12-20",
-   "prazo": ""
-  },
-  {
-   "id": "edital-valeinscreveateterca22paracoordenadordeoperacaodeminanosossego|portalcanaa",
-   "titulo": "Vale inscreve até terça (22) para coordenador de operação de mina no Sossego",
-   "tipo": "Vagas em São Luís",
-   "fonte": "Portal Canaã",
-   "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPRVQybTJEMUFSeE44eU9tU1FkZll0WnNkMjduTThtblFTcWg2UTBKQ291SWw0dS1oXzBpRXZ6SEpxQkVuTlAybjJQVEtaXzRsdFYzTGJadWc1U2s3UVZVMXdlbHA3NnNmM3BvNjdBZzZwR0Vxa2JXVW9Jc1JHaG9GeDdnS1RzLUpwZGFGZ3NsZTFUc0JfczdyYVQwNUZKV0dIY1pzZVpqSnF3VlgwblVBMEgxcWYwQzlWMGFrX0FlTXdidw?oc=5",
    "publicada": "2026-12-20",
    "prazo": ""
   },
@@ -4727,29 +4828,11 @@
    "prazo": ""
   },
   {
-   "id": "edital-concursodesaoluisdemontesbeloscomsalariosdeater55milencerrainscricoesas17h|gynno",
-   "titulo": "Concurso de São Luís de Montes Belos com salários de até R$ 5,5 mil encerra inscrições às 17h",
-   "tipo": "Vagas em São Luís",
-   "fonte": "GYN Noticias",
-   "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxQcldQX1hmOUg4QnRRaDdoSDZlek85azRuQWlQdXM3eEpFVmNtd2kwVGFpMEVVN3F3Zk1qYlU2ajNnQVNVc2VyOUdhc2NUZ3Vtc1VLa1lldlFxbl9jV3l6bkdkcVg2WnRhQVh0b0dDSFUyLU95ZldCRGZyOVNyRlFFakhRcGQxd0RrZUFrLXJTbTY1ZGxRTW1hemNOQWRfcTJYSEtwY1phQnNJU2I4dVg3Y2xUVUpVS21nQ0RadzdZRjVTV2hrTENwM3g0SmNVekRv?oc=5",
-   "publicada": "2026-12-18",
-   "prazo": ""
-  },
-  {
    "id": "edital-semedsaoluisabreseletivoparabancodegestores|monsterconcursos",
    "titulo": "SEMED São Luís abre seletivo para banco de gestores",
    "tipo": "Processo seletivo",
    "fonte": "Monster Concursos",
    "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE94eTBZbGhPQ2praHMtRlVfSXJSbVZyWTFLdkhBNlpzdnhQWlcyOHFsUk5nT1oxcUZQcDlYRVlPbksxdkpHbG12UXE2VHMwMGk2dnZuMWo1YWdmMlAzajM1ZzV3c191WElqZHN6WEthelpGRUh6WWJv?oc=5",
-   "publicada": "2026-12-16",
-   "prazo": ""
-  },
-  {
-   "id": "edital-sesimaabreprocessosseletivoscom15vagasdeniveismedioesuperior|g1",
-   "titulo": "SESI-MA abre processos seletivos com 15 vagas de níveis médio e superior",
-   "tipo": "Vagas em São Luís",
-   "fonte": "G1",
-   "link": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxQSVg1bWpITFRUbXppdnNMY1RINzY5RWdQeXNaWDhSbFg3MWREcDUzWGo2U1VEN2tvbzZxalNidzEtYVUwQk5ZMkI3Wm93UFlmd2RHU2lMRkJJZ1owYm5GS0k2Z3NDSmcyaVNpY0JRN2wtdllxSzJ3NktRVGRnTHpJTE16TjZRWWp1WDdIU3NDQ0tyZTY4dlhZOGVMTDVpM185bDlmajJuQ2JJRUxMdHdpQTdEc3ZaV1lCRThWeWNKblB1bzRDdWlDRlh2VzRXX3RNNkllS2duUTRKNFJJVTE4cDJLYzZSTGFUejhaTlJkZTdQa1l30gGDAkFVX3lxTFBUYUJHV3V1WnhveWJsSVR1NncxeldYeS1vSS1Td1FpTkZBSzk0b3NWRE5BcS01ZG8zaU0tTE1pLVcxNVNoZ2w3NFJSeXhBREVYdlJUcGduTzA1SVNtejhseW1XSUE4WDA0NWt0LWlVZWVQZmpZc2FYQmNGVGRid1RoVVBQeTJWRzcwVkZ5b3BwWmhLcUdPMkU0RW9yaVM5U0NUUnByQzZoMENpSmlPbnZlZUFTdkF3T2dBaGJDM1k1R1RUaWJ3VUhzdlkzM2JwZmVPOUJkNXUtT2tHS0ZwM2RzclVoWVFTMExValpmM2pPN2hsZHYxNzR0SFpmcFpVaW1GRW8?oc=5",
    "publicada": "2026-12-16",
    "prazo": ""
   },
@@ -4774,7 +4857,7 @@
   {
    "id": "edital-senacmaranhaoabreseletivocomseisvagasesalariosdeater72mil|imirantecom",
    "titulo": "Senac Maranhão abre seletivo com seis vagas e salários de até R$ 7,2 mil",
-   "tipo": "Vagas em São Luís",
+   "tipo": "Processo seletivo",
    "fonte": "Imirante.com",
    "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNMHVEOEpCZ2dlcHllNUJGckxTMTE5aVZ6WWlmMjV2cXc0UlA5QU9DZG9BNXhseEsxTkhCalE3SDRKOEdBVWVvazZFMnN4WURScTVxeEJHWGpubFZXNzR1cmlScFJKZjQwamtnUXFndkxuZ3B4Q0xWVG9ZZW1ma1c5Ml85N1hJTUJOMWZLU1BaMmZ2aTV0cVczbDZWQlpMVm5wQnkwRElfc2Y5N19BUHlaX9IBtgFBVV95cUxPSTd1bjhOZDZ2WnFXOUhzX2RsczQ5SXhpSVlXSkZZd0YyYjRGT0lxUElvNTNrb3VLSGs2YWN2YUlBbER4SDNnVkp5R1RJOEhvbUNDeUtaQW5UYU8xN1F0Yk9xWmNnNFUtRVJWVmNseENTM1JveWdQNWdqbWFMcTg5aUdTVUhKVWRRWVZKR05VMS1vTTlOcjlvWVpaUGk2MHlhOUdVVlU1ZE1aZ3VtOE1YOTBHbXZwUQ?oc=5",
    "publicada": "2026-12-15",
@@ -4808,33 +4891,6 @@
    "prazo": ""
   },
   {
-   "id": "edital-empresaoferece28vagasdeempregoemsaoluisnasareasdesaudecomercioeservicos|g1",
-   "titulo": "Empresa oferece 28 vagas de emprego em São Luís nas áreas de saúde, comércio e serviços",
-   "tipo": "Vagas em São Luís",
-   "fonte": "G1",
-   "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOajY4TXNGdFhFZDlPMjgxUkVqZldoQUZ6TU95Y2Z2OFBZWjV4bHN4Rkhjdk5SQ1c4RGtNdnItVXF5dk9sb1Zja0pGX0dHS2NMVy1Jd2h2SHo2MTVfNHg1dFJCdkQ2QXJ3R04wVmdPTThrS1VuX1ZkRy0yZV9CWVNrWGZDQXJwUWtaSXZWaUc4ZmVUZ1UtWmZ2aWFCWnFHNDFIVDY2alkzWjU4ODhmcmNMb3ZaYzI3SDF3eEZBVnVR0gHMAUFVX3lxTE5kRm9VN3BZcnBJbWhfWDUyTklrQXNSMnAza0VMT1R6SzJKM1dXRzFSX243MjlCT3dUS05ZTHRaTFB3U19CR1VTOVcxeml6eDVORFdpRGFJdmx2TXEwSllmMmNXUHpjMnd0dHBGVzhXSEZ6aHh2MTdrbGFBTWV4MUQ3cnRMQnJhOXBIVXE4Z3lCS1FGWkY2V3N2cjB1YllQME5QYjJyZWxqVUo4Zmo2Y3JqQTlJWnVaVDRtRjY2bFJ3bHpQazdBZ1Fxang3Mg?oc=5",
-   "publicada": "2026-12-14",
-   "prazo": ""
-  },
-  {
-   "id": "edital-sescmaabreseletivocomduasvagasparaprofessoresdecantoeviolaoguitarraemsaoluis|g1",
-   "titulo": "Sesc-MA abre seletivo com duas vagas para professores de Canto e Violão/Guitarra em São Luís",
-   "tipo": "Vagas em São Luís",
-   "fonte": "G1",
-   "link": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxPNFdrMDhvakctelI4M3pQZ1pnYUx5SnRmdFhGRzZJWFdQV0lVOXdwTVFaNEpoRzFpZ2N4LXRqdzRjVGFVbWtBR0JMX1FYTzg1YTFmZVdMMW5QX18yYUphUnVCUzE5YlpLdEprdElmZ0d0T3NvV1dCZzVQY1oyTGJHeWFjNnVpYWdlbVVSLTVYSHdTd3M0OEVLdHo5bjl2ZXpDcWRkbGVPdFNCNlZfS1FQUndST2xadWFpWEJMQVVQQUVINlJCS2taNGpuaU1sMEY0anRTQ0xIOGVXaktoMTl1NmNCUDdOcG5mWmtBS3U0T3FTTnZyN0Z0SnA2QTljUdIBjAJBVV95cUxNaUFQNl92WEN1ZkdnWGpHMnNhUWVTWTUyLXYxeHNFdXNFd2VJR1RENmQ3QnFrWXM2V0FXQW4zOVptUTZ1X3pKZVRSZ0RUMkJCWXhVYy1BaXlaaFhFRExXeGgydHpFYnFmelpiaFI1R3B1Wjl2NkJkbU9KbjdXek1nNkxMa0JIODBsWk9za1pTMHczTWhvaldGTm55ekFBT2s1dWY1UDg1d1hUY3ZXSE03M3lIM1E1T2hJcHlOOEJORG94RUptdXNEcVB0SGFDU2JIeUFTNDZsOXNZa29Jc1JfaXNLc2Z3VG14SzA4S1BXanJoUUJJcnFtREllQ29fWWFJTmtkNS1kRjFjV0Zk?oc=5",
-   "publicada": "2026-12-14",
-   "prazo": ""
-  },
-  {
-   "id": "edital-empresaabre28oportunidadesdeempregoemsaoluisnossetoresdesaudecomercioeservicos|o",
-   "titulo": "Empresa abre 28 oportunidades de emprego em São Luís nos setores de saúde, comércio e serviços",
-   "tipo": "Vagas em São Luís",
-   "fonte": "O Imparcial",
-   "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxQcHhnZXpuaFN3cm1LcjlTaU95QXdzcldrQkZaNVBoNnNlTGd1ZnhrQmRpX2NfcXZmMTZGdXVSaW85TVM1Nm02THlGT0tFMF9TWUJRaEtCUGN0UmZhVm5nTmc3V1hLMGRVR05uakV0RzljMUt6U2h4R0dNWTAzSTJscmZIXzJ2Nk0yTlBISUNxNU9wV1ZXZ0Z6VGVxTUVHdFM1VnMwY1RPcnB6NDV2REZ2dHRQNjhmSlJUbndKcHctVlFNQTJvUHZVakdHZ3EyX2dCcjFR?oc=5",
-   "publicada": "2026-12-14",
-   "prazo": ""
-  },
-  {
    "id": "edital-estagionorscieedivulgavagascomremuneracaodeater1900paraniveismediotecnicoesuperi",
    "titulo": "Estágio no RS: CIEE divulga vagas com remuneração de até R$ 1.900 para níveis médio, técnico e superior",
    "tipo": "Estágio",
@@ -4844,29 +4900,11 @@
    "prazo": ""
   },
   {
-   "id": "edital-supermercadosbhchegaa560lojascomduasinauguracoesemmg|superhiper",
-   "titulo": "Supermercados BH chega a 560 lojas com duas inaugurações em MG",
-   "tipo": "Estágio",
-   "fonte": "SuperHiper",
-   "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNaGlDNjBQNEhSa0ZjcVZNbF9GaGphZkxqVmtybmFfR1daOGx6aUp6bjNKaHhEMUloTDJScHc0SUJqQ2hGZFQweTdPRHRhQWY0ZGlHNnRRSmppcm1HZkl5MUpwcXhncHFnRk11SnY2WGFNaEc4Qm94U3JDcFVzUWE3N3N5dk9wMEtGNHlFYU0yeDlHQkt2SUYySQ?oc=5",
-   "publicada": "2026-12-14",
-   "prazo": ""
-  },
-  {
    "id": "edital-9especializacoescominscricoesabertasnestasemana|pebsp",
    "titulo": "9 Especializações com inscrições abertas nesta semana",
    "tipo": "Especialização",
    "fonte": "PEBSP",
    "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOdkh0U1NnM3pmSF8xb0lmd1RtSzVBZjlUbko0RjJicWZiTGFVR2FwZzhQY3ltdV9DdG5XeTlBcFhOUE9JWGloM0NZRFVybE02ZjB1SWxiWE12NUpBMjMzZF90dFhoWVNKZmlsdVhNV2tYOHBqZEo3Um56VW5TWThLM19B?oc=5",
-   "publicada": "2026-12-13",
-   "prazo": ""
-  },
-  {
-   "id": "edital-construcaociviltemvagasdeempregocomesemexperienciaemsaoluis|imirantecom",
-   "titulo": "Construção civil tem vagas de emprego com e sem experiência em São Luís",
-   "tipo": "Vagas em São Luís",
-   "fonte": "Imirante.com",
-   "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPM3h2SEVWaERWOXdDakwxallMN2hlOXVveURWSHhpd0czUFhWWnNIb05VazhHM3ppb1BmR3pDZ1FLY3NUTkZncXBVdnVpdVlCeTRaakxUbEZTYnFXQ2R3aUo3bWRfeWhtdmtxWFRLTVhldFNqaGJyWVNNMS0zWEpLSkxVRFd5VklHSmhzZ1dnLWMxZVZjX0V3SnVkbGUtd3YyRXJIUmRn0gGrAUFVX3lxTE1JdUd2aWluWnI1VW1qcHBpOGJDRUl4ODJPVTNsT3QySDltUkVZSTBHNk1pMW41QUE1RmFZaDRMVDhCTW5IdmJmSzFmOTU2Y1RMVWpjWndOaXNxdW1lUFNBbWstcUVXdWZ0aF9udlRwMzNTclEwNnZ3bm05T0tCeVBGV3RPcVlOOS1aS0JSWUdjMUdaUWdFX2tFeGJUcFM0NkVhTUt6aWROUVQ5RQ?oc=5",
    "publicada": "2026-12-13",
    "prazo": ""
   },
@@ -4889,38 +4927,11 @@
    "prazo": ""
   },
   {
-   "id": "edital-ifesabre80vagasemespecializacaoemdocenciaeadgratuita|pebsp",
-   "titulo": "IFES abre 80 vagas em especialização em Docência EaD gratuita",
-   "tipo": "Especialização",
-   "fonte": "PEBSP",
-   "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNVjRBbkhMeEViTlhEbmVxYVNTWXE1eGF1M1dabDUyMV9mblBEZkhRWnRSdy1lVGRSamU2alg0Z1dlb3ZDdVFjOG9nWjNNMHd5aTVwclk0MU81bFQ2REdBWk9sWEduOFF0TDZBamtkQkFEUWRBNkk4RDlLT1M4U09JdDVwaEhuSnZTWUhhNA?oc=5",
-   "publicada": "2026-12-10",
-   "prazo": ""
-  },
-  {
-   "id": "edital-saoluistemvagasdeempregonasareasdevendasetelemarketing|imirantecom",
-   "titulo": "São Luís tem vagas de emprego nas áreas de vendas e telemarketing",
-   "tipo": "Vagas em São Luís",
-   "fonte": "Imirante.com",
-   "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOTC12MWd3QjBoMF9UemsxMFh6emhGNU9zbDItMkxlMDVJN2N0QlVaU2xWTGM4elA0VjhLeGRTdjh3T1hmWU00aUVSY2xhcGg2dWttTXNza2w3VXJaNkZoZHdmT01pbFBEaDBJQWtJRktFTXowbVFRSjByckxQMzJvaF9PQ0gyWkZBaEJUZ21QdUpvRmhNaGo4bmRidGF0T0I3Sm92c0pqUWZsZXU30gGyAUFVX3lxTE0yVi1jdUlOaFhSSEFoTkpoRmZCYlVPcU4zeWE5akdrV3BtS3FsMEM1VE5TYWZJTzhyRldyY3Z6TTRtUGppS3d6emRtSXJ6RlRvZC16di1aVjM3UG8yUVpHc1F5OGtrMGEtUVNPRllVNHJMeW9MRW9zTEJqWXVWaXJDbXVwXzdDdFplNDdCNDJTeDFWX3pmM2VpUW9tZmZXbTJoRE1GY3puYjUtZjBXV0VLSEE?oc=5",
-   "publicada": "2026-12-10",
-   "prazo": ""
-  },
-  {
    "id": "edital-senacabreseletivocomsalariosdeater72milparavagasemsaoluis|g1",
    "titulo": "Senac abre seletivo com salários de até R$ 7,2 mil para vagas em São Luís",
-   "tipo": "Vagas em São Luís",
+   "tipo": "Processo seletivo",
    "fonte": "G1",
    "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxQYm1Zd0FQSG45Q3p4S2x4T1I0M19DTnNrOUU4VWtVcmlTdU9iUEZwREJKZ19KUjExMmtTbl85cW92Yi02c0ZTRXNGbkJpRldPSmVha1JtOWkwSF8zTmhnUTF2TDBydUdiRmU5ekxYSEI4a0FDRXVXVmRUWnhxcC0zRHd4WXQtTFdhNGpmTEdVQWdyY1M1ZllGb1hoS1RxUzhQVmV1WDZaYmdMX3BxZE9MTU5EZHp0WURVbU81XzVzZ21FVnhpSEptNtIB1wFBVV95cUxNNzlWcm9QT1RtcWJyZDkxanVoRTk5OG82VzNXZ1FxSm8wa2IwTmpGZUdHVHkzM2lfaW5rQXdYalFNVUdGWUZpNGZjRXk0dnZWdDlnVVVHWkRNajJ2SWM5bGN6Z25STl9zaVNqaVZDVG5XQ2IzV2lQaFRtSUlWMzBnaGNLWTIwVE1mRVBYYUhMdWdMc0h3TnNCdWowTUNQQWZjQnpFUW9BVXVYVEl1SFV5cXhHMzcwZzZpU2JJRWNIX3RSQmNabkFJRnpSN2xFVThkMS1jS3o1OA?oc=5",
-   "publicada": "2026-12-10",
-   "prazo": ""
-  },
-  {
-   "id": "edital-superelninoameacaempregosesaudedetrabalhadoresnobrasil|ocafezinho",
-   "titulo": "Super El Niño ameaça empregos e saúde de trabalhadores no Brasil",
-   "tipo": "Estágio",
-   "fonte": "O Cafezinho",
-   "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPbVFJRDZBU1pfWXdndXo3WlF4RmJPZ2V6U1Z1N1FNV295QzUxS01iNVVMZmJmUkN2bVgxV1o2ZW4ySG1YaTVkREpta2N1RFcwaVdBMzhXQnYzeHNiNXhFVThSNnBzWk9NeVVQR0hORHRYcWhuZlZCZWhJVWJfNEdTV01yZkNyd1dMTEg5M3FMQnBzWE05Q0FHLXBHS0lxZG5ET1pmV1h30gGrAUFVX3lxTE8yNWpDaDVIelFCMENIVkZoMXBQeFBldUxNU1lGMk1vaEZRelZnZlJpbmh2RDNydVVJakMxdUVaSFQtQXBlM3FkelBCV1I4c2N3eDhFZmtvSkNlYzJiY2JOWW0yODFqTnVjb25pU21JczFBXzBpd05LYmVBeVVUNkRPdXhIaFNvVVN0SUUtTWxJM0ktTG5xcEhGY3JUby02bVEzalFZTHVkdHJ1cw?oc=5",
    "publicada": "2026-12-10",
    "prazo": ""
   },
